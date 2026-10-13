@@ -1,0 +1,212 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\ClergyGroupEnum;
+use App\Enums\MediaVisibilityEnum;
+use App\Enums\StatusActivity;
+use App\Enums\StatusDefault;
+use App\Models\Clergy;
+use App\Models\ImageFolder;
+use App\Models\MarriageBann;
+use App\Models\Notice;
+use App\Models\ParishEvent;
+use App\Models\Post;
+use App\Models\Project;
+use App\Models\Society;
+use App\Models\Vacancy;
+use App\Models\Video;
+use Carbon\CarbonImmutable;
+use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
+
+/**
+ * The public read side of the parish: every list a public page shows, already
+ * narrowed to what may be published.
+ *
+ * Kept in one place so the homepage, the section pages and search cannot
+ * disagree about what "published" means - a submitted society notice that
+ * leaked into search but not the listing would be exactly the kind of drift
+ * this exists to prevent.
+ */
+#[Singleton]
+class ParishContentService
+{
+    public function notices(?int $societyId = null): Builder
+    {
+        return Notice::query()
+            ->published()
+            ->when($societyId, fn ($query) => $query->where('society_id', $societyId))
+            ->with('society')
+            ->orderByDesc('is_pinned')
+            ->orderByDesc('publish_at')
+            ->orderByDesc('id');
+    }
+
+    public function upcomingEvents(): Builder
+    {
+        return ParishEvent::query()
+            ->active()
+            ->where(fn ($query) => $query
+                ->where('starts_at', '>=', now()->startOfDay())
+                ->orWhere('ends_at', '>=', now()))
+            ->orderBy('starts_at');
+    }
+
+    public function pastEvents(): Builder
+    {
+        return ParishEvent::query()
+            ->active()
+            ->where('starts_at', '<', now()->startOfDay())
+            ->orderByDesc('starts_at');
+    }
+
+    /**
+     * @return Collection<int, Project>
+     */
+    public function projects(?string $stage = null): Collection
+    {
+        return Project::query()
+            ->active()
+            ->when($stage, fn ($query) => $query->where('project_stage', $stage))
+            ->inFlowOrder()
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, Society>
+     */
+    public function societies(): Collection
+    {
+        return Society::query()->active()->inFlowOrder()->orderBy('name')->get();
+    }
+
+    /**
+     * @return Collection<int, Clergy>
+     */
+    public function clergy(ClergyGroupEnum ...$groups): Collection
+    {
+        return Clergy::query()
+            ->active()
+            ->whereIn('clergy_group', $groups)
+            ->inFlowOrder()
+            ->get();
+    }
+
+    public function parishPriest(): ?Clergy
+    {
+        return $this->clergy(ClergyGroupEnum::CURRENT)->first();
+    }
+
+    /**
+     * @return Collection<int, MarriageBann>
+     */
+    public function banns(): Collection
+    {
+        return MarriageBann::query()->published()->orderBy('publish_from')->get();
+    }
+
+    /**
+     * @return Collection<int, Vacancy>
+     */
+    public function openVacancies(): Collection
+    {
+        return Vacancy::query()->active()
+            ->where(fn ($query) => $query->whereNull('closes_on')->orWhereDate('closes_on', '>=', today()))
+            ->orderBy('closes_on')
+            ->get();
+    }
+
+    /**
+     * System folders an administrator has made public - the parish albums. A
+     * member's own folder, or a private one, never appears here.
+     */
+    public function albums(): Builder
+    {
+        return ImageFolder::query()
+            ->whereNull('user_id')
+            ->where('visibility', MediaVisibilityEnum::PUBLIC)
+            ->where('status', StatusDefault::ACTIVE)
+            ->orderBy('name');
+    }
+
+    /**
+     * Only the public images of an album, whatever the folder says: visibility
+     * belongs to the image, never inherited from where it is filed.
+     */
+    public function albumImages(ImageFolder $folder): HasMany
+    {
+        return $folder->images()
+            ->where('visibility', MediaVisibilityEnum::PUBLIC)
+            ->where('status', StatusDefault::ACTIVE)
+            ->latest('id');
+    }
+
+    public function videos(): Builder
+    {
+        return Video::query()
+            ->where('visibility', MediaVisibilityEnum::PUBLIC)
+            ->where('status', StatusDefault::ACTIVE)
+            ->latest('id');
+    }
+
+    public function isEventLive(ParishEvent $event): bool
+    {
+        return ! $event->event_status->isCancelled() && $event->status->isActive();
+    }
+
+    /**
+     * Site search over published public content only. Never members, bookings,
+     * intentions, payments, appointments or evidence - none of those tables are
+     * even asked.
+     *
+     * @return array<string, Collection<int, array{title: string, url: string, excerpt: ?string}>>
+     */
+    public function search(string $term): array
+    {
+        $term = trim($term);
+
+        if (mb_strlen($term) < 2) {
+            return [];
+        }
+
+        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
+
+        return array_filter([
+            __('Announcements') => $this->notices()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('body', 'like', $like))
+                ->limit(8)->get()
+                ->map(fn (Notice $notice) => ['title' => $notice->title, 'url' => route('notices.show', $notice->slug), 'excerpt' => $notice->excerpt]),
+            __('Events') => ParishEvent::query()->active()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('summary', 'like', $like))
+                ->limit(8)->get()
+                ->map(fn (ParishEvent $event) => ['title' => $event->title, 'url' => route('events.show', $event), 'excerpt' => $event->summary]),
+            __('News & reflections') => app(BlogService::class)->publishedQuery(null, null, $term)->limit(8)->get()
+                ->map(fn (Post $post) => ['title' => $post->title, 'url' => route('blog.show', $post), 'excerpt' => $post->excerpt ?? null]),
+            __('Societies') => Society::query()->active()->where(fn ($query) => $query->where('name', 'like', $like)->orWhere('summary', 'like', $like))
+                ->limit(8)->get()
+                ->map(fn (Society $society) => ['title' => $society->name, 'url' => route('societies.show', $society), 'excerpt' => $society->summary]),
+            __('Projects') => Project::query()->active()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('summary', 'like', $like))
+                ->limit(8)->get()
+                ->map(fn (Project $project) => ['title' => $project->title, 'url' => route('projects.show', $project), 'excerpt' => $project->summary]),
+        ], fn (Collection $results) => $results->isNotEmpty());
+    }
+
+    /**
+     * Events still going ahead, for the calendar.
+     *
+     * @return Collection<int, ParishEvent>
+     */
+    public function eventsBetween(string $from, string $until): Collection
+    {
+        return ParishEvent::query()
+            ->active()
+            ->where('event_status', '!=', StatusActivity::CANCELLED)
+            ->whereBetween('starts_at', [
+                CarbonImmutable::parse($from, kParishTimezone())->startOfDay()->utc(),
+                CarbonImmutable::parse($until, kParishTimezone())->endOfDay()->utc(),
+            ])
+            ->orderBy('starts_at')
+            ->get();
+    }
+}

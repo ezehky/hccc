@@ -1,0 +1,651 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500&display=swap");
+@import "tailwindcss";
+@import "../../vendor/livewire/flux/dist/flux.css";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Holy Cross palette, matched to the approved reference designs: a deep navy
+   #13294a for headings, the footer and the "today" panels, a warm gold #d19526
+   for every call to action, on white and a soft cream #fbf7ee. Greys are
+   Tailwind's own cool slate, so body copy reads grey rather than tinted.
+
+   Gray: Flux reaches for zinc, the app writes slate; zinc resolves to slate. */
+@theme {
+    --color-zinc-50: var(--color-slate-50);
+    --color-zinc-100: var(--color-slate-100);
+    --color-zinc-200: var(--color-slate-200);
+    --color-zinc-300: var(--color-slate-300);
+    --color-zinc-400: var(--color-slate-400);
+    --color-zinc-500: var(--color-slate-500);
+    --color-zinc-600: var(--color-slate-600);
+    --color-zinc-700: var(--color-slate-700);
+    --color-zinc-800: var(--color-slate-800);
+    --color-zinc-900: var(--color-slate-900);
+    --color-zinc-950: var(--color-slate-950);
+}
+
+/* Navy: the parish ink, anchored at 900 = #13294a. */
+@theme {
+    --color-navy-50: #f1f5fb;
+    --color-navy-100: #e3ebf6;
+    --color-navy-200: #c4d4ea;
+    --color-navy-300: #98b2d6;
+    --color-navy-400: #6689bc;
+    --color-navy-500: #436aa1;
+    --color-navy-600: #315384;
+    --color-navy-700: #26426b;
+    --color-navy-800: #1c3459;
+    --color-navy-900: #13294a;
+    --color-navy-950: #0b1a33;
+}
+
+/* Brand: gold, anchored at 500 = #d19526. Every `lime-*` utility in the app
+   resolves through this scale, the same way the gray remap above works. */
+@theme {
+    --color-lime-50: #fdf8ec;
+    --color-lime-100: #f9edcc;
+    --color-lime-200: #f2d995;
+    --color-lime-300: #e9c05c;
+    --color-lime-400: #e0ab3a;
+    --color-lime-500: #d19526;
+    --color-lime-600: #b5781c;
+    --color-lime-700: #925b1a;
+    --color-lime-800: #78491b;
+    --color-lime-900: #643d1a;
+    --color-lime-950: #3a1f0a;
+}
+
+/* Flux's accent is what a primary button is filled with: gold with white text,
+   as on every "Book a Mass" and "Next" button in the designs. */
+@theme {
+    --color-accent: var(--color-lime-500);
+    --color-accent-content: var(--color-lime-700);
+    --color-accent-foreground: #ffffff;
+    --color-primary: var(--color-lime-500);
+    --color-secondary: var(--color-navy-900);
+    --color-parchment: #fbf7ee;
+    --color-cream: #fbf7ee;
+    --color-ink: var(--color-navy-900);
+    --color-bronze: var(--color-lime-600);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: var(--color-lime-400);
+        --color-accent-content: var(--color-lime-300);
+        --color-accent-foreground: var(--color-lime-950);
+    }
+}
+
+@theme {
+    /* FONTS */
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-outfit: "Outfit", sans-serif;
+    --font-heading: "Crimson Pro", Georgia, serif;
+    --font-libre: "Libre Baskerville", serif;
+    /* COLORS */
+    --color-dark: #13294a;
+    --color-background-light: #f8f9fb;
+    --color-background-dark: #0b1a33;
+    --color-surface-light: #ffffff;
+    --color-surface-dark: #13294a;
+
+    /* |||||||||||||||||| */
+    /* EASING — strong custom curves (Emil Kowalski design guide) */
+    --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+    /* ANIMATIONS */
+    --animate-fade-in: fadeIn 0.5s ease-in-out;
+    --animate-fade-in-up: fadeInUp 0.5s ease-in-out;
+    --animate-slide-up: slideUp 0.5s ease-in;
+    --animate-marquee: marquee 34s linear infinite;
+    --animate-float: float 7s var(--ease-in-out-strong) infinite;
+
+    @keyframes fadeIn {
+        0% {
+            opacity: 0;
+        }
+        100% {
+            opacity: 1;
+        }
+    }
+    @keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(100%);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    @keyframes slideUp {
+        0% {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        100% {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    @keyframes marquee {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-12px);
+        }
+    }
+    /* ANIMATIONS */
+    /* |||||||||||||||||| */
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    button {
+        @apply cursor-pointer;
+    }
+
+    /* Respect users who prefer reduced motion: keep meaning, drop movement */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+    /* Hide number input spinners for a cleaner look */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type="number"] {
+        appearance: textfield;
+        -moz-appearance: textfield;
+    }
+}
+
+
+@layer utilities {
+    select,
+    .custom-scrollbar {
+        &::-webkit-scrollbar {
+            width: calc(var(--spacing) * 1);
+            height: calc(var(--spacing) * 1.5);
+        }
+        &::-webkit-scrollbar-track {
+            border-radius: calc(infinity * 1px);
+        }
+        &::-webkit-scrollbar-thumb {
+            border-radius: calc(infinity * 1px);
+            background-color: var(--color-primary);
+        }
+        scroll-behavior: smooth;
+    }
+    .no-scrollbar {
+        &::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+        -ms-overflow-style: none; /* IE and Edge */
+        scrollbar-width: none; /* Firefox */
+        scroll-behavior: smooth; /* 👈 enables smooth drag + arrow scroll */
+    }
+}
+
+@layer components {
+    /* Flux's modal component is a bit opinionated about its width. We want to be able to
+       set a custom width for our modals, so we override the default. */
+    .modal-sm {
+        @apply w-[calc(100vw-2rem)] md:w-96;
+    }
+    .modal-md {
+        @apply w-[calc(100vw-2rem)] md:w-150!;
+    }
+    .modal-lg {
+        @apply w-[calc(100vw-2rem)] md:w-[calc(100vw-4rem)]! md:max-w-[calc(100vw-4rem)]!;
+    }
+    .modal-confirm {
+        @apply w-[calc(100vw-2rem)] md:w-110!;
+    }
+    /* Nearly the whole viewport, for content that is read rather than filled in —
+       a full log entry, an email preview. */
+    .modal-full {
+        @apply h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)]! max-w-none!;
+    }
+
+    /* Log or plain-text output that wraps rather than scrolling sideways. */
+    .log-pre {
+        @apply min-h-0 flex-1 overflow-auto rounded-lg bg-slate-50 p-4 font-mono text-xs break-words whitespace-pre-wrap text-slate-700 dark:bg-slate-800/50 dark:text-slate-300;
+    }
+
+    /* Rendered admin-authored markdown (policy pages, FAQ answers). The HTML is
+       produced by MarkdownService, so it cannot carry utility classes of its own. */
+    .markdown-prose > * + * {
+        @apply mt-4;
+    }
+    .markdown-prose p,
+    .markdown-prose li {
+        @apply text-[15px] leading-relaxed text-slate-600 dark:text-slate-400;
+    }
+    .markdown-prose h3 {
+        @apply mt-8 font-heading text-base font-semibold text-slate-900 dark:text-white;
+    }
+    .markdown-prose strong {
+        @apply font-semibold text-slate-800 dark:text-slate-200;
+    }
+    .markdown-prose a {
+        @apply font-medium text-lime-700 underline underline-offset-2 transition-colors hover:text-lime-800 dark:text-lime-300 dark:hover:text-lime-200;
+    }
+    .markdown-prose ul,
+    .markdown-prose ol {
+        @apply mt-5 space-y-2.5 ps-5;
+    }
+    .markdown-prose ul {
+        @apply list-disc marker:text-lime-500 dark:marker:text-lime-400;
+    }
+    .markdown-prose ol {
+        @apply list-decimal marker:text-slate-400;
+    }
+    .markdown-prose blockquote {
+        @apply border-s-2 border-lime-400 ps-4 italic;
+    }
+    .markdown-prose code {
+        @apply rounded-md bg-slate-100 px-1.5 py-0.5 text-sm dark:bg-white/10;
+    }
+    .markdown-prose hr {
+        @apply my-8 border-slate-200 dark:border-white/10;
+    }
+    /* Wide tables scroll inside their own wrapper so the page never scrolls sideways. */
+    .markdown-prose .table-scroll {
+        @apply mt-6 overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10;
+    }
+    .markdown-prose table {
+        @apply w-full min-w-[36rem] border-collapse text-left text-sm;
+    }
+    .markdown-prose thead {
+        @apply bg-slate-50 dark:bg-white/[0.04];
+    }
+    .markdown-prose th {
+        @apply px-4 py-3 font-semibold text-slate-900 dark:text-white;
+    }
+    .markdown-prose td {
+        @apply border-t border-slate-200 px-4 py-3 align-top text-slate-600 dark:border-white/10 dark:text-slate-400;
+    }
+    .markdown-prose tbody tr td:first-child {
+        @apply font-medium text-slate-800 dark:text-slate-200;
+    }
+
+    /* Rich-text (tiptap) output — the editor surface in <x-form.rich-text> and the
+       rendered post body. The HTML comes from the editor, so it carries no utility
+       classes of its own, and Tailwind's preflight flattens headings, lists and
+       quotes down to plain paragraphs unless they are styled back here. This is
+       what @tailwindcss/typography's `prose` would do; the plugin is deliberately
+       not a dependency of this kit. */
+    .rich-prose > * + * {
+        @apply mt-4;
+    }
+    .rich-prose p,
+    .rich-prose li {
+        @apply text-[15px] leading-relaxed text-slate-600 dark:text-slate-400;
+    }
+    .rich-prose h2 {
+        @apply mt-8 font-heading text-xl font-semibold text-slate-900 dark:text-white;
+    }
+    .rich-prose h3 {
+        @apply mt-8 font-heading text-lg font-semibold text-slate-900 dark:text-white;
+    }
+    .rich-prose h4 {
+        @apply mt-6 font-heading text-base font-semibold text-slate-900 dark:text-white;
+    }
+    .rich-prose strong {
+        @apply font-semibold text-slate-800 dark:text-slate-200;
+    }
+    .rich-prose em {
+        @apply italic;
+    }
+    .rich-prose s {
+        @apply line-through;
+    }
+    .rich-prose u {
+        @apply underline underline-offset-2;
+    }
+    /* The browser's own sub/sup shift the line box and open a gap between lines.
+       A zero line-height with a relative nudge keeps the baseline where it was. */
+    .rich-prose sub,
+    .rich-prose sup {
+        @apply relative align-baseline text-[0.75em] leading-none;
+    }
+    .rich-prose sub {
+        bottom: -0.25em;
+    }
+    .rich-prose sup {
+        top: -0.5em;
+    }
+    .rich-prose a {
+        @apply font-medium text-lime-700 underline underline-offset-2 transition-colors hover:text-lime-800 dark:text-lime-300 dark:hover:text-lime-200;
+    }
+    .rich-prose ul,
+    .rich-prose ol {
+        @apply mt-5 space-y-2.5 ps-5;
+    }
+    .rich-prose ul {
+        @apply list-disc marker:text-lime-500 dark:marker:text-lime-400;
+    }
+    .rich-prose ol {
+        @apply list-decimal marker:text-slate-400;
+    }
+    .rich-prose li p {
+        @apply mt-0;
+    }
+    .rich-prose li > ul,
+    .rich-prose li > ol {
+        @apply mt-2.5;
+    }
+    .rich-prose blockquote {
+        @apply border-s-2 border-lime-400 ps-4 italic;
+    }
+    .rich-prose code {
+        @apply rounded-md bg-slate-100 px-1.5 py-0.5 text-sm dark:bg-white/10;
+    }
+    .rich-prose pre {
+        @apply overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm text-slate-100 dark:bg-black/40;
+    }
+    /* A <code> inside <pre> is the code block's own text, not an inline span. */
+    .rich-prose pre code {
+        @apply bg-transparent p-0 text-inherit dark:bg-transparent;
+    }
+    .rich-prose img {
+        @apply rounded-xl;
+    }
+    .rich-prose hr {
+        @apply my-8 border-slate-200 dark:border-white/10;
+    }
+
+    /* A table. Ruled cells and a tinted header are the whole design: a table set
+       in prose reads as a grid or it does not read as a table at all. */
+    .rich-prose table {
+        @apply my-6 border-collapse text-[15px];
+    }
+    .rich-prose th,
+    .rich-prose td {
+        /* relative, because a resize handle is positioned against the cell. */
+        @apply relative border border-slate-200 px-3 py-2 align-top dark:border-slate-700;
+    }
+    .rich-prose th {
+        @apply bg-slate-100 text-start font-semibold text-slate-900 dark:bg-slate-800 dark:text-white;
+    }
+    /* Cell content is paragraphs, and the `> * + *` rule above never reaches
+       them — it only spaces the top level. */
+    .rich-prose th p + p,
+    .rich-prose td p + p {
+        @apply mt-2;
+    }
+
+    /* On the public page the table is its own horizontal scroller.
+       tiptap writes the table's width into a style attribute, so on a phone the
+       element would otherwise push the viewport sideways — and an inline width
+       can only be beaten with !important. The stored HTML is a bare <table> with
+       nothing to wrap it in, which is why the element scrolls itself rather than
+       sitting in an overflow container. Scoped away from the editor, where the
+       node view already supplies a .tableWrapper to scroll. */
+    .rich-prose:not(.ProseMirror) table {
+        @apply block max-w-full overflow-x-auto;
+        width: max-content !important;
+        min-width: 0 !important;
+    }
+
+    /* In the editor the table fills the column and holds the widths the colgroup
+       gives it, which is what makes a column drag resize rather than reflow. */
+    .ProseMirror .tableWrapper {
+        @apply overflow-x-auto;
+    }
+    .ProseMirror table {
+        @apply w-full table-fixed;
+    }
+
+    /* The bar that follows the pointer while a column border is being dragged. */
+    .ProseMirror .column-resize-handle {
+        @apply pointer-events-none absolute -end-0.5 bottom-0 top-0 z-20 w-1 bg-lime-500;
+    }
+    .ProseMirror.resize-cursor {
+        cursor: col-resize;
+    }
+
+    /* Cells inside a multi-cell selection. A tint over the cell rather than a
+       background on it, so the cell's own header fill still shows through. */
+    .ProseMirror .selectedCell::after {
+        @apply pointer-events-none absolute inset-0 z-[2] bg-lime-500/20;
+        content: "";
+    }
+
+    /* A video embed. aspect-ratio rather than the old padding-top wrapper, so the
+       iframe is the whole element and nothing has to wrap it — which is what lets
+       the stored HTML stay a bare <iframe> and the sanitiser rebuild it whole. */
+    .rich-prose iframe {
+        @apply aspect-video w-full rounded-xl border-0 bg-slate-900;
+    }
+
+    /* Inside the editor the frame must not take the click that selects the node,
+       or a video could be added and never removed. On the public page it is a
+       player again, so this is scoped to ProseMirror rather than to .rich-prose. */
+    .ProseMirror iframe {
+        @apply pointer-events-none;
+    }
+
+    .ProseMirror .ProseMirror-selectednode {
+        @apply outline-2 outline-offset-2 outline-lime-500;
+    }
+
+    /* A resizable image in the editor. The wrapper is the node view's root and
+       hugs the picture, so the handles sit on the image's corners rather than on
+       the column's — an image dragged narrow would otherwise leave its handles
+       stranded out at the text margin. */
+    .ProseMirror .rich-image {
+        @apply relative w-fit;
+    }
+    .ProseMirror .rich-image img {
+        @apply block rounded-xl;
+    }
+
+    /* Shown only while the node is selected: four permanent dots on every image
+       would turn a page of pictures into a page of dots. */
+    .ProseMirror .rich-image-handle {
+        @apply absolute z-10 hidden size-3 rounded-full border-2 border-white bg-lime-500 shadow-sm dark:border-slate-900;
+    }
+    .ProseMirror .ProseMirror-selectednode .rich-image-handle {
+        @apply block;
+    }
+    .ProseMirror .rich-image-handle-nw {
+        @apply -start-1.5 -top-1.5 cursor-nwse-resize;
+    }
+    .ProseMirror .rich-image-handle-ne {
+        @apply -end-1.5 -top-1.5 cursor-nesw-resize;
+    }
+    .ProseMirror .rich-image-handle-sw {
+        @apply -bottom-1.5 -start-1.5 cursor-nesw-resize;
+    }
+    .ProseMirror .rich-image-handle-se {
+        @apply -bottom-1.5 -end-1.5 cursor-nwse-resize;
+    }
+
+    /* tiptap's Placeholder extension marks the empty first node; without a rule
+       the placeholder text never renders. */
+    .rich-prose p.is-editor-empty:first-child::before {
+        @apply pointer-events-none float-left h-0 text-slate-400 dark:text-slate-500;
+        content: attr(data-placeholder);
+    }
+
+    .container {
+        @apply px-3 sm:px-0 mx-auto;
+    }
+    .container-space {
+        @apply py-6 md:py-24;
+    }
+    /* COLORS */
+    .gradient-text {
+        @apply bg-linear-to-r from-secondary to-accent bg-clip-text text-transparent;
+    }
+
+    .light-text {
+        @apply text-zinc-950 dark:text-gray-50;
+    }
+    .dim-text {
+        @apply text-zinc-600 dark:text-zinc-400;
+    }
+
+    .border-normal {
+        @apply border border-gray-200 dark:border-gray-800;
+    }
+
+    .border-normal-color {
+        @apply border-gray-200 dark:border-gray-800;
+    }
+
+    .bg-normal {
+        @apply bg-white dark:bg-dark;
+    }
+
+    /* Press feedback — buttons must feel responsive (scale on :active) */
+    .press {
+        @apply transition-transform duration-150 ease-out-strong;
+    }
+    .press:active {
+        transform: scale(0.97);
+    }
+
+    /* Horizontal scrollbar only shows on hover — keeps tab strips/tables clean at rest */
+    .scrollbar-hover {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .scrollbar-hover::-webkit-scrollbar {
+        height: 6px;
+        width: 6px;
+    }
+    .scrollbar-hover::-webkit-scrollbar-thumb {
+        background: transparent;
+        border-radius: 9999px;
+    }
+    .scrollbar-hover:hover {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-slate-300) transparent;
+    }
+    .dark .scrollbar-hover:hover {
+        scrollbar-color: var(--color-slate-600) transparent;
+    }
+    .scrollbar-hover:hover::-webkit-scrollbar-thumb {
+        /* @apply bg-slate-300 dark:bg-slate-600; */
+        @apply bg-primary;
+    }
+
+    /* Fade edges of the logo marquee */
+    .marquee-mask {
+        -webkit-mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 12%,
+            #000 88%,
+            transparent
+        );
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 12%,
+            #000 88%,
+            transparent
+        );
+    }
+}
+
+/* intl-tel-input, behind <x-form.phone-field>. Its own stylesheet is imported by
+   resources/js/phone-input.js; this only brings the dropdown into the slate
+   palette and dark mode, through the custom properties it exposes for that. */
+:root {
+    --iti-border-color: var(--color-slate-200);
+    --iti-hover-color: var(--color-slate-100);
+    --iti-country-selector-bg: white;
+    --iti-icon-color: var(--color-slate-500);
+}
+
+.dark {
+    --iti-border-color: var(--color-slate-700);
+    --iti-hover-color: var(--color-slate-800);
+    --iti-country-selector-bg: var(--color-slate-900);
+    --iti-icon-color: var(--color-slate-400);
+}
+
+.iti {
+    @apply w-full;
+}
+
+.iti__dropdown-content {
+    @apply rounded-lg shadow-lg dark:bg-slate-900 dark:text-slate-100;
+    @apply z-[100]! border border-slate-200 dark:border-slate-700;
+}
+
+.iti__search-input {
+    @apply bg-transparent text-sm outline-none dark:text-slate-100;
+    @apply dark:bg-background-dark dark:border-slate-700;
+}
+
+.iti__dial-code {
+    @apply text-slate-500 dark:text-slate-400;
+}
+
+.iti__selected-dial-code {
+    @apply text-sm text-slate-700 dark:text-slate-300;
+}
+
+.iti__country-list {
+    @apply dark:bg-background-dark;
+}
+
+.iti__country-container {
+    @apply p-0;
+}
+.iti__selected-country {
+    @apply pl-3 pr-2 bg-transparent;
+}
+.iti__selected-country-primary {
+    @apply bg-transparent!;
+}
+.iti--separate-dial-code .iti__selected-dial-code {
+    @apply ml-2 text-sm;
+}
+.iti__country.iti__highlight {
+    @apply dark:bg-slate-800;
+}
+.iti__country-name,
+.iti__dial-code {
+    @apply dark:text-slate-300;
+}

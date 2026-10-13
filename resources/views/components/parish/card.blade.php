@@ -1,0 +1,45 @@
+{{--
+    A content card for events, notices, projects, societies and news.
+
+        <x-parish.card :href="route('events.show', $event)" :image="$event->imageUrl()" eyebrow="12 Oct" title="Parish picnic">Short summary</x-parish.card>
+--}}
+@props([
+    'title',
+    'href' => null,
+    'image' => null,
+    'eyebrow' => null,
+    'badge' => null,
+])
+
+<article {{ $attributes->class('group relative flex flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_rgba(19,41,74,0.06)] transition-shadow duration-200 hover:shadow-[0_8px_28px_rgba(19,41,74,0.12)] dark:border-white/10 dark:bg-navy-900') }}>
+    @if ($image)
+        <a href="{{ $href }}" wire:navigate class="block aspect-video overflow-hidden bg-slate-100 dark:bg-navy-800" tabindex="-1" aria-hidden="true">
+            <img src="{{ $image }}" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]">
+        </a>
+    @endif
+    <div class="flex flex-1 flex-col gap-2 p-5">
+        <div class="flex items-center justify-between gap-2">
+            @if ($eyebrow)
+                <p class="text-xs font-semibold tracking-wider text-lime-600 uppercase dark:text-lime-300">{{ $eyebrow }}</p>
+            @endif
+            {{ $badge }}
+        </div>
+        <h3 class="font-heading text-xl leading-snug font-semibold text-navy-900 dark:text-white">
+            @if ($href)
+                <a href="{{ $href }}" wire:navigate class="hover:text-lime-600 focus-visible:outline-2 focus-visible:outline-lime-500">{{ $title }}</a>
+            @else
+                {{ $title }}
+            @endif
+        </h3>
+        @if ($slot->isNotEmpty())
+            <div class="text-sm leading-relaxed text-slate-600 dark:text-slate-400">{{ $slot }}</div>
+        @endif
+        @if ($href)
+            <span class="mt-auto flex justify-end pt-2" aria-hidden="true">
+                <span class="grid h-7 w-7 place-items-center rounded-full border border-slate-200 text-navy-900 transition-colors group-hover:border-lime-500 group-hover:bg-lime-500 group-hover:text-white dark:border-white/15 dark:text-white">
+                    <flux:icon.arrow-right variant="micro" class="size-3.5" />
+                </span>
+            </span>
+        @endif
+    </div>
+</article>

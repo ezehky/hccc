@@ -1,0 +1,97 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\GateAccessEnum;
+use App\Enums\SacramentEnum;
+use App\Enums\StatusDefault;
+use App\Models\Role;
+use App\Models\Sacrament;
+use App\Services\MassScheduleService;
+use App\Services\RoleService;
+use Illuminate\Database\Seeder;
+
+/**
+ * What the parish system cannot start without - and nothing it should not.
+ *
+ * The standard Mass week is the one schedule the parish supplied, so it is
+ * seeded and its occurrences generated. The sacraments get a row each, empty
+ * and unpublished: requirements are the parish office's to write, never ours to
+ * guess. The staff roles are created with sensible gates the first time only;
+ * re-seeding never hands back access an administrator took away.
+ *
+ * No clergy, contacts, bank details, offering amounts or harvest figures are
+ * seeded. Those stay empty until the parish supplies them.
+ */
+class ParishSeeder extends Seeder
+{
+    /**
+     * @var array<string, array{description: string, gates: array<string, GateAccessEnum>}>
+     */
+    protected const ROLES = [
+        'Catechist' => [
+            'description' => 'Today\'s intentions, Mass bookings, office entry and the Mass schedule. Verifying transfers needs Finance as well.',
+            'gates' => [
+                'mass' => GateAccessEnum::FULL,
+                'office.services' => GateAccessEnum::VIEW,
+            ],
+        ],
+        'Parish office' => [
+            'description' => 'Appointments, office hours, sacraments and banns. Read-only on today\'s intentions.',
+            'gates' => [
+                'office' => GateAccessEnum::FULL,
+                'parish.sacraments' => GateAccessEnum::MODIFY,
+                'parish.banns' => GateAccessEnum::FULL,
+                'mass.today' => GateAccessEnum::VIEW,
+            ],
+        ],
+        'Media' => [
+            'description' => 'Announcements review, events, news, galleries, videos and the editorial pages. No finance, no intentions.',
+            'gates' => [
+                'parish.notices' => GateAccessEnum::FULL,
+                'parish.events' => GateAccessEnum::FULL,
+                'parish.clergy' => GateAccessEnum::FULL,
+                'parish.history' => GateAccessEnum::FULL,
+                'parish.vacancies' => GateAccessEnum::FULL,
+                'parish.projects' => GateAccessEnum::MODIFY,
+                'content' => GateAccessEnum::FULL,
+            ],
+        ],
+        'Finance' => [
+            'description' => 'The parish ledger, transfer review, manual receipts, harvest levies and reports.',
+            'gates' => [
+                'finance' => GateAccessEnum::FULL,
+                'harvest' => GateAccessEnum::FULL,
+                'mass.bookings' => GateAccessEnum::VIEW,
+                'transactions' => GateAccessEnum::VIEW,
+                'payments' => GateAccessEnum::VIEW,
+            ],
+        ],
+    ];
+
+    public function run(): void
+    {
+        $service = app(RoleService::class);
+
+        foreach (self::ROLES as $name => $definition) {
+            if (Role::query()->where('slug', str($name)->slug())->exists()) {
+                continue;
+            }
+
+            $role = $service->create($name, $definition['description']);
+            $role->gates = array_map(fn (GateAccessEnum $access) => $access->value, $definition['gates']);
+            $role->save();
+        }
+
+        foreach (SacramentEnum::cases() as $sacrament) {
+            Sacrament::query()->firstOrCreate(
+                ['sacrament' => $sacrament],
+                ['status' => StatusDefault::INACTIVE],
+            );
+        }
+
+        $schedule = app(MassScheduleService::class);
+        $schedule->seedStandardRules();
+        $schedule->generate();
+    }
+}

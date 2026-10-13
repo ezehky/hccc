@@ -1,0 +1,651 @@
+[
+  {
+    "group": "Home",
+    "title": "Homepage",
+    "path": "/",
+    "sections": [
+      "Parish photo hero and welcome",
+      "Today: effective Mass times, office hours and date notices",
+      "Quick services: booking, appointment, giving, registration",
+      "Pinned notices and approved announcements",
+      "Upcoming activities and calendar link",
+      "Current harvest and next Sunday activity",
+      "Latest Mass/homily or reflection",
+      "Active parish projects",
+      "Societies preview, news and priest welcome",
+      "Contact and public footer"
+    ],
+    "action": "Book a Mass",
+    "notes": "Expose common actions, not administrative workflows. Dates and times use parish timezone. Hide unconfigured fundraising or liturgical modules rather than inventing facts."
+  },
+  {
+    "group": "About",
+    "title": "About Holy Cross",
+    "path": "/about",
+    "sections": [
+      "Parish introduction",
+      "Verified identity and mission",
+      "History teaser",
+      "Leadership teaser",
+      "Parish life photographs"
+    ],
+    "action": "Explore parish history",
+    "notes": "Use editorial content and verified records; avoid invented statistics."
+  },
+  {
+    "group": "About",
+    "title": "Parish history",
+    "path": "/about/history",
+    "sections": [
+      "Chronology by year",
+      "Milestone filters",
+      "Year/milestone detail and gallery"
+    ],
+    "action": "Browse a year",
+    "notes": "Each milestone has year/date, title, description, linked clergy and media, publication status. Allow incomplete dates as year-only; do not manufacture dates."
+  },
+  {
+    "group": "About",
+    "title": "Current clergy and leadership",
+    "path": "/about/clergy",
+    "sections": [
+      "Current parish priest welcome",
+      "Other approved leadership cards",
+      "Profile, tenure and ministry detail"
+    ],
+    "action": "View profile",
+    "notes": "A profile includes approved bio, tenure and public contact route. Private contact information stays private."
+  },
+  {
+    "group": "About",
+    "title": "Past priests and local ordinaries",
+    "path": "/about/leadership-history",
+    "sections": [
+      "Past priest tenures",
+      "Local ordinaries with dates",
+      "Archived profiles and photographs"
+    ],
+    "action": "View profile",
+    "notes": "Keep historical offices distinct from current clergy. Tenure metadata belongs in structured records."
+  },
+  {
+    "group": "Mass & Liturgy",
+    "title": "Mass & Liturgy landing",
+    "path": "/mass-liturgy",
+    "sections": [
+      "Intro and Book a Mass CTA",
+      "Today and weekly Mass schedule",
+      "Temporary schedule notice",
+      "Latest Mass/reflection",
+      "Daily readings and saint links",
+      "Liturgical calendar teaser"
+    ],
+    "action": "Book a Mass",
+    "notes": "Content-led page; transactional fields live on the booking page. Confession/adoration only when configured."
+  },
+  {
+    "group": "Mass & Liturgy",
+    "title": "Mass times",
+    "path": "/mass-liturgy/times",
+    "sections": [
+      "Effective today/selected date schedule",
+      "Standard weekly schedule",
+      "Upcoming exceptions",
+      "Confession/adoration if configured",
+      "Catechist contact"
+    ],
+    "action": "Book a Mass",
+    "notes": "Clearly distinguish permanent recurring times from dated exceptions. Show cancellation notices and list/calendar views."
+  },
+  {
+    "group": "Mass & Liturgy",
+    "title": "Book a Mass",
+    "path": "/mass-intentions/book",
+    "sections": [
+      "Account or preserved draft sign-in",
+      "Intention type and privacy",
+      "Single date or weekly/date-range selector",
+      "Actual Mass occurrences and preview",
+      "Offering summary",
+      "Card or bank transfer; direct-payment guidance",
+      "Review and submit"
+    ],
+    "action": "Submit booking or continue to payment",
+    "notes": "Bank evidence is a private upload. Direct catechist payment is staff-entered; a public click cannot claim cash was received. See workflow specification."
+  },
+  {
+    "group": "Mass & Liturgy",
+    "title": "Booking result and detail",
+    "path": "/account/mass-bookings/{reference}",
+    "sections": [
+      "Separate payment and booking status",
+      "Intention and selected Mass list",
+      "Transfer/evidence review status",
+      "Reschedule/cancel request where allowed",
+      "Receipt or acknowledgement",
+      "Support/contact"
+    ],
+    "action": "View booking / receipt",
+    "notes": "Ownership enforced server-side. Pending evidence has an acknowledgement, never a paid receipt. Include card failure and delayed-webhook states."
+  },
+  {
+    "group": "Mass & Liturgy",
+    "title": "Holy Mass and reflections",
+    "path": "/mass-liturgy/reflections",
+    "sections": [
+      "Date/category filters",
+      "Published Mass, homily or reflection cards",
+      "Article/video detail",
+      "Related reflections"
+    ],
+    "action": "Read or watch",
+    "notes": "Detail route /mass-liturgy/reflections/{slug}. Support authorized YouTube links and kit media; no autoplay."
+  },
+  {
+    "group": "Mass & Liturgy",
+    "title": "Daily readings",
+    "path": "/mass-liturgy/readings",
+    "sections": [
+      "Selected liturgical date",
+      "Approved readings content or official source link",
+      "Provider credit and update time",
+      "Unavailable fallback"
+    ],
+    "action": "View readings",
+    "notes": "Do not fabricate date-specific texts or silently scrape content. Use approved provider/content rights."
+  },
+  {
+    "group": "Mass & Liturgy",
+    "title": "Saint of the day",
+    "path": "/mass-liturgy/saints",
+    "sections": [
+      "Date and feast/memorial",
+      "Approved biography and source",
+      "Related content"
+    ],
+    "action": "Read biography",
+    "notes": "Show no-content state if unconfigured. Treat liturgical calendar/source configuration separately from event calendar."
+  },
+  {
+    "group": "Mass & Liturgy",
+    "title": "Liturgical calendar",
+    "path": "/mass-liturgy/calendar",
+    "sections": [
+      "Month/list toggle",
+      "Approved feast or liturgical events",
+      "Selected-day detail",
+      "Links to readings and scheduled Masses"
+    ],
+    "action": "Choose a date",
+    "notes": "Do not infer Mass cancellations or new times from feast labels; actual Mass occurrences control booking."
+  },
+  {
+    "group": "Sacraments",
+    "title": "Sacraments overview",
+    "path": "/sacraments",
+    "sections": [
+      "Sacrament introduction",
+      "Baptism, Eucharist, Confirmation, Matrimony",
+      "Reconciliation and Anointing",
+      "Holy Orders information/referral",
+      "Office guidance"
+    ],
+    "action": "View requirements",
+    "notes": "Seven sacraments can be explained; Holy Orders is information/referral, not a local booking flow."
+  },
+  {
+    "group": "Sacraments",
+    "title": "Sacrament detail template",
+    "path": "/sacraments/{slug}",
+    "sections": [
+      "Pastoral explanation",
+      "Eligibility and approved requirements",
+      "Preparation/timing",
+      "Downloads",
+      "Office contact or appointment CTA"
+    ],
+    "action": "Contact office / request appointment",
+    "notes": "Approved instructions for baptism, first-holy-communion, confirmation, matrimony, reconciliation, anointing and holy-orders. Sick-call contacts only if verified; do not promise emergency response."
+  },
+  {
+    "group": "Sacraments",
+    "title": "Marriage banns",
+    "path": "/marriage-banns",
+    "sections": [
+      "Approved banns list",
+      "Publication dates/rounds",
+      "Individual approved public detail",
+      "Confidential parish-office contact"
+    ],
+    "action": "Contact parish office",
+    "notes": "Detail route /marriage-banns/{slug}. Publication is permission-gated and retention controlled; omit home addresses, IDs and private contacts. No public allegations or unmoderated comments."
+  },
+  {
+    "group": "Parish Life",
+    "title": "Parish Life overview",
+    "path": "/parish-life",
+    "sections": [
+      "Announcements",
+      "Upcoming events",
+      "Calendar",
+      "Harvest teaser",
+      "Gallery and vacancies"
+    ],
+    "action": "Explore activities",
+    "notes": "Only approved content. Highlight upcoming events rather than duplicate all homepage sections."
+  },
+  {
+    "group": "Parish Life",
+    "title": "Announcements",
+    "path": "/announcements",
+    "sections": [
+      "Pinned/urgent notices",
+      "Date and society/category filters",
+      "Announcement cards",
+      "Detail with attachments"
+    ],
+    "action": "Read notice",
+    "notes": "Detail route /announcements/{slug}. Only published and within publication window; submitted society drafts never leak."
+  },
+  {
+    "group": "Parish Life",
+    "title": "Events and activities",
+    "path": "/events",
+    "sections": [
+      "Upcoming/past filters",
+      "Date/location cards",
+      "Event overview",
+      "Gallery/video and related harvest/society"
+    ],
+    "action": "View event",
+    "notes": "Detail route /events/{slug}. Cancelled/postponed states visible. Attendance registration is optional scope, not assumed."
+  },
+  {
+    "group": "Parish Life",
+    "title": "Parish calendar",
+    "path": "/calendar",
+    "sections": [
+      "Month/list view",
+      "Filter Masses, events and office availability",
+      "Selected-day summary",
+      "Detail and booking links"
+    ],
+    "action": "View activity / booking",
+    "notes": "Separate calendar sources and status; private appointments must not appear on public calendar."
+  },
+  {
+    "group": "Parish Life",
+    "title": "Vacancies",
+    "path": "/vacancies",
+    "sections": [
+      "Open listings",
+      "Requirements and closing date",
+      "Approved application instructions"
+    ],
+    "action": "View opportunity",
+    "notes": "Detail /vacancies/{slug}. Do not invent vacancies. Application upload workflow requires separate authorized requirements; initially contact/link based."
+  },
+  {
+    "group": "Societies",
+    "title": "Societies and apostolates",
+    "path": "/societies",
+    "sections": [
+      "Group directory",
+      "Search/category filter",
+      "Group cards",
+      "Join/contact guidance"
+    ],
+    "action": "View society",
+    "notes": "Directory exposes approved society information, not membership lists or private phone numbers."
+  },
+  {
+    "group": "Societies",
+    "title": "Society profile",
+    "path": "/societies/{slug}",
+    "sections": [
+      "Identity, mission and approved description",
+      "Current executives",
+      "Meeting schedule",
+      "Approved announcements and activities",
+      "Gallery/YouTube",
+      "Contact/join guidance"
+    ],
+    "action": "Contact society",
+    "notes": "President/Secretary edits are scoped. Membership management happens privately in their dashboards; no public membership roster by default."
+  },
+  {
+    "group": "Harvest",
+    "title": "Current Harvest & Bazaar",
+    "path": "/harvest",
+    "sections": [
+      "Current year/theme and status",
+      "Committee introduction",
+      "Next Sunday activity",
+      "Full Sunday-by-Sunday programme",
+      "Levy and contribution guidance",
+      "Approved progress summary",
+      "Announcements/gallery/videos",
+      "Previous years"
+    ],
+    "action": "Pay levy / contribute",
+    "notes": "Current harvest chosen explicitly by admin. Activities begin with committee appointment stage and continue through final day. No arbitrary year hard-coded."
+  },
+  {
+    "group": "Harvest",
+    "title": "Harvest programme activity",
+    "path": "/harvest/{year}/activities/{slug}",
+    "sections": [
+      "Activity date and stage",
+      "Description/location and responsible group",
+      "Related announcements",
+      "Gallery and YouTube link",
+      "Back to year programme"
+    ],
+    "action": "View programme / contribute",
+    "notes": "Model stage/order independently from date; permit multiple activities on one Sunday and non-Sunday committee milestones."
+  },
+  {
+    "group": "Harvest",
+    "title": "Harvest levy payment",
+    "path": "/harvest/{year}/levy",
+    "sections": [
+      "Signed-in payer details",
+      "Society and zone selection",
+      "Obligation/reference when assessed",
+      "Amount due or chosen contribution",
+      "Card/transfer and review"
+    ],
+    "action": "Pay or submit transfer",
+    "notes": "Capture society/zone snapshots in allocation. Partial payments supported only under configured obligation policy. Do not label unassessed members as debtors."
+  },
+  {
+    "group": "Harvest",
+    "title": "Previous harvests",
+    "path": "/harvest/archive",
+    "sections": [
+      "Year cards",
+      "Archived themes/programmes",
+      "Historical galleries and approved results"
+    ],
+    "action": "View harvest year",
+    "notes": "Year detail /harvest/{year}. Archive retains records. Payment actions disabled for closed years unless admin explicitly permits outstanding settlements."
+  },
+  {
+    "group": "Support",
+    "title": "Parish projects",
+    "path": "/projects",
+    "sections": [
+      "Ongoing/completed/planned filters",
+      "Project cards and authorized progress",
+      "Project updates teaser"
+    ],
+    "action": "View project",
+    "notes": "Planned projects do not automatically accept donations. Progress uses verified funds under explicit gross/net policy."
+  },
+  {
+    "group": "Support",
+    "title": "Project detail",
+    "path": "/projects/{slug}",
+    "sections": [
+      "Overview and status",
+      "Verified funding target/progress if published",
+      "Dated updates",
+      "Gallery/videos",
+      "Donation call to action"
+    ],
+    "action": "Donate to project",
+    "notes": "Clear designation; no fake donor counts. Archived/completed project collection requires explicit admin setting."
+  },
+  {
+    "group": "Support",
+    "title": "Give and donate",
+    "path": "/give",
+    "sections": [
+      "Project/cause/free-will/tithe/thanksgiving selector",
+      "Amount and payer details",
+      "Society/zone if relevant",
+      "Card or bank evidence flow",
+      "Designation review and result"
+    ],
+    "action": "Give / submit transfer",
+    "notes": "One ledger. Internal intention offering entry is linked from booking, not created as an unrelated donation. Optional split allocation must total exactly to payment amount."
+  },
+  {
+    "group": "Offices",
+    "title": "Catechist office",
+    "path": "/catechist-office",
+    "sections": [
+      "Mass intention guidance",
+      "Verified office hours",
+      "Direct-payment explanation",
+      "Requirements and contact",
+      "Book a Mass link"
+    ],
+    "action": "Book a Mass",
+    "notes": "Public informational page. Private queues, evidence and today's intentions belong in staff dashboard."
+  },
+  {
+    "group": "Offices",
+    "title": "Parish office",
+    "path": "/parish-office",
+    "sections": [
+      "Services and requirements",
+      "General office hours",
+      "Priest appointment availability summary",
+      "Contact and location",
+      "Appointment CTA"
+    ],
+    "action": "Book appointment",
+    "notes": "Separate priest schedule from reception/office schedule; private appointment details never public."
+  },
+  {
+    "group": "Offices",
+    "title": "Book office appointment",
+    "path": "/appointments/book",
+    "sections": [
+      "Service/provider selection",
+      "Real availability calendar",
+      "Date/time and minimal reason",
+      "Contact details",
+      "Review and result"
+    ],
+    "action": "Request / confirm appointment",
+    "notes": "No double bookings; show pending request versus confirmed appointment according to service policy. Proof/documents private if later added."
+  },
+  {
+    "group": "News & Media",
+    "title": "News",
+    "path": "/news",
+    "sections": [
+      "Featured article",
+      "Category/date filters",
+      "Published story cards"
+    ],
+    "action": "Read story",
+    "notes": "Detail /news/{slug}; editor, publication date, article media and related links. Avoid duplicate articles for events."
+  },
+  {
+    "group": "News & Media",
+    "title": "Gallery",
+    "path": "/gallery",
+    "sections": [
+      "Album filters",
+      "Album cards",
+      "Accessible album detail/lightbox"
+    ],
+    "action": "View album",
+    "notes": "Detail /gallery/{slug}; use kit media references. Visibility reviewed before embedding society or event media."
+  },
+  {
+    "group": "News & Media",
+    "title": "Videos and livestream",
+    "path": "/videos",
+    "sections": [
+      "Authorized latest livestream if configured",
+      "YouTube/video cards",
+      "Category filters"
+    ],
+    "action": "Watch video",
+    "notes": "No fake live indicator. Explicit consent behavior for third-party embeds when configured."
+  },
+  {
+    "group": "Account",
+    "title": "Parishioner dashboard",
+    "path": "/account",
+    "sections": [
+      "Upcoming bookings and appointments",
+      "Payment status summaries",
+      "Receipts and recent notifications",
+      "Profile completion"
+    ],
+    "action": "View booking / payment",
+    "notes": "Private, owner-scoped, server-authorized. No revenue totals or other users' intentions."
+  },
+  {
+    "group": "Account",
+    "title": "Payments and receipts",
+    "path": "/account/payments",
+    "sections": [
+      "Verified and pending transactions",
+      "Filters by category/status",
+      "Allocation details",
+      "Receipt downloads"
+    ],
+    "action": "View receipt",
+    "notes": "Receipt detail /account/receipts/{reference}; private signed/authorized delivery, audit accessible for staff only."
+  },
+  {
+    "group": "Account",
+    "title": "Appointments and profile",
+    "path": "/account/appointments",
+    "sections": [
+      "Upcoming/past appointments",
+      "Request/cancellation statuses",
+      "Profile and notification settings links"
+    ],
+    "action": "Manage appointment",
+    "notes": "Profile route /account/profile; notifications /account/notifications. Society/zone affiliation editable subject to parish rules; not automatic staff permission."
+  },
+  {
+    "group": "Utilities",
+    "title": "Contact",
+    "path": "/contact",
+    "sections": [
+      "Verified address and directions",
+      "Office and catechist contacts",
+      "Hours",
+      "Accessible contact form if configured"
+    ],
+    "action": "Contact parish",
+    "notes": "No external mail sent until sender configuration exists; form rate-limited and private. Map is optional and address must be verified."
+  },
+  {
+    "group": "Utilities",
+    "title": "FAQ and search",
+    "path": "/faq",
+    "sections": [
+      "Grouped editable FAQs",
+      "Links to services",
+      "Search entry point"
+    ],
+    "action": "Find answer",
+    "notes": "Search route /search; search only published public content, never private records or evidence."
+  },
+  {
+    "group": "Utilities",
+    "title": "Policy and access pages",
+    "path": "/privacy",
+    "sections": [
+      "Approved policy text and effective date",
+      "Parish contact for enquiries",
+      "Related policies"
+    ],
+    "action": "View policy",
+    "notes": "Also /terms, /cookies, /accessibility; sign-in/register/password reset/email verification and 403/404/500 states reuse kit. Draft legal content is not represented as final approved policy."
+  },
+  {
+    "group": "Staff",
+    "title": "Catechist dashboard",
+    "path": "/staff/catechist",
+    "sections": [
+      "Today: intentions grouped by effective Mass time",
+      "Upcoming bookings and range batches",
+      "Manual direct-payment booking",
+      "Transfer review queue if authorized",
+      "Mass rules and dated override preview",
+      "Office hours and notification failures"
+    ],
+    "action": "Enter booking / review today",
+    "notes": "Private staff sheet distinct from public-safe print list. Finance authority separate from catechist role."
+  },
+  {
+    "group": "Staff",
+    "title": "Society officer dashboard",
+    "path": "/staff/societies/{id}",
+    "sections": [
+      "Active assigned society",
+      "Member management",
+      "Executives and meeting details",
+      "Announcement drafts and review feedback",
+      "Activities and authorized gallery references"
+    ],
+    "action": "Add member / submit announcement",
+    "notes": "Scope required on every endpoint. Published revision remains unchanged until new approval."
+  },
+  {
+    "group": "Staff",
+    "title": "Media and approval dashboard",
+    "path": "/staff/content",
+    "sections": [
+      "Submitted announcements and revisions",
+      "Approval/rejection detail",
+      "Scheduled/pinned content",
+      "News, events, reflections and gallery editors"
+    ],
+    "action": "Review submission",
+    "notes": "No access to financial evidence or private member/pastoral records by default."
+  },
+  {
+    "group": "Staff",
+    "title": "Priest and office dashboard",
+    "path": "/staff/appointments",
+    "sections": [
+      "Assigned provider appointment requests",
+      "Today and upcoming appointments",
+      "Separate provider availability editor",
+      "Office hours and service requirements"
+    ],
+    "action": "Review appointment",
+    "notes": "No public appointment reasons. Prevent overlaps transactionally."
+  },
+  {
+    "group": "Staff",
+    "title": "Finance dashboard",
+    "path": "/staff/finance",
+    "sections": [
+      "Verified gross, refunds and net",
+      "Unified ledger with category/method/period filters",
+      "Transfer verification and manual entry",
+      "Payment allocations and receipt detail",
+      "Late/unmatched/duplicate reconciliation",
+      "Harvest assessments, balance and report export"
+    ],
+    "action": "Review payment / add received payment",
+    "notes": "Sensitive exports audited. Pending totals separated. Payment, allocations and receipts never double counted."
+  },
+  {
+    "group": "Staff",
+    "title": "Parish admin dashboard",
+    "path": "/staff",
+    "sections": [
+      "Operational review counts",
+      "Users, permissions and scoped assignments",
+      "Content and settings",
+      "Annual harvest/committee/programme editor",
+      "Project/cause and society/zone configuration",
+      "Audit and job failure monitor"
+    ],
+    "action": "Manage parish settings",
+    "notes": "Explicit permissions, configurable content and private storage checks. No public demo facts."
+  }
+]
