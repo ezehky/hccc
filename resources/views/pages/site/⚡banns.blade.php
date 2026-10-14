@@ -30,7 +30,7 @@ new #[Layout('layouts::site')] class extends Component
     <x-parish.page-intro :eyebrow="__('Sacraments')" :title="__('Marriage banns')" :crumbs="[__('Sacraments') => route('sacraments')]">
         {{ __('The following intend to marry. Anyone who knows of an impediment is asked to inform the parish priest in confidence.') }}
         <x-slot:actions>
-            <flux:button :href="route('parish-office')" variant="primary" wire:navigate>{{ __('Contact parish office') }}</flux:button>
+            <flux:button :href="route('parish-office')" variant="primary">{{ __('Contact parish office') }}</flux:button>
         </x-slot:actions>
     </x-parish.page-intro>
 

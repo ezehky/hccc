@@ -48,7 +48,7 @@ new #[Layout('layouts::site')] class extends Component
         {{ $society->summary }}
         @if ($society->public_contact)
             <x-slot:actions>
-                <flux:button :href="route('contact')" variant="primary" icon="envelope" wire:navigate>{{ __('Contact society') }}</flux:button>
+                <flux:button :href="route('contact')" variant="primary" icon="envelope">{{ __('Contact society') }}</flux:button>
             </x-slot:actions>
         @endif
     </x-parish.page-intro>
@@ -62,7 +62,7 @@ new #[Layout('layouts::site')] class extends Component
             <section>
                 <h2 class="font-heading text-xl font-bold text-ink dark:text-white">{{ __('Announcements') }}</h2>
                 @forelse ($this->notices as $notice)
-                    <a href="{{ route('notices.show', $notice->slug) }}" wire:navigate class="mt-3 block rounded-xl border border-slate-200 bg-white px-4 py-3 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
+                    <a href="{{ route('notices.show', $notice->slug) }}" class="mt-3 block rounded-xl border border-slate-200 bg-white px-4 py-3 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
                         <span class="font-medium text-ink dark:text-white">{{ $notice->title }}</span>
                     </a>
                 @empty
@@ -74,7 +74,7 @@ new #[Layout('layouts::site')] class extends Component
                 <section>
                     <h2 class="font-heading text-xl font-bold text-ink dark:text-white">{{ __('Upcoming activities') }}</h2>
                     @foreach ($this->events as $event)
-                        <a href="{{ route('events.show', $event) }}" wire:navigate class="mt-3 flex justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-white/10 dark:bg-slate-900">
+                        <a href="{{ route('events.show', $event) }}" class="mt-3 flex justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-white/10 dark:bg-slate-900">
                             <span class="font-medium text-ink dark:text-white">{{ $event->title }}</span>
                             <span class="text-slate-500">{{ $event->starts_at->setTimezone(kParishTimezone())->format('j M') }}</span>
                         </a>

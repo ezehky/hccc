@@ -38,7 +38,7 @@ new #[Layout('layouts::site')] class extends Component
     <x-parish.page-intro :eyebrow="__('Offices')" :title="__('Catechist office')">
         {{ __('The catechist office receives Mass intentions and keeps the record of every Mass offered for them.') }}
         <x-slot:actions>
-            <flux:button :href="route('mass.book')" variant="primary" icon="book-open" wire:navigate>{{ __('Book a Mass') }}</flux:button>
+            <flux:button :href="route('mass.book')" variant="primary" icon="book-open">{{ __('Book a Mass') }}</flux:button>
         </x-slot:actions>
     </x-parish.page-intro>
 

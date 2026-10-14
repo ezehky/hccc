@@ -3,6 +3,7 @@
 use App\Enums\OfficeHourGroupEnum;
 use App\Models\HarvestActivity;
 use App\Models\HarvestYear;
+use App\Models\LiturgicalDay;
 use App\Services\AppointmentService;
 use App\Services\BlogService;
 use App\Services\HarvestService;
@@ -51,6 +52,15 @@ new #[Layout('layouts::site')] class extends Component
             ->officeHours(OfficeHourGroupEnum::PARISH_OFFICE)
             ->where('weekday', kParishNow()->dayOfWeek)
             ->values();
+    }
+
+    /**
+     * Today as the parish has entered it, for the readings and saint cards.
+     */
+    #[Computed]
+    public function liturgy(): ?LiturgicalDay
+    {
+        return app(ParishContentService::class)->liturgicalDay(kParishNow()->toDateString());
     }
 
     #[Computed]
@@ -131,13 +141,13 @@ new #[Layout('layouts::site')] class extends Component
                     {{ data_get($_configs, 'parish.welcome') ?: __('A vibrant Catholic community, rooted in Christ, committed to faith, service and a brighter tomorrow.') }}
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{{ route('mass.book') }}" wire:navigate class="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-lime-400 to-lime-500 px-6 py-3 text-sm font-semibold text-navy-950 shadow-[0_6px_20px_rgba(209,149,38,0.4)] transition hover:from-lime-300 hover:to-lime-400 active:scale-[0.98]">
+                    <a href="{{ route('mass.book') }}" class="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-lime-400 to-lime-500 px-6 py-3 text-sm font-semibold text-navy-950 shadow-[0_6px_20px_rgba(209,149,38,0.4)] transition hover:from-lime-300 hover:to-lime-400 active:scale-[0.98]">
                         <flux:icon.calendar-days class="size-5" /> {{ __('Book a Mass') }} <flux:icon.arrow-right variant="micro" />
                     </a>
-                    <a href="{{ route('calendar') }}" wire:navigate class="inline-flex items-center gap-2 rounded-full border border-white/70 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10 active:scale-[0.98]">
+                    <a href="{{ route('calendar') }}" class="inline-flex items-center gap-2 rounded-full border border-white/70 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10 active:scale-[0.98]">
                         <flux:icon.calendar class="size-5" /> {{ __('Parish Calendar') }}
                     </a>
-                    <a href="{{ route('videos') }}" wire:navigate class="inline-flex items-center gap-3 rounded-full border border-white/20 bg-black/20 py-1.5 ps-1.5 pe-5 text-sm font-semibold text-white backdrop-blur transition hover:bg-black/35">
+                    <a href="{{ route('videos') }}" class="inline-flex items-center gap-3 rounded-full border border-white/20 bg-black/20 py-1.5 ps-1.5 pe-5 text-sm font-semibold text-white backdrop-blur transition hover:bg-black/35">
                         <span class="grid h-9 w-9 place-items-center rounded-full bg-white text-navy-950"><flux:icon.play variant="solid" class="size-4" /></span>
                         {{ __('Watch Parish Video') }}
                     </a>
@@ -161,7 +171,7 @@ new #[Layout('layouts::site')] class extends Component
                 ['icon' => 'gift', 'title' => __('Donate / Support'), 'text' => __('Projects, harvest, free-will offering'), 'link' => route('give')],
                 ['icon' => 'book-open', 'title' => __('Catechist Office'), 'text' => __('Mass bookings & intentions'), 'link' => route('catechist-office')],
             ] as $service)
-                <a href="{{ $service['link'] }}" wire:navigate class="group flex items-center gap-3 border-slate-100 p-4 transition-colors hover:bg-cream max-lg:border-b md:[&:not(:nth-child(3n))]:border-r lg:border-r lg:last:border-r-0 dark:border-white/10 dark:hover:bg-white/5">
+                <a href="{{ $service['link'] }}" class="group flex items-center gap-3 border-slate-100 p-4 transition-colors hover:bg-cream max-lg:border-b md:[&:not(:nth-child(3n))]:border-r lg:border-r lg:last:border-r-0 dark:border-white/10 dark:hover:bg-white/5">
                     <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime-50 text-lime-600 ring-1 ring-lime-100 dark:bg-lime-500/10 dark:ring-lime-500/20">
                         <flux:icon :icon="$service['icon']" class="size-6" />
                     </span>
@@ -183,7 +193,7 @@ new #[Layout('layouts::site')] class extends Component
                         <h2 class="font-heading text-2xl font-semibold">{{ __('Today at the Parish') }}</h2>
                         <p class="text-sm text-white/70">{{ kParishNow()->format('l, j F Y') }}</p>
                     </div>
-                    <a href="{{ route('mass.times') }}" wire:navigate class="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/40 px-3 py-1 text-[11px] font-medium hover:bg-white/10">{{ __('View Full Schedule') }} <flux:icon.arrow-right variant="micro" class="size-3" /></a>
+                    <a href="{{ route('mass.times') }}" class="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/40 px-3 py-1 text-[11px] font-medium hover:bg-white/10">{{ __('View Full Schedule') }} <flux:icon.arrow-right variant="micro" class="size-3" /></a>
                 </div>
 
                 <dl class="mt-5 divide-y divide-white/10 text-sm">
@@ -235,29 +245,40 @@ new #[Layout('layouts::site')] class extends Component
                     <h2 class="flex items-center gap-2 font-heading text-2xl font-semibold text-navy-900 dark:text-white">
                         <flux:icon.book-open class="size-6 text-lime-500" /> {{ __("Today's Readings") }}
                     </h2>
-                    <a href="{{ route('mass.calendar') }}" wire:navigate class="text-xs font-medium text-lime-600 hover:underline">{{ __('Liturgical Calendar') }}</a>
+                    <a href="{{ route('mass.calendar') }}" class="text-xs font-medium text-lime-600 hover:underline">{{ __('Liturgical Calendar') }}</a>
                 </div>
-                <p class="mt-4 font-heading text-lg leading-snug text-navy-900 dark:text-white">{{ kParishNow()->format('l, j F Y') }}</p>
-                <p class="mt-3 text-sm leading-relaxed whitespace-pre-line text-slate-600 dark:text-slate-300">{{ filled($readings['note'] ?? null) ? str($readings['note'])->limit(220) : __("Reflect on the Word of God with today's Mass readings.") }}</p>
-                <a href="{{ route('mass.readings') }}" wire:navigate class="mt-6 inline-flex items-center gap-1.5 rounded-full bg-lime-500 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-lime-600 active:scale-[0.98]">
+                <p class="mt-4 font-heading text-lg leading-snug text-navy-900 dark:text-white">{{ $this->liturgy?->title ?? kParishNow()->format('l, j F Y') }}</p>
+                @if ($this->liturgy?->readings())
+                    <dl class="mt-3 space-y-2 text-sm">
+                        @foreach ($this->liturgy->readings() as $label => $reading)
+                            <div>
+                                <dt class="font-medium text-lime-700">{{ __($label) }}</dt>
+                                <dd class="text-slate-600">{{ $reading['citation'] }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                @else
+                    <p class="mt-3 text-sm leading-relaxed whitespace-pre-line text-slate-600 dark:text-slate-300">{{ filled($readings['note'] ?? null) ? str($readings['note'])->limit(220) : __("Reflect on the Word of God with today's Mass readings.") }}</p>
+                @endif
+                <a href="{{ route('mass.readings') }}" class="mt-6 inline-flex items-center gap-1.5 rounded-full bg-lime-500 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-lime-600 active:scale-[0.98]">
                     {{ __('Read Full Readings') }} <flux:icon.arrow-right variant="micro" />
                 </a>
             </div>
 
             <div class="relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-xl bg-navy-900 p-6 text-white shadow-[0_10px_30px_rgba(19,41,74,0.25)]">
-                @if (filled($saint['image'] ?? null))
-                    <img src="{{ kSafeImage($saint['image']) }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover">
+                @if ($this->liturgy?->saint_image)
+                    <img src="{{ $this->liturgy->saint_image }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover">
                 @else
                     <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_20%,rgba(209,149,38,0.35),transparent_55%),linear-gradient(160deg,#1c3459,#0b1a33)]"></div>
                 @endif
                 <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/45 to-transparent"></div>
                 <h2 class="font-heading text-2xl font-semibold">{{ __('Saint of the Day') }}</h2>
-                @if (filled($saint['label'] ?? null))
-                    <p class="font-heading text-xl text-white/95">{{ $saint['label'] }}</p>
+                @if ($this->liturgy?->hasSaint())
+                    <p class="font-heading text-xl text-white/95">{{ $this->liturgy->saint_name }}</p>
                 @endif
                 <p class="text-sm text-white/75">{{ kParishNow()->format('j F') }}</p>
-                <p class="mt-3 max-w-[16rem] text-sm leading-relaxed text-white/85">{{ filled($saint['note'] ?? null) ? str($saint['note'])->limit(160) : __('Discover the lives of the saints and be inspired by their faith.') }}</p>
-                <a href="{{ route('mass.saints') }}" wire:navigate class="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-5 py-2 text-sm font-semibold text-navy-900 transition hover:bg-lime-50 active:scale-[0.98]">
+                <p class="mt-3 max-w-64 text-sm leading-relaxed text-white/85">{{ $this->liturgy?->saint_summary ? str($this->liturgy->saint_summary)->limit(160) : (filled($saint['note'] ?? null) ? str($saint['note'])->limit(160) : __('Discover the lives of the saints and be inspired by their faith.')) }}</p>
+                <a href="{{ route('mass.saints') }}" class="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-5 py-2 text-sm font-semibold text-navy-900 transition hover:bg-lime-50 active:scale-[0.98]">
                     {{ __('Learn More') }} <flux:icon.arrow-right variant="micro" />
                 </a>
             </div>
@@ -271,11 +292,11 @@ new #[Layout('layouts::site')] class extends Component
                         <h2 class="flex items-center gap-3 font-heading text-2xl font-semibold text-navy-900 dark:text-white">
                             <flux:icon.megaphone class="size-7 text-navy-700 dark:text-navy-300" /> {{ __('Parish Announcements') }}
                         </h2>
-                        <a href="{{ route('notices') }}" wire:navigate class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-navy-900 shadow-sm hover:border-lime-400">{{ __('View All') }} <flux:icon.arrow-right variant="micro" class="size-3.5" /></a>
+                        <a href="{{ route('notices') }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-navy-900 shadow-sm hover:border-lime-400">{{ __('View All') }} <flux:icon.arrow-right variant="micro" class="size-3.5" /></a>
                     </div>
                     <div class="grid overflow-hidden rounded-lg bg-white sm:grid-cols-2 lg:grid-cols-4 dark:bg-navy-950">
                         @foreach ($this->notices as $notice)
-                            <a href="{{ route('notices.show', $notice->slug) }}" wire:navigate class="flex gap-3 border-slate-100 p-4 transition-colors hover:bg-cream max-lg:border-b lg:border-r lg:last:border-r-0 dark:border-white/10 dark:hover:bg-white/5">
+                            <a href="{{ route('notices.show', $notice->slug) }}" class="flex gap-3 border-slate-100 p-4 transition-colors hover:bg-cream max-lg:border-b lg:border-r lg:last:border-r-0 dark:border-white/10 dark:hover:bg-white/5">
                                 <span @class([
                                     'h-fit shrink-0 rounded px-2 py-0.5 text-[11px] font-semibold text-white',
                                     'bg-red-600' => $notice->is_pinned,
@@ -301,7 +322,7 @@ new #[Layout('layouts::site')] class extends Component
                 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($this->events as $event)
                         @php($starts = $event->starts_at->setTimezone(kParishTimezone()))
-                        <a href="{{ route('events.show', $event) }}" wire:navigate class="group flex flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_rgba(19,41,74,0.06)] transition-shadow hover:shadow-[0_8px_28px_rgba(19,41,74,0.12)] dark:border-white/10 dark:bg-navy-900">
+                        <a href="{{ route('events.show', $event) }}" class="group flex flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_rgba(19,41,74,0.06)] transition-shadow hover:shadow-[0_8px_28px_rgba(19,41,74,0.12)] dark:border-white/10 dark:bg-navy-900">
                             <div class="relative aspect-video overflow-hidden bg-navy-100 dark:bg-navy-800">
                                 @if ($event->image)
                                     <img src="{{ $event->imageUrl() }}" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]">
@@ -350,8 +371,8 @@ new #[Layout('layouts::site')] class extends Component
                         @endif
                     </div>
                     <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-                        <a href="{{ route('harvest.levy', $this->harvest->year) }}" wire:navigate class="inline-flex items-center gap-1.5 rounded-full bg-lime-300 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-200 active:scale-[0.98]">{{ __('Pay Harvest Levy') }} <flux:icon.arrow-right variant="micro" /></a>
-                        <a href="{{ route('harvest') }}" wire:navigate class="text-xs font-medium text-white/90 hover:underline">{{ __('View Activities') }}</a>
+                        <a href="{{ route('harvest.levy', $this->harvest->year) }}" class="inline-flex items-center gap-1.5 rounded-full bg-lime-300 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-200 active:scale-[0.98]">{{ __('Pay Harvest Levy') }} <flux:icon.arrow-right variant="micro" /></a>
+                        <a href="{{ route('harvest') }}" class="text-xs font-medium text-white/90 hover:underline">{{ __('View Activities') }}</a>
                     </div>
                 </div>
             @else
@@ -360,7 +381,7 @@ new #[Layout('layouts::site')] class extends Component
                         <h2 class="font-heading text-2xl font-semibold">{{ __('Support the Parish') }}</h2>
                         <p class="mt-2 text-sm text-white/85">{{ __('Tithes, thanksgiving, projects and free-will gifts.') }}</p>
                     </div>
-                    <a href="{{ route('give') }}" wire:navigate class="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-lime-300 px-5 py-2 text-sm font-semibold text-navy-950 hover:bg-lime-200">{{ __('Give') }} <flux:icon.arrow-right variant="micro" /></a>
+                    <a href="{{ route('give') }}" class="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-lime-300 px-5 py-2 text-sm font-semibold text-navy-950 hover:bg-lime-200">{{ __('Give') }} <flux:icon.arrow-right variant="micro" /></a>
                 </div>
             @endif
 
@@ -374,8 +395,8 @@ new #[Layout('layouts::site')] class extends Component
                     <p class="mt-2 max-w-[15rem] text-sm text-white/85">{{ $project?->summary ? str($project->summary)->limit(90) : __('Support our ongoing and future projects to build a stronger parish community.') }}</p>
                 </div>
                 <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-                    <a href="{{ route('give') }}" wire:navigate class="inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">{{ __('Support a Project') }} <flux:icon.arrow-right variant="micro" /></a>
-                    <a href="{{ route('projects') }}" wire:navigate class="text-xs font-medium text-white/90 hover:underline">{{ __('View Projects') }}</a>
+                    <a href="{{ route('give') }}" class="inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">{{ __('Support a Project') }} <flux:icon.arrow-right variant="micro" /></a>
+                    <a href="{{ route('projects') }}" class="text-xs font-medium text-white/90 hover:underline">{{ __('View Projects') }}</a>
                 </div>
             </div>
 
@@ -389,8 +410,8 @@ new #[Layout('layouts::site')] class extends Component
                     <p class="mt-2 max-w-[15rem] text-sm text-white/85">{{ $post ? $post->title : __('Watch latest homilies, reflections and special liturgies.') }}</p>
                 </div>
                 <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-                    <a href="{{ $post ? route('blog.show', $post) : route('videos') }}" wire:navigate class="inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">{{ $post ? __('Read Now') : __('Watch Now') }} <flux:icon.arrow-right variant="micro" /></a>
-                    <a href="{{ route('videos') }}" wire:navigate class="text-xs font-medium text-white/90 hover:underline">{{ __('More Videos') }}</a>
+                    <a href="{{ $post ? route('blog.show', $post) : route('videos') }}" class="inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">{{ $post ? __('Read Now') : __('Watch Now') }} <flux:icon.arrow-right variant="micro" /></a>
+                    <a href="{{ route('videos') }}" class="text-xs font-medium text-white/90 hover:underline">{{ __('More Videos') }}</a>
                 </div>
             </div>
         </div>
@@ -410,7 +431,7 @@ new #[Layout('layouts::site')] class extends Component
                 @else
                     <div class="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-6">
                         @foreach ($this->societies as $society)
-                            <a href="{{ route('societies.show', $society) }}" wire:navigate class="group flex flex-col items-center gap-2 text-center">
+                            <a href="{{ route('societies.show', $society) }}" class="group flex flex-col items-center gap-2 text-center">
                                 @if ($society->image)
                                     <img src="{{ $society->imageUrl() }}" alt="" class="h-14 w-14 rounded-full object-cover ring-2 ring-lime-200 transition group-hover:ring-lime-500">
                                 @else
@@ -419,7 +440,7 @@ new #[Layout('layouts::site')] class extends Component
                                 <span class="line-clamp-2 text-xs font-medium text-navy-900 dark:text-slate-200">{{ $society->name }}</span>
                             </a>
                         @endforeach
-                        <a href="{{ route('societies') }}" wire:navigate class="group flex flex-col items-center gap-2 text-center">
+                        <a href="{{ route('societies') }}" class="group flex flex-col items-center gap-2 text-center">
                             <span class="grid h-14 w-14 place-items-center rounded-full bg-lime-50 text-lime-600 ring-2 ring-lime-100 transition group-hover:ring-lime-500"><flux:icon.ellipsis-horizontal class="size-6" /></span>
                             <span class="text-xs font-medium text-navy-900 dark:text-slate-200">{{ __('More') }}</span>
                         </a>
@@ -438,7 +459,7 @@ new #[Layout('layouts::site')] class extends Component
                         @if ($this->priest->bio)
                             <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{{ str($this->priest->bio)->limit(240) }}</p>
                         @endif
-                        <a href="{{ route('about.clergy') }}" wire:navigate class="mt-5 inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">{{ __('View Profile') }} <flux:icon.arrow-right variant="micro" /></a>
+                        <a href="{{ route('about.clergy') }}" class="mt-5 inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">{{ __('View Profile') }} <flux:icon.arrow-right variant="micro" /></a>
                     </div>
                 </div>
             @endif

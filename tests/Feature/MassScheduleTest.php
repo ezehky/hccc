@@ -164,3 +164,30 @@ test('a cash booking is staff-entered, verified once, and receipted once', funct
     // Issuing again returns the same receipt.
     expect(app(ReceiptService::class)->issue($booking->transaction)->id)->toBe($booking->transaction->receipt->id);
 });
+
+test('the booking page walks five steps and will not submit until the details are confirmed', function () {
+    $free = IntentionType::query()->create([
+        'name' => 'General Intention',
+        'slug' => 'general-intention',
+        'pricing_mode' => MassPricingEnum::FREE,
+        'status' => StatusDefault::ACTIVE,
+    ]);
+    $mass = MassOccurrence::query()->onDate('2026-10-12')->where('start_time', '06:00')->sole();
+
+    $page = Livewire::actingAs($this->member)->test('pages::site.mass.book')
+        ->call('next')->assertHasErrors('intention_type_id')
+        ->set('intention_type_id', $free->id)->call('next')->assertSet('step', 2)
+        // A later step is never reached by jumping.
+        ->call('goTo', 5)->assertSet('step', 2)
+        ->set('single_date', '2026-10-12')->set('selected', [(string) $mass->id])->call('next')->assertSet('step', 3)
+        ->call('next')->assertHasErrors('intention')
+        ->set('intention', 'For the Okafor family')->call('next')->assertSet('step', 4)
+        ->call('next')->assertSet('step', 5)
+        ->call('submit')->assertHasErrors('confirmed');
+
+    expect(MassBooking::query()->count())->toBe(0);
+
+    $page->set('confirmed', true)->call('submit')->assertHasNoErrors();
+
+    expect(MassBooking::query()->where('user_id', $this->member->id)->count())->toBe(1);
+});

@@ -46,7 +46,7 @@ new #[Layout('layouts::site')] class extends Component
     <x-parish.page-intro :eyebrow="__('Mass & Liturgy')" :title="__('Mass & Liturgy')">
         {{ __('The Holy Mass is the heart of our parish. Find today\'s Masses, the weekly schedule and any changes, and offer a Mass for your intentions.') }}
         <x-slot:actions>
-            <flux:button :href="route('mass.book')" variant="primary" icon="book-open" wire:navigate>{{ __('Book a Mass') }}</flux:button>
+            <flux:button :href="route('mass.book')" variant="primary" icon="book-open">{{ __('Book a Mass') }}</flux:button>
         </x-slot:actions>
     </x-parish.page-intro>
 
@@ -68,7 +68,7 @@ new #[Layout('layouts::site')] class extends Component
             <section class="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-2 dark:border-white/10 dark:bg-slate-900">
                 <div class="flex items-center justify-between">
                     <h2 class="font-heading text-xl font-bold text-ink dark:text-white">{{ __('Weekly schedule') }}</h2>
-                    <a href="{{ route('mass.times') }}" wire:navigate class="text-sm font-medium text-lime-700 dark:text-lime-300">{{ __('Mass times') }} &rarr;</a>
+                    <a href="{{ route('mass.times') }}" class="text-sm font-medium text-lime-700 dark:text-lime-300">{{ __('Mass times') }} &rarr;</a>
                 </div>
                 <dl class="mt-4 grid gap-x-8 sm:grid-cols-2">
                     @foreach ([1, 2, 3, 4, 5, 6, 0] as $weekday)
@@ -124,7 +124,7 @@ new #[Layout('layouts::site')] class extends Component
                     ['route' => 'mass.saints', 'icon' => 'star', 'title' => __('Saint of the day')],
                     ['route' => 'mass.calendar', 'icon' => 'calendar', 'title' => __('Liturgical calendar')],
                 ] as $link)
-                    <a href="{{ route($link['route']) }}" wire:navigate class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-5 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
+                    <a href="{{ route($link['route']) }}" class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-5 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
                         <flux:icon :icon="$link['icon']" class="h-6 w-6 text-lime-700 dark:text-lime-300" />
                         <span class="font-heading font-bold text-ink dark:text-white">{{ $link['title'] }}</span>
                     </a>

@@ -16,7 +16,7 @@
 
 @php(kSetSiteTitle($code ? $code.' — '.$title : $title))
 
-<x-layouts.base class="min-h-screen">
+<x-layouts.base class="min-h-screen" light>
     <div class="flex min-h-screen flex-col">
         <x-site.header />
 

@@ -39,7 +39,7 @@ new #[Layout('layouts::site')] class extends Component
     <x-parish.page-intro :eyebrow="__('About')" :title="__('About Holy Cross')">
         {{ data_get($_configs, 'parish.about_intro') ?: __('Holy Cross Catholic Church is a parish community in Gwarinpa, Abuja.') }}
         <x-slot:actions>
-            <flux:button :href="route('about.history')" variant="primary" icon="clock" wire:navigate>{{ __('Explore parish history') }}</flux:button>
+            <flux:button :href="route('about.history')" variant="primary" icon="clock">{{ __('Explore parish history') }}</flux:button>
         </x-slot:actions>
     </x-parish.page-intro>
 

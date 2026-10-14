@@ -37,7 +37,7 @@ new #[Layout('layouts::site')] class extends Component
     <x-parish.page-intro :eyebrow="__('Offices')" :title="__('Parish office')">
         {{ __('Baptism and marriage arrangements, letters, records and appointments with the priests.') }}
         <x-slot:actions>
-            <flux:button :href="route('appointments.book')" variant="primary" icon="calendar-days" wire:navigate>{{ __('Book appointment') }}</flux:button>
+            <flux:button :href="route('appointments.book')" variant="primary" icon="calendar-days">{{ __('Book appointment') }}</flux:button>
         </x-slot:actions>
     </x-parish.page-intro>
 
@@ -77,7 +77,7 @@ new #[Layout('layouts::site')] class extends Component
             <div class="rounded-2xl border border-slate-200 bg-white p-6 text-sm dark:border-white/10 dark:bg-slate-900">
                 <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Find us') }}</h2>
                 <p class="mt-2 whitespace-pre-line">{{ data_get($_configs, 'parish.address') ?: __('The address has not been published yet.') }}</p>
-                <a href="{{ route('contact') }}" wire:navigate class="mt-3 inline-block font-medium text-lime-700 dark:text-lime-300">{{ __('Contact details') }} &rarr;</a>
+                <a href="{{ route('contact') }}" class="mt-3 inline-block font-medium text-lime-700 dark:text-lime-300">{{ __('Contact details') }} &rarr;</a>
             </div>
         </aside>
     </div>

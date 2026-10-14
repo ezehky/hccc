@@ -1,7 +1,7 @@
 {{-- The shell for every policy page. Rendered by PolicyPageController, which
      resolves which version is in force and compiles it; everything here is
      presentation. --}}
-<x-layouts.base class="min-h-screen">
+<x-layouts.base class="min-h-screen" light>
     <div class="flex min-h-screen flex-col">
         <x-site.header />
 

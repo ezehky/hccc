@@ -8,6 +8,7 @@ use App\Enums\StatusActivity;
 use App\Enums\StatusDefault;
 use App\Models\Clergy;
 use App\Models\ImageFolder;
+use App\Models\LiturgicalDay;
 use App\Models\MarriageBann;
 use App\Models\Notice;
 use App\Models\ParishEvent;
@@ -208,5 +209,36 @@ class ParishContentService
             ])
             ->orderBy('starts_at')
             ->get();
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // LITURGY - only days the parish has entered and published.
+
+    public function liturgicalDay(string $date): ?LiturgicalDay
+    {
+        return LiturgicalDay::query()->active()->onDate($date)->first();
+    }
+
+    /**
+     * Published days in a span, keyed by their date string.
+     *
+     * @return Collection<string, LiturgicalDay>
+     */
+    public function liturgicalDays(string $from, string $until): Collection
+    {
+        return LiturgicalDay::query()->active()->between($from, $until)->get()
+            ->keyBy(fn (LiturgicalDay $day) => $day->liturgical_date->toDateString());
+    }
+
+    /**
+     * Published days that name a saint, newest first, optionally narrowed by name.
+     */
+    public function saints(?string $search = null): Builder
+    {
+        return LiturgicalDay::query()
+            ->active()
+            ->whereNotNull('saint_name')
+            ->when(filled($search), fn ($query) => $query->where('saint_name', 'like', '%'.$search.'%'))
+            ->orderByDesc('liturgical_date');
     }
 }

@@ -25,7 +25,7 @@
             </div>
         </div>
         @if ($link)
-            <a href="{{ $link }}" wire:navigate class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-navy-900 shadow-sm transition-colors hover:border-lime-400 hover:text-lime-600 dark:border-white/15 dark:bg-transparent dark:text-white">
+            <a href="{{ $link }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-navy-900 shadow-sm transition-colors hover:border-lime-400 hover:text-lime-600 dark:border-white/15 dark:bg-transparent dark:text-white">
                 {{ $linkLabel ?? __('View All') }}
                 <flux:icon.arrow-right variant="micro" class="size-3.5" />
             </a>

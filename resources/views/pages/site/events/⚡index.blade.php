@@ -37,7 +37,7 @@ new #[Layout('layouts::site')] class extends Component
 <div>
     <x-parish.page-intro :eyebrow="__('Parish Life')" :title="__('Events & activities')" :crumbs="[__('Parish Life') => route('parish-life')]">
         <x-slot:actions>
-            <flux:button :href="route('calendar')" icon="calendar" wire:navigate>{{ __('Calendar view') }}</flux:button>
+            <flux:button :href="route('calendar')" icon="calendar">{{ __('Calendar view') }}</flux:button>
         </x-slot:actions>
     </x-parish.page-intro>
 

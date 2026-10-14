@@ -161,6 +161,6 @@ new #[Layout('layouts::site')] class extends Component
             </div>
         </form>
 
-        <p class="mt-6 text-sm text-slate-500">{{ __('Booking a Mass? The offering is taken on the booking itself.') }} <a href="{{ route('mass.book') }}" wire:navigate class="font-medium text-lime-700 underline dark:text-lime-300">{{ __('Book a Mass') }}</a></p>
+        <p class="mt-6 text-sm text-slate-500">{{ __('Booking a Mass? The offering is taken on the booking itself.') }} <a href="{{ route('mass.book') }}" class="font-medium text-lime-700 underline dark:text-lime-300">{{ __('Book a Mass') }}</a></p>
     </div>
 </div>

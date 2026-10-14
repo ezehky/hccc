@@ -65,7 +65,7 @@ new #[Layout('layouts::site')] class extends Component
         <x-parish.page-intro :eyebrow="__('Parish Life')" :title="__('Harvest & Bazaar')" />
         <div class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
             <x-parish.empty icon="sparkles" :title="__('This year\'s harvest has not been announced yet')">
-                <a href="{{ route('harvest.archive') }}" wire:navigate class="font-medium text-lime-700 underline dark:text-lime-300">{{ __('See previous harvests') }}</a>
+                <a href="{{ route('harvest.archive') }}" class="font-medium text-lime-700 underline dark:text-lime-300">{{ __('See previous harvests') }}</a>
             </x-parish.empty>
         </div>
     @else
@@ -74,9 +74,9 @@ new #[Layout('layouts::site')] class extends Component
             <span class="mt-2 block"><x-parish.status :enum="$harvest->harvest_stage" /></span>
             <x-slot:actions>
                 @if ($harvest->acceptsPayments())
-                    <flux:button :href="route('harvest.levy', $harvest->year)" variant="primary" icon="heart" wire:navigate>{{ __('Pay levy / contribute') }}</flux:button>
+                    <flux:button :href="route('harvest.levy', $harvest->year)" variant="primary" icon="heart">{{ __('Pay levy / contribute') }}</flux:button>
                 @endif
-                <flux:button :href="route('harvest.archive')" wire:navigate>{{ __('Previous years') }}</flux:button>
+                <flux:button :href="route('harvest.archive')">{{ __('Previous years') }}</flux:button>
             </x-slot:actions>
         </x-parish.page-intro>
 
@@ -89,7 +89,7 @@ new #[Layout('layouts::site')] class extends Component
                 @if ($this->next)
                     <div class="rounded-2xl bg-lime-50 p-6 dark:bg-lime-500/10">
                         <p class="text-xs font-semibold tracking-wider text-lime-800 uppercase dark:text-lime-300">{{ __('Next') }}</p>
-                        <a href="{{ route('harvest.activity', [$harvest->year, $this->next->slug]) }}" wire:navigate class="mt-1 block font-heading text-xl font-bold text-ink hover:underline dark:text-white">{{ $this->next->title }}</a>
+                        <a href="{{ route('harvest.activity', [$harvest->year, $this->next->slug]) }}" class="mt-1 block font-heading text-xl font-bold text-ink hover:underline dark:text-white">{{ $this->next->title }}</a>
                         <p class="text-sm text-slate-600 dark:text-slate-300">{{ $this->next->activity_date?->format('l j F Y') }}@if ($this->next->start_time), {{ kParishTime($this->next->start_time) }}@endif</p>
                     </div>
                 @endif
@@ -104,7 +104,7 @@ new #[Layout('layouts::site')] class extends Component
                                 <li class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between" wire:key="activity-{{ $activity->id }}">
                                     <div>
                                         <p class="text-xs font-medium text-lime-700 dark:text-lime-300">{{ $activity->harvest_stage->label() }}</p>
-                                        <a href="{{ route('harvest.activity', [$harvest->year, $activity->slug]) }}" wire:navigate class="font-medium text-ink hover:underline dark:text-white">{{ $activity->title }}</a>
+                                        <a href="{{ route('harvest.activity', [$harvest->year, $activity->slug]) }}" class="font-medium text-ink hover:underline dark:text-white">{{ $activity->title }}</a>
                                         @if ($activity->society || $activity->zone)
                                             <p class="text-xs text-slate-500">{{ collect([$activity->society?->name, $activity->zone?->name])->filter()->implode(' · ') }}</p>
                                         @endif

@@ -33,9 +33,9 @@ new #[Layout('layouts::site')] class extends Component
         {{ $page->summary }}
         <x-slot:actions>
             @if (! $page->sacrament->isHolyOrders())
-                <flux:button :href="route('appointments.book')" variant="primary" icon="calendar-days" wire:navigate>{{ __('Request an appointment') }}</flux:button>
+                <flux:button :href="route('appointments.book')" variant="primary" icon="calendar-days">{{ __('Request an appointment') }}</flux:button>
             @endif
-            <flux:button :href="route('parish-office')" wire:navigate>{{ __('Contact the office') }}</flux:button>
+            <flux:button :href="route('parish-office')">{{ __('Contact the office') }}</flux:button>
         </x-slot:actions>
     </x-parish.page-intro>
 

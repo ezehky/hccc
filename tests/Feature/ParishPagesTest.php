@@ -55,7 +55,7 @@ test('admin parish screens render for the protected role', function (string $rou
 
     $this->actingAs($admin)->get(route($route))->assertOk();
 })->with([
-    'admin.dashboard', 'admin.mass.today', 'admin.mass.schedule', 'admin.mass.bookings', 'admin.mass.intention-types',
+    'admin.dashboard', 'admin.mass.today', 'admin.mass.schedule', 'admin.mass.bookings', 'admin.mass.intention-types', 'admin.mass.liturgical-days',
     'admin.finance.ledger', 'admin.finance.transfers', 'admin.harvest',
     'admin.parish.notices', 'admin.parish.events', 'admin.parish.projects', 'admin.parish.clergy',
     'admin.parish.history', 'admin.parish.sacraments', 'admin.parish.banns', 'admin.parish.vacancies',

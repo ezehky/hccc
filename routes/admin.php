@@ -47,6 +47,7 @@ Route::prefix('mass')->name('mass.')->group(function () {
     Route::livewire('/schedule', 'pages::admin.parish.mass-schedule')->name('schedule');
     Route::livewire('/bookings', 'pages::admin.parish.mass-bookings')->name('bookings');
     Route::livewire('/intention-types', 'pages::admin.parish.intention-types')->name('intention-types');
+    Route::livewire('/liturgical-days', 'pages::admin.parish.liturgical-days')->name('liturgical-days');
 });
 
 // Parish — finance. One ledger; these are views onto it.

@@ -50,9 +50,9 @@ new #[Layout('layouts::site')] class extends Component
         {{ $group === 'past' ? __('Those who have served the parish and the local Church, with their tenures.') : __('The priests serving Holy Cross today.') }}
         <x-slot:actions>
             @if ($group === 'past')
-                <flux:button :href="route('about.clergy')" wire:navigate>{{ __('Current clergy') }}</flux:button>
+                <flux:button :href="route('about.clergy')">{{ __('Current clergy') }}</flux:button>
             @else
-                <flux:button :href="route('about.leadership-history')" wire:navigate>{{ __('Past priests & ordinaries') }}</flux:button>
+                <flux:button :href="route('about.leadership-history')">{{ __('Past priests & ordinaries') }}</flux:button>
             @endif
         </x-slot:actions>
     </x-parish.page-intro>

@@ -108,7 +108,7 @@ new #[Layout('layouts::site')] class extends Component
                             </p>
                         @endif
                         @foreach ($day['events'] as $event)
-                            <a href="{{ route('events.show', $event) }}" wire:navigate class="mt-2 flex items-center justify-between gap-3 rounded-lg bg-lime-50 px-3 py-2 text-sm hover:bg-lime-100 dark:bg-lime-500/10">
+                            <a href="{{ route('events.show', $event) }}" class="mt-2 flex items-center justify-between gap-3 rounded-lg bg-lime-50 px-3 py-2 text-sm hover:bg-lime-100 dark:bg-lime-500/10">
                                 <span class="font-medium text-ink dark:text-white">{{ $event->title }}</span>
                                 <span class="shrink-0 text-slate-600 tabular-nums dark:text-slate-300">{{ $event->starts_at->setTimezone(kParishTimezone())->format('g:i a') }}</span>
                             </a>
@@ -119,7 +119,7 @@ new #[Layout('layouts::site')] class extends Component
         @endif
 
         <p class="mt-8 text-sm text-slate-500">
-            {{ __('Want to see a priest?') }} <a href="{{ route('appointments.book') }}" wire:navigate class="font-medium text-lime-700 underline dark:text-lime-300">{{ __('Book an appointment') }}</a> — {{ __('appointments are private and never shown here.') }}
+            {{ __('Want to see a priest?') }} <a href="{{ route('appointments.book') }}" class="font-medium text-lime-700 underline dark:text-lime-300">{{ __('Book an appointment') }}</a> — {{ __('appointments are private and never shown here.') }}
         </p>
     </div>
 </div>

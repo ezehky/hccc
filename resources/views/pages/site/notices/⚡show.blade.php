@@ -35,7 +35,7 @@ new #[Layout('layouts::site')] class extends Component
         <div class="rich-prose">{!! $notice->body !!}</div>
 
         <div class="mt-10 border-t border-slate-200 pt-6 dark:border-white/10">
-            <a href="{{ route('notices') }}" wire:navigate class="text-sm font-medium text-lime-700 dark:text-lime-300">&larr; {{ __('All announcements') }}</a>
+            <a href="{{ route('notices') }}" class="text-sm font-medium text-lime-700 dark:text-lime-300">&larr; {{ __('All announcements') }}</a>
         </div>
     </article>
 </div>

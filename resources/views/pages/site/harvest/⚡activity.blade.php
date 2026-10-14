@@ -35,7 +35,7 @@ new #[Layout('layouts::site')] class extends Component
         {{ $activity->activity_date?->format('l j F Y') ?? __('Date to be announced') }}@if ($activity->start_time), {{ kParishTime($activity->start_time) }}@endif
         @if ($harvest->acceptsPayments())
             <x-slot:actions>
-                <flux:button :href="route('harvest.levy', $harvest->year)" variant="primary" icon="heart" wire:navigate>{{ __('Contribute') }}</flux:button>
+                <flux:button :href="route('harvest.levy', $harvest->year)" variant="primary" icon="heart">{{ __('Contribute') }}</flux:button>
             </x-slot:actions>
         @endif
     </x-parish.page-intro>
@@ -75,6 +75,6 @@ new #[Layout('layouts::site')] class extends Component
             </div>
         @endif
 
-        <a href="{{ route('harvest.year', $harvest->year) }}" wire:navigate class="inline-block text-sm font-medium text-lime-700 dark:text-lime-300">&larr; {{ __('Back to the programme') }}</a>
+        <a href="{{ route('harvest.year', $harvest->year) }}" class="inline-block text-sm font-medium text-lime-700 dark:text-lime-300">&larr; {{ __('Back to the programme') }}</a>
     </div>
 </div>

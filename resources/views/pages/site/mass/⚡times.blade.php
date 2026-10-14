@@ -64,7 +64,7 @@ new #[Layout('layouts::site')] class extends Component
     <x-parish.page-intro :eyebrow="__('Mass & Liturgy')" :title="__('Mass times')" :crumbs="[__('Mass & Liturgy') => route('mass')]">
         {{ __('All times are in Abuja time (WAT).') }}
         <x-slot:actions>
-            <flux:button :href="route('mass.book')" variant="primary" icon="book-open" wire:navigate>{{ __('Book a Mass') }}</flux:button>
+            <flux:button :href="route('mass.book')" variant="primary" icon="book-open">{{ __('Book a Mass') }}</flux:button>
         </x-slot:actions>
     </x-parish.page-intro>
 
@@ -159,7 +159,7 @@ new #[Layout('layouts::site')] class extends Component
             <div class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-900">
                 <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Catechist office') }}</h2>
                 <div class="mt-3"><x-parish.hours :hours="$this->catechistHours" /></div>
-                <a href="{{ route('catechist-office') }}" wire:navigate class="mt-4 inline-block text-sm font-medium text-lime-700 dark:text-lime-300">{{ __('Mass intention guidance') }} &rarr;</a>
+                <a href="{{ route('catechist-office') }}" class="mt-4 inline-block text-sm font-medium text-lime-700 dark:text-lime-300">{{ __('Mass intention guidance') }} &rarr;</a>
             </div>
         </aside>
     </div>

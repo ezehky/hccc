@@ -108,6 +108,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'Intention types',
                         'link' => route('admin.mass.intention-types'),
                     ],
+                    'liturgical-days' => [
+                        'label' => 'Liturgical days',
+                        'link' => route('admin.mass.liturgical-days'),
+                    ],
                 ],
                 'icon' => 'book-open',
             ],

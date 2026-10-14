@@ -45,7 +45,7 @@ new #[Layout('layouts::site')] class extends Component
     <x-parish.page-intro :eyebrow="__('Parish Life')" :title="__('Parish life')">
         {{ __('What is happening at Holy Cross: notices, activities, the harvest and ways to serve.') }}
         <x-slot:actions>
-            <flux:button :href="route('events')" variant="primary" icon="calendar" wire:navigate>{{ __('Explore activities') }}</flux:button>
+            <flux:button :href="route('events')" variant="primary" icon="calendar">{{ __('Explore activities') }}</flux:button>
         </x-slot:actions>
     </x-parish.page-intro>
 
@@ -82,11 +82,11 @@ new #[Layout('layouts::site')] class extends Component
 
         <x-parish.section :title="__('Gallery & vacancies')">
             <div class="grid gap-5 md:grid-cols-2">
-                <a href="{{ route('gallery') }}" wire:navigate class="rounded-2xl border border-slate-200 bg-white p-6 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
+                <a href="{{ route('gallery') }}" class="rounded-2xl border border-slate-200 bg-white p-6 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
                     <p class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Photo gallery') }}</p>
                     <p class="text-sm text-slate-500">{{ __('Albums from parish life.') }}</p>
                 </a>
-                <a href="{{ route('vacancies') }}" wire:navigate class="rounded-2xl border border-slate-200 bg-white p-6 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
+                <a href="{{ route('vacancies') }}" class="rounded-2xl border border-slate-200 bg-white p-6 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
                     <p class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Vacancies') }}</p>
                     <p class="text-sm text-slate-500">{{ trans_choice('{0} No open vacancies|{1} :count open vacancy|[2,*] :count open vacancies', $this->vacancies->count()) }}</p>
                 </a>

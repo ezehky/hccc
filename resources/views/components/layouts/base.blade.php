@@ -1,3 +1,9 @@
+{{-- `light` pins a shell to the light theme whatever the visitor's appearance
+     setting is. The public site is designed light only; the workspaces keep the
+     visitor's choice. --}}
+@props([
+    'light' => false,
+])
 <!doctype html>
 {{-- The language and its direction, from whatever LocaleMiddleware settled on.
      An Arabic page marked ltr would lay every row out backwards. Asked inline
@@ -50,6 +56,20 @@
 
 		@livewireStyles
         @fluxAppearance
+        {{-- Flux keeps its own reference to applyAppearance at alpine:init and
+             re-runs it on every effect, navigate swap and system theme change, so
+             removing `dark` once is undone a moment later. Wrapping it here, before
+             Flux takes that reference, makes every one of those calls honour a
+             light-only shell. --}}
+        <script>
+            (() => {
+                const apply = window.Flux.applyAppearance;
+
+                window.Flux.applyAppearance = (appearance) => document.body?.hasAttribute('data-light-only')
+                    ? document.documentElement.classList.remove('dark')
+                    : apply(appearance);
+            })();
+        </script>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         {{-- FONT --}}
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -60,6 +80,7 @@
 
 	<body
         x-data="animationOnScroll"
+        @if ($light) data-light-only @endif
         {{
             $attributes->class([
                 'antialiased font-sans',
@@ -68,6 +89,19 @@
             ])->merge()
         }}
     >
+        {{-- Runs on every load and every wire:navigate swap, so the theme follows
+             the shell: forced light on the public site, the stored appearance
+             again on the way back into a workspace. --}}
+        <script>
+            (() => {
+                if (@js($light)) {
+                    document.documentElement.classList.remove('dark');
+                } else if (window.Flux?.applyAppearance) {
+                    window.Flux.applyAppearance(window.localStorage.getItem('flux.appearance') || 'system');
+                }
+            })();
+        </script>
+
         {{ $slot }}
 
         {{-- The cookie notice sits in the base shell rather than the public one:

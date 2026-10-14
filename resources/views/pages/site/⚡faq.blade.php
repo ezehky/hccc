@@ -24,14 +24,14 @@ new #[Layout('layouts::site')] class extends Component
 <div>
     <x-parish.page-intro :eyebrow="__('Help')" :title="__('Questions & answers')">
         <x-slot:actions>
-            <flux:button :href="route('search')" icon="magnifying-glass" wire:navigate>{{ __('Search the site') }}</flux:button>
+            <flux:button :href="route('search')" icon="magnifying-glass">{{ __('Search the site') }}</flux:button>
         </x-slot:actions>
     </x-parish.page-intro>
 
     @if ($this->faqs->isEmpty())
         <div class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
             <x-parish.empty icon="question-mark-circle" :title="__('No questions have been published yet')">
-                {{ __('Try') }} <a href="{{ route('mass.times') }}" wire:navigate class="underline">{{ __('Mass times') }}</a>, <a href="{{ route('parish-office') }}" wire:navigate class="underline">{{ __('the parish office') }}</a> {{ __('or') }} <a href="{{ route('contact') }}" wire:navigate class="underline">{{ __('contact us') }}</a>.
+                {{ __('Try') }} <a href="{{ route('mass.times') }}" class="underline">{{ __('Mass times') }}</a>, <a href="{{ route('parish-office') }}" class="underline">{{ __('the parish office') }}</a> {{ __('or') }} <a href="{{ route('contact') }}" class="underline">{{ __('contact us') }}</a>.
             </x-parish.empty>
         </div>
     @else

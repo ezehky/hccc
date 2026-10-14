@@ -54,7 +54,7 @@ new #[Layout('layouts::site')] class extends Component
         {{ $project->summary }}
         @if ($project->isCollecting())
             <x-slot:actions>
-                <flux:button :href="route('give', ['project_id' => $project->id])" variant="primary" icon="heart" wire:navigate>{{ __('Donate to project') }}</flux:button>
+                <flux:button :href="route('give', ['project_id' => $project->id])" variant="primary" icon="heart">{{ __('Donate to project') }}</flux:button>
             </x-slot:actions>
         @endif
     </x-parish.page-intro>

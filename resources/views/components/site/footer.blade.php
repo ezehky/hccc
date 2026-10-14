@@ -15,7 +15,7 @@
 <footer class="bg-navy-900 text-slate-300">
     <div class="mx-auto grid w-full max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.2fr_1.5fr_1.2fr_1fr] lg:gap-0 lg:divide-x lg:divide-white/10">
         <div class="space-y-5 lg:pe-8">
-            <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-3">
+            <a href="{{ route('home') }}" class="flex items-center gap-3">
                 <svg viewBox="0 0 24 24" class="h-12 w-12 shrink-0 text-white" fill="currentColor" aria-hidden="true"><path d="M10.5 1.5h3v6h6v3h-6v12h-3v-12h-6v-3h6z"/></svg>
                 <span class="leading-none">
                     <span class="block max-w-48 text-lg leading-[1.1] font-extrabold text-white uppercase">{{ $_configs['name'] }}</span>
@@ -31,16 +31,16 @@
         <div class="lg:px-8">
             <p class="font-heading text-lg font-semibold text-white">{{ __('Quick Links') }}</p>
             <div class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
-                <a href="{{ route('about') }}" wire:navigate class="hover:text-lime-300">{{ __('About Us') }}</a>
-                <a href="{{ route('blog.index') }}" wire:navigate class="hover:text-lime-300">{{ __('News & Announcements') }}</a>
-                <a href="{{ route('parish-life') }}" wire:navigate class="hover:text-lime-300">{{ __('Parish Life') }}</a>
-                <a href="{{ route('calendar') }}" wire:navigate class="hover:text-lime-300">{{ __('Parish Calendar') }}</a>
-                <a href="{{ route('sacraments') }}" wire:navigate class="hover:text-lime-300">{{ __('Sacraments') }}</a>
-                <a href="{{ route('projects') }}" wire:navigate class="hover:text-lime-300">{{ __('Projects & Support') }}</a>
-                <a href="{{ route('mass') }}" wire:navigate class="hover:text-lime-300">{{ __('Mass & Liturgy') }}</a>
-                <a href="{{ route('contact') }}" wire:navigate class="hover:text-lime-300">{{ __('Contact Us') }}</a>
-                <a href="{{ route('societies') }}" wire:navigate class="hover:text-lime-300">{{ __('Societies') }}</a>
-                <a href="{{ route('faq') }}" wire:navigate class="hover:text-lime-300">{{ __('FAQs') }}</a>
+                <a href="{{ route('about') }}" class="hover:text-lime-300">{{ __('About Us') }}</a>
+                <a href="{{ route('blog.index') }}" class="hover:text-lime-300">{{ __('News & Announcements') }}</a>
+                <a href="{{ route('parish-life') }}" class="hover:text-lime-300">{{ __('Parish Life') }}</a>
+                <a href="{{ route('calendar') }}" class="hover:text-lime-300">{{ __('Parish Calendar') }}</a>
+                <a href="{{ route('sacraments') }}" class="hover:text-lime-300">{{ __('Sacraments') }}</a>
+                <a href="{{ route('projects') }}" class="hover:text-lime-300">{{ __('Projects & Support') }}</a>
+                <a href="{{ route('mass') }}" class="hover:text-lime-300">{{ __('Mass & Liturgy') }}</a>
+                <a href="{{ route('contact') }}" class="hover:text-lime-300">{{ __('Contact Us') }}</a>
+                <a href="{{ route('societies') }}" class="hover:text-lime-300">{{ __('Societies') }}</a>
+                <a href="{{ route('faq') }}" class="hover:text-lime-300">{{ __('FAQs') }}</a>
             </div>
         </div>
 
@@ -56,7 +56,7 @@
                 @if (filled($parish['email'] ?? null))
                     <li class="flex gap-3"><flux:icon.envelope class="mt-0.5 size-4 shrink-0 text-lime-400" /><a href="mailto:{{ $parish['email'] }}" class="hover:text-lime-300">{{ $parish['email'] }}</a></li>
                 @endif
-                <li class="flex gap-3"><flux:icon.chat-bubble-left-right class="mt-0.5 size-4 shrink-0 text-lime-400" /><a href="{{ route('contact') }}" wire:navigate class="hover:text-lime-300">{{ __('All contact details') }}</a></li>
+                <li class="flex gap-3"><flux:icon.chat-bubble-left-right class="mt-0.5 size-4 shrink-0 text-lime-400" /><a href="{{ route('contact') }}" class="hover:text-lime-300">{{ __('All contact details') }}</a></li>
                 @if (filled($parish['accessibility_contact'] ?? null))
                     <li class="text-slate-400">{{ __('Accessibility') }}: {{ $parish['accessibility_contact'] }}</li>
                 @endif
@@ -80,9 +80,9 @@
                 </div>
             @endif
             <div class="mt-5 space-y-2.5 text-sm">
-                <a href="{{ route('give') }}" wire:navigate class="block hover:text-lime-300">{{ __('Give') }}</a>
-                <a href="{{ route('harvest') }}" wire:navigate class="block hover:text-lime-300">{{ __('Harvest & Bazaar') }}</a>
-                <a href="{{ route('mass.book') }}" wire:navigate class="block hover:text-lime-300">{{ __('Book a Mass') }}</a>
+                <a href="{{ route('give') }}" class="block hover:text-lime-300">{{ __('Give') }}</a>
+                <a href="{{ route('harvest') }}" class="block hover:text-lime-300">{{ __('Harvest & Bazaar') }}</a>
+                <a href="{{ route('mass.book') }}" class="block hover:text-lime-300">{{ __('Book a Mass') }}</a>
             </div>
         </div>
     </div>
