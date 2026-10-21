@@ -68,7 +68,7 @@ new #[Layout('layouts::site')] class extends Component
             @if (filled(data_get($_configs, 'parish.catechist_note')))
                 <section>
                     <h2 class="font-heading text-xl font-bold text-ink dark:text-white">{{ __('Requirements') }}</h2>
-                    <p class="mt-2 text-sm whitespace-pre-line text-slate-700 dark:text-slate-300">{{ data_get($_configs, 'parish.catechist_note') }}</p>
+                    <div class="rich-prose mt-2 text-sm text-slate-700 dark:text-slate-300">{!! data_get($_configs, 'parish.catechist_note') !!}</div>
                 </section>
             @endif
         </div>

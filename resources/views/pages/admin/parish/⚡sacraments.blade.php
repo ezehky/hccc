@@ -123,7 +123,7 @@ new class extends Component
     <flux:modal name="sacramentModal" class="md:w-3xl">
         <form wire:submit="save" class="space-y-4">
             <flux:heading size="lg">{{ __('Edit sacrament page') }}</flux:heading>
-            <flux:input wire:model="summary" :label="__('Short introduction')" />
+            <flux:input wire:model="summary" :label="__('Short introduction')" :placeholder="__('A sentence introducing the sacrament')" />
             <x-form.markdown-field wire:model="requirements" :label="__('Approved requirements')" rows="8" markdown />
             <x-form.markdown-field wire:model="preparation" :label="__('Preparation and timing')" rows="5" markdown />
             <flux:switch wire:model="published" :label="__('Published')" :description="__('Publish only text approved by the parish office.')" />

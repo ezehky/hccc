@@ -193,15 +193,15 @@ new class extends Component
         <form wire:submit="save" class="space-y-4">
             <flux:heading size="lg">{{ $editingId ? __('Edit society') : __('Add society') }}</flux:heading>
             <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="form.name" :label="__('Name')" badge="required" />
+                <flux:input wire:model="form.name" :label="__('Name')" badge="required" :placeholder="__('e.g. Catholic Women Organisation')" />
                 <flux:select wire:model="form.society_group" :label="__('Category')">
                     @foreach (SocietyGroupEnum::cases() as $case)<flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>@endforeach
                 </flux:select>
             </div>
-            <flux:input wire:model="form.summary" :label="__('Summary')" />
-            <flux:textarea wire:model="form.description" :label="__('Approved description')" rows="4" />
-            <flux:input wire:model="form.meeting_schedule" :label="__('Meeting schedule')" />
-            <flux:textarea wire:model="form.public_contact" :label="__('Public contact / how to join')" rows="2" :description="__('Never a private phone number.')" />
+            <flux:input wire:model="form.summary" :label="__('Summary')" :placeholder="__('One line on what the society does')" />
+            <flux:textarea wire:model="form.description" :label="__('Approved description')" rows="4" :placeholder="__('The approved description')" />
+            <flux:input wire:model="form.meeting_schedule" :label="__('Meeting schedule')" :placeholder="__('e.g. First Sunday, after the 10am Mass')" />
+            <flux:textarea wire:model="form.public_contact" :label="__('Public contact / how to join')" rows="2" :description="__('Never a private phone number.')" :placeholder="__('How to join, or a society office email')" />
             <x-parish.image-pick key="image" :value="$form['image'] ?? null" />
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-form.number-field wire:model.number="form.flow_order" :label="__('Order')" />
@@ -228,7 +228,7 @@ new class extends Component
                 @endforelse
             </ul>
             <form wire:submit="addOfficer" class="space-y-3 border-t border-slate-100 pt-4 dark:border-white/5">
-                <flux:input type="email" wire:model="officerEmail" :label="__('Member account email')" />
+                <flux:input type="email" wire:model="officerEmail" :label="__('Member account email')" :placeholder="__('member@example.com')" />
                 <flux:select wire:model="officerRole" :label="__('Office')">
                     @foreach (SocietyOfficerEnum::cases() as $case)<flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>@endforeach
                 </flux:select>

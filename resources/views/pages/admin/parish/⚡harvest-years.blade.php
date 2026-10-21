@@ -149,9 +149,9 @@ new class extends Component
             <flux:heading size="lg">{{ $editingId ? __('Edit harvest year') : __('Add harvest year') }}</flux:heading>
             <div class="grid gap-4 sm:grid-cols-3">
                 <x-form.number-field wire:model.number="form.year" :label="__('Year')" badge="required" />
-                <flux:input wire:model="form.theme" :label="__('Theme')" class="sm:col-span-2" />
+                <flux:input wire:model="form.theme" :label="__('Theme')" class="sm:col-span-2" :placeholder="__('e.g. A cheerful giver')" />
             </div>
-            <flux:textarea wire:model="form.intro" :label="__('Introduction')" rows="3" />
+            <flux:textarea wire:model="form.intro" :label="__('Introduction')" rows="3" :placeholder="__('A short welcome for this year’s harvest')" />
             <div class="grid gap-4 sm:grid-cols-3">
                 <flux:input type="date" wire:model="form.starts_on" :label="__('Starts')" />
                 <flux:input type="date" wire:model="form.ends_on" :label="__('Final day')" />
@@ -159,7 +159,7 @@ new class extends Component
                     @foreach (HarvestStageEnum::cases() as $case)<flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>@endforeach
                 </flux:select>
             </div>
-            <flux:textarea wire:model="form.levy_guidance" :label="__('Levy & contribution guidance (public)')" rows="3" />
+            <flux:textarea wire:model="form.levy_guidance" :label="__('Levy & contribution guidance (public)')" rows="3" :placeholder="__('How levies and contributions are assessed and paid')" />
             <x-parish.image-pick key="image" :value="$form['image'] ?? null" :label="__('Cover image')" />
             <flux:select wire:model="form.image_folder_id" :label="__('Gallery album')">
                 <flux:select.option value="">{{ __('None') }}</flux:select.option>

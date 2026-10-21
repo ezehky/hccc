@@ -30,7 +30,7 @@ new #[Layout('layouts::site')] class extends Component
 
     <article class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
         @if ($notice->image)
-            <img src="{{ $notice->imageUrl() }}" alt="" class="mb-8 w-full rounded-2xl object-cover">
+            <img src="{{ $notice->imageUrl() }}" alt="{{ $notice->title }}" class="mb-8 w-full rounded-2xl object-cover">
         @endif
         <div class="rich-prose">{!! $notice->body !!}</div>
 

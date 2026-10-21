@@ -119,10 +119,10 @@ new class extends Component
         <form wire:submit="save" class="space-y-4">
             <flux:heading size="lg">{{ $editingId ? __('Edit bann') : __('Add bann') }}</flux:heading>
             <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="form.groom_name" :label="__('Groom')" badge="required" />
-                <flux:input wire:model="form.groom_parish" :label="__('Groom\'s parish')" />
-                <flux:input wire:model="form.bride_name" :label="__('Bride')" badge="required" />
-                <flux:input wire:model="form.bride_parish" :label="__('Bride\'s parish')" />
+                <flux:input wire:model="form.groom_name" :label="__('Groom')" badge="required" :placeholder="__('Full name of the groom')" />
+                <flux:input wire:model="form.groom_parish" :label="__('Groom\'s parish')" :placeholder="__('e.g. St. Mary’s, Wuse')" />
+                <flux:input wire:model="form.bride_name" :label="__('Bride')" badge="required" :placeholder="__('Full name of the bride')" />
+                <flux:input wire:model="form.bride_parish" :label="__('Bride\'s parish')" :placeholder="__('e.g. Holy Cross, Gwarinpa')" />
             </div>
             <div class="grid gap-4 sm:grid-cols-3">
                 <flux:input type="date" wire:model="form.publish_from" :label="__('Publish from')" />

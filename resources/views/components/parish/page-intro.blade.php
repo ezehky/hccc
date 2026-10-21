@@ -14,12 +14,14 @@
     'crumbs' => [],
     'actions' => null,
     'image' => null,
+    // What the banner shows; the page title when it is not said.
+    'alt' => null,
 ])
 
 <section class="bg-white dark:bg-navy-950">
     @if ($image)
         <div class="h-40 overflow-hidden sm:h-52">
-            <img src="{{ $image }}" alt="" class="h-full w-full object-cover">
+            <img src="{{ $image }}" alt="{{ $alt ?? $title }}" class="h-full w-full object-cover">
         </div>
     @endif
 

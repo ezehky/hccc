@@ -64,7 +64,7 @@ new #[Layout('layouts::site')] class extends Component
             @if (filled(data_get($_configs, 'parish.office_services')))
                 <section>
                     <h2 class="font-heading text-xl font-bold text-ink dark:text-white">{{ __('Services & requirements') }}</h2>
-                    <p class="mt-2 text-sm whitespace-pre-line text-slate-700 dark:text-slate-300">{{ data_get($_configs, 'parish.office_services') }}</p>
+                    <div class="rich-prose mt-2 text-sm text-slate-700 dark:text-slate-300">{!! data_get($_configs, 'parish.office_services') !!}</div>
                 </section>
             @endif
         </div>
@@ -76,7 +76,7 @@ new #[Layout('layouts::site')] class extends Component
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-6 text-sm dark:border-white/10 dark:bg-slate-900">
                 <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Find us') }}</h2>
-                <p class="mt-2 whitespace-pre-line">{{ data_get($_configs, 'parish.address') ?: __('The address has not been published yet.') }}</p>
+                <p class="mt-2 whitespace-pre-line">{{ ($_configs['address'] ?? null) ?: __('The address has not been published yet.') }}</p>
                 <a href="{{ route('contact') }}" class="mt-3 inline-block font-medium text-lime-700 dark:text-lime-300">{{ __('Contact details') }} &rarr;</a>
             </div>
         </aside>

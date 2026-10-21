@@ -229,6 +229,18 @@ new class extends Component
         return $this->respondSuccess(__('Additional Mass added.'));
     }
 
+    public function deleteSpecial(int $id): bool
+    {
+        $this->checkGate(GateAccessEnum::FULL, __('Deleting a Mass needs full access to the schedule.'));
+
+        $reason = app(MassScheduleService::class)->deleteSpecial(MassOccurrence::query()->findOrFail($id));
+        $this->respondError(__($reason ?? ''), if: $reason !== null);
+
+        unset($this->exceptions);
+
+        return $this->respondSuccess(__('Special Mass deleted.'));
+    }
+
     protected function overrideRules(): array
     {
         return [
@@ -289,7 +301,7 @@ new class extends Component
                         <flux:input type="time" wire:model="new_time" :label="__('New time')" />
                     @endif
                 </div>
-                <flux:input wire:model="reason" :label="$action === 'cancel' ? __('Public notice (required)') : __('Public notice (optional)')" />
+                <flux:input wire:model="reason" :label="$action === 'cancel' ? __('Public notice (required)') : __('Public notice (optional)')" :placeholder="__('e.g. Moved for the parish feast')" />
 
                 <div class="flex gap-2">
                     <x-dashboard.gate.button :gate="$pageGate" :level="$gateModify" type="submit">{{ __('Preview') }}</x-dashboard.gate.button>
@@ -353,9 +365,11 @@ new class extends Component
                         @else {{ kParishTime($exception->original_time) }} → {{ $exception->timeLabel() }}
                         @endif
                     </span>
-                    @unless ($exception->is_special)
+                    @if ($exception->is_special)
+                        <x-dashboard.gate.button :gate="$pageGate" :level="$gateFull" size="sm" variant="ghost" icon="trash" wire:click="deleteSpecial({{ $exception->id }})" wire:confirm="{{ __('Delete this special Mass? This cannot be undone.') }}">{{ __('Delete') }}</x-dashboard.gate.button>
+                    @else
                         <x-dashboard.gate.button :gate="$pageGate" :level="$gateModify" size="sm" variant="ghost" wire:click="restore({{ $exception->id }})">{{ __('Restore') }}</x-dashboard.gate.button>
-                    @endunless
+                    @endif
                 </div>
             @empty
                 <flux:text>{{ __('None in the next 60 days.') }}</flux:text>
@@ -366,10 +380,10 @@ new class extends Component
             <flux:heading size="lg" class="font-heading font-bold">{{ __('Add a special Mass') }}</flux:heading>
             <form wire:submit="addSpecial" class="space-y-3">
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <flux:input type="date" wire:model="special_date" :label="__('Date')" />
+                    <flux:input type="date" wire:model="special_date" :min="kParishNow()->toDateString()" :label="__('Date')" />
                     <flux:input type="time" wire:model="special_time" :label="__('Time')" />
                 </div>
-                <flux:input wire:model="special_title" :label="__('Title (e.g. feast, funeral)')" />
+                <flux:input wire:model="special_title" :label="__('Title')" :placeholder="__('e.g. Feast of the Holy Cross, funeral Mass')" />
                 <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" type="submit" icon="plus">{{ __('Add Mass') }}</x-dashboard.gate.button>
             </form>
         </flux:card>

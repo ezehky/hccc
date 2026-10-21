@@ -101,7 +101,7 @@
                      is too small to tell two similar images apart. --}}
                 @if ($image)
                     <div class="mt-1 flex items-start gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
-                        <img src="{{ $image->url() }}" alt="" class="size-12 shrink-0 rounded object-cover">
+                        <img src="{{ $image->url() }}" alt="{{ $image->alt_text ?: $image->title }}" class="size-12 shrink-0 rounded object-cover">
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-xs font-medium text-slate-700 dark:text-slate-200">{{ $image->title }}</p>
                             <p class="break-all text-[11px] text-slate-400" title="{{ $image->url() }}">

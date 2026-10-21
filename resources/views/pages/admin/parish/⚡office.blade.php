@@ -245,10 +245,10 @@ new class extends Component
         <form wire:submit="save" class="space-y-4">
             <flux:heading size="lg">{{ $editingId ? __('Edit service') : __('Add service') }}</flux:heading>
             <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="form.name" :label="__('Name')" badge="required" />
-                <flux:input wire:model="form.provider_name" :label="__('Who is seen (public)')" />
+                <flux:input wire:model="form.name" :label="__('Name')" badge="required" :placeholder="__('e.g. Baptism registration')" />
+                <flux:input wire:model="form.provider_name" :label="__('Who is seen (public)')" :placeholder="__('e.g. Parish Secretary')" />
             </div>
-            <flux:input wire:model="form.description" :label="__('Description')" />
+            <flux:input wire:model="form.description" :label="__('Description')" :placeholder="__('What the appointment is for')" />
             <div class="grid gap-4 sm:grid-cols-4">
                 <x-form.number-field wire:model.number="form.duration_minutes" :label="__('Minutes')" />
                 <x-form.number-field wire:model.number="form.buffer_minutes" :label="__('Buffer')" />

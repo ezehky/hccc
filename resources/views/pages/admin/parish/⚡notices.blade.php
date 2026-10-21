@@ -23,11 +23,6 @@ new class extends Component
     #[Url]
     public string $view = 'queue';
 
-    public ?int $noticeId = null;
-
-    /** @var array<string, mixed> */
-    public array $notice = [];
-
     public ?int $rejectId = null;
 
     public string $rejectReason = '';
@@ -102,75 +97,6 @@ new class extends Component
         return $this->respondSuccess(__('Returned to the submitter with your reason.'));
     }
 
-    public function create(): void
-    {
-        $this->checkGate(GateAccessEnum::CREATE);
-
-        $this->resetValidation();
-        $this->reset('noticeId');
-        $this->notice = ['title' => '', 'excerpt' => '', 'body' => '', 'image' => null, 'is_pinned' => false, 'publish_at' => null, 'expires_at' => null];
-
-        Flux::modal('noticeModal')->show();
-    }
-
-    public function edit(int $id): void
-    {
-        $this->checkGate(GateAccessEnum::MODIFY);
-
-        $record = Notice::query()->whereNull('society_id')->findOrFail($id);
-
-        $this->resetValidation();
-        $this->noticeId = $record->id;
-        $this->notice = [
-            'title' => $record->title,
-            'excerpt' => $record->excerpt,
-            'body' => $record->body,
-            'image' => $record->image,
-            'is_pinned' => $record->is_pinned,
-            'publish_at' => $record->publish_at?->setTimezone(kParishTimezone())->format('Y-m-d\TH:i'),
-            'expires_at' => $record->expires_at?->setTimezone(kParishTimezone())->format('Y-m-d\TH:i'),
-        ];
-
-        Flux::modal('noticeModal')->show();
-    }
-
-    /**
-     * A parish notice written by a reviewer is approved as it is saved - the
-     * person with approval rights is the one writing it.
-     */
-    public function save(): bool
-    {
-        $this->checkGate($this->noticeId ? GateAccessEnum::MODIFY : GateAccessEnum::CREATE);
-
-        $this->validate([
-            'notice.title' => ['required', 'string', 'max:190'],
-            'notice.excerpt' => ['nullable', 'string', 'max:255'],
-            'notice.body' => ['required', 'string', 'max:20000'],
-            'notice.publish_at' => ['nullable', 'date'],
-            'notice.expires_at' => ['nullable', 'date', 'after:notice.publish_at'],
-        ], [], ['notice.title' => 'title', 'notice.body' => 'announcement']);
-
-        $service = app(NoticeService::class);
-        $record = $this->noticeId ? Notice::query()->whereNull('society_id')->findOrFail($this->noticeId) : null;
-
-        $saved = $service->saveDraft(auth()->user(), [
-            ...$this->notice,
-            'publish_at' => filled($this->notice['publish_at']) ? kParishDate($this->notice['publish_at']) : null,
-            'expires_at' => filled($this->notice['expires_at']) ? kParishDate($this->notice['expires_at']) : null,
-        ], $record, null, submit: true);
-
-        // Pinning is set on whichever row ends up live - the original, when this
-        // edit went through as a revision.
-        $live = $service->approve($saved, auth()->user());
-        $live->is_pinned = (bool) $this->notice['is_pinned'];
-        $live->save();
-
-        Flux::modal('noticeModal')->close();
-        unset($this->notices);
-
-        return $this->respondSuccess(__('Announcement published.'));
-    }
-
     public function archive(int $id): bool
     {
         $this->checkGate(GateAccessEnum::FULL);
@@ -192,7 +118,7 @@ new class extends Component
             <flux:radio value="queue" :label="__('Review queue (:count)', ['count' => $this->queue->count()])" />
             <flux:radio value="all" :label="__('Announcements')" />
         </flux:radio.group>
-        <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="primary" icon="plus" wire:click="create">{{ __('Parish announcement') }}</x-dashboard.gate.button>
+        <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="primary" icon="plus" :href="route('admin.parish.notices.create')" wire:navigate>{{ __('Parish announcement') }}</x-dashboard.gate.button>
     </div>
 
     @if ($view === 'queue')
@@ -233,7 +159,7 @@ new class extends Component
                                     <flux:button icon="ellipsis-vertical" variant="ghost" size="sm" />
                                     <flux:menu>
                                         @if (! $item->society_id)
-                                            <x-dashboard.gate.menu-item :gate="$pageGate" :level="$gateModify" icon="pencil-square" wire:click="edit({{ $item->id }})">{{ __('Edit') }}</x-dashboard.gate.menu-item>
+                                            <x-dashboard.gate.menu-item :gate="$pageGate" :level="$gateModify" icon="pencil-square" :href="route('admin.parish.notices.edit', $item->id)" wire:navigate>{{ __('Edit') }}</x-dashboard.gate.menu-item>
                                         @endif
                                         <x-dashboard.gate.menu-item :gate="$pageGate" :level="$gateFull" icon="archive-box" wire:click="archive({{ $item->id }})">{{ __('Take down') }}</x-dashboard.gate.menu-item>
                                     </flux:menu>
@@ -265,28 +191,10 @@ new class extends Component
     <flux:modal name="rejectModal" class="modal-md">
         <form wire:submit="reject" class="space-y-4">
             <flux:heading size="lg">{{ __('Return to submitter') }}</flux:heading>
-            <flux:textarea wire:model="rejectReason" :label="__('Reason (the officer will see this)')" rows="3" />
+            <flux:textarea wire:model="rejectReason" :label="__('Reason (the officer will see this)')" rows="3" :placeholder="__('What needs to change before it can go live')" />
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="danger">{{ __('Return') }}</flux:button>
-            </div>
-        </form>
-    </flux:modal>
-
-    <flux:modal name="noticeModal" class="md:w-3xl">
-        <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $noticeId ? __('Edit announcement') : __('Parish announcement') }}</flux:heading>
-            <flux:input wire:model="notice.title" :label="__('Title')" badge="required" />
-            <flux:input wire:model="notice.excerpt" :label="__('Short summary')" />
-            <x-form.rich-text wire:model="notice.body" :label="__('Announcement')" />
-            <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input type="datetime-local" wire:model="notice.publish_at" :label="__('Publish from')" />
-                <flux:input type="datetime-local" wire:model="notice.expires_at" :label="__('Take down after')" />
-            </div>
-            <flux:switch wire:model="notice.is_pinned" :label="__('Pin to the top')" />
-            <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">{{ __('Publish') }}</flux:button>
             </div>
         </form>
     </flux:modal>

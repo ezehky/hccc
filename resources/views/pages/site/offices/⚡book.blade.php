@@ -142,8 +142,8 @@ new #[Layout('layouts::site')] class extends Component
                         <flux:error name="time" />
                     </div>
 
-                    <flux:textarea wire:model="reason" :label="__('Reason (optional, private)')" rows="2" :description="__('A few words are enough. Seen only by the office.')" />
-                    <flux:input wire:model="phone" :label="__('Phone number for the office')" />
+                    <flux:textarea wire:model="reason" :label="__('Reason (optional, private)')" rows="2" :description="__('A few words are enough. Seen only by the office.')" :placeholder="__('e.g. Baptism registration for my child')" />
+                    <flux:input wire:model="phone" :label="__('Phone number for the office')" :placeholder="__('e.g. 0803 000 0000')" />
                 @endif
 
                 <div class="flex justify-end border-t border-slate-100 pt-5 dark:border-white/5">

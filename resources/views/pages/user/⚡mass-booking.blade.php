@@ -222,7 +222,7 @@ new class extends Component
                             <x-form.file-field wire:model="evidence" :label="__('Transfer slip')" formats="JPG, PNG or PDF" maxSize="5 MB" accept=".jpg,.jpeg,.png,.pdf" />
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <flux:input type="date" wire:model="transfer_date" :label="__('Date of transfer')" />
-                                <flux:input wire:model="transfer_reference" :label="__('Bank reference')" />
+                                <flux:input wire:model="transfer_reference" :label="__('Bank reference')" :placeholder="__('As shown on your transfer receipt')" />
                             </div>
                             <flux:button type="submit" variant="primary" wire:loading.attr="disabled" wire:target="resubmit, evidence">{{ __('Submit slip') }}</flux:button>
                         </form>
@@ -267,7 +267,7 @@ new class extends Component
         <form wire:submit="requestCancellation" class="space-y-4">
             <flux:heading size="lg">{{ __('Request cancellation') }}</flux:heading>
             <flux:text>{{ __('If the offering has been paid, the catechist office will contact you about rescheduling or a refund. Nothing is refunded automatically.') }}</flux:text>
-            <flux:textarea wire:model="cancel_reason" :label="__('Reason')" rows="3" />
+            <flux:textarea wire:model="cancel_reason" :label="__('Reason')" rows="3" :placeholder="__('Why you are cancelling')" />
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Keep booking') }}</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="danger">{{ __('Request cancellation') }}</flux:button>

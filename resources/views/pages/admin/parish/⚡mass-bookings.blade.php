@@ -320,17 +320,17 @@ new class extends Component
             <flux:heading size="lg">{{ __('Office entry') }}</flux:heading>
             <flux:text>{{ __('For somebody who booked and paid at the office. Enter what was actually received.') }}</flux:text>
             <div class="grid gap-4 sm:grid-cols-3">
-                <flux:input wire:model="entry.payer_name" :label="__('Offered by')" badge="required" />
-                <flux:input wire:model="entry.payer_phone" :label="__('Phone')" />
-                <flux:input type="email" wire:model="entry.payer_email" :label="__('Email (links to their account)')" />
+                <flux:input wire:model="entry.payer_name" :label="__('Offered by')" badge="required" :placeholder="__('Name of the person offering')" />
+                <flux:input wire:model="entry.payer_phone" :label="__('Phone')" :placeholder="__('e.g. 0803 000 0000')" />
+                <flux:input type="email" wire:model="entry.payer_email" :label="__('Email (links to their account)')" :placeholder="__('name@example.com')" />
             </div>
             <div class="grid gap-4 sm:grid-cols-3">
                 <flux:select wire:model="entry.intention_type_id" :label="__('Type')">
                     @foreach ($this->types as $type)<flux:select.option :value="$type->id">{{ $type->name }}</flux:select.option>@endforeach
                 </flux:select>
-                <flux:input wire:model="entry.intention" :label="__('Intention wording')" badge="required" class="sm:col-span-2" />
+                <flux:input wire:model="entry.intention" :label="__('Intention wording')" badge="required" class="sm:col-span-2" :placeholder="__('e.g. Repose of the soul of …')" />
             </div>
-            <flux:input wire:model="entry.private_note" :label="__('Private note')" />
+            <flux:input wire:model="entry.private_note" :label="__('Private note')" :placeholder="__('Seen only by staff')" />
 
             <div class="rounded-xl border border-slate-200 p-4 dark:border-white/10">
                 <div class="flex flex-wrap items-end gap-3">
@@ -357,7 +357,7 @@ new class extends Component
                 </flux:select>
                 <x-form.money-field wire:model="entry.received" :label="__('Amount received')" />
                 <flux:input type="date" wire:model="entry.received_at" :label="__('Received on')" />
-                <flux:input wire:model="entry.reference" :label="__('Slip / POS ref')" />
+                <flux:input wire:model="entry.reference" :label="__('Slip / POS ref')" :placeholder="__('Slip or POS reference')" />
             </div>
             @if ($this->canVerify)
                 <flux:switch wire:model="entry.verify" :label="__('I have counted / confirmed this money')" :description="__('Verifies the payment and issues the receipt now.')" />
@@ -375,7 +375,7 @@ new class extends Component
         <form wire:submit="cancel" class="space-y-4">
             <flux:heading size="lg">{{ __('Cancel booking') }}</flux:heading>
             <flux:text>{{ __('The Masses are released. Money already received is not refunded automatically.') }}</flux:text>
-            <flux:textarea wire:model="actionNote" :label="__('Reason')" rows="2" />
+            <flux:textarea wire:model="actionNote" :label="__('Reason')" rows="2" :placeholder="__('Why this is being done')" />
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Keep it') }}</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="danger">{{ __('Cancel booking') }}</flux:button>
@@ -386,7 +386,7 @@ new class extends Component
     <flux:modal name="linkModal" class="modal-md">
         <form wire:submit="link" class="space-y-4">
             <flux:heading size="lg">{{ __('Link to a member account') }}</flux:heading>
-            <flux:input type="email" wire:model="linkEmail" :label="__('Member email')" />
+            <flux:input type="email" wire:model="linkEmail" :label="__('Member email')" :placeholder="__('member@example.com')" />
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="primary">{{ __('Link') }}</flux:button>

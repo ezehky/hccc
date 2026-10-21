@@ -16,7 +16,7 @@ new #[Layout('layouts::site')] class extends Component
         // An unpublished event is not reachable by guessing its slug.
         abort_unless($event->status->isActive(), 404);
 
-        $this->event = $event->load('society', 'video');
+        $this->event = $event->load('society', 'video', 'days');
 
         kSetSiteTitle('parish-life', $event->title);
     }
@@ -30,7 +30,7 @@ new #[Layout('layouts::site')] class extends Component
 ?>
 
 <div>
-    <x-parish.page-intro :eyebrow="$event->starts_at->setTimezone(kParishTimezone())->format('l j F Y · g:i a')" :title="$event->title" :crumbs="[__('Events') => route('events')]">
+    <x-parish.page-intro :eyebrow="$event->datesLabel()" :title="$event->title" :crumbs="[__('Events') => route('events')]">
         {{ $event->summary }}
     </x-parish.page-intro>
 
@@ -43,11 +43,12 @@ new #[Layout('layouts::site')] class extends Component
             @endunless
 
             @if ($event->image)
-                <img src="{{ $event->imageUrl() }}" alt="" class="w-full rounded-2xl object-cover">
+                <img src="{{ $event->imageUrl() }}" alt="{{ $event->title }}" class="w-full rounded-2xl object-cover">
             @endif
 
             @if ($event->description)
-                <div class="text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300">{{ $event->description }}</div>
+                {{-- Sanitised on the way in by ParishEventService::save(). --}}
+                <div class="rich-prose text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">{!! $event->description !!}</div>
             @endif
 
             @if ($event->video)
@@ -66,7 +67,22 @@ new #[Layout('layouts::site')] class extends Component
         </article>
 
         <aside class="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 text-sm dark:border-white/10 dark:bg-slate-900">
-            <p><span class="block text-slate-500">{{ __('When') }}</span><span class="font-medium">{{ $event->starts_at->setTimezone(kParishTimezone())->format('l j F Y, g:i a') }}@if ($event->ends_at) – {{ $event->ends_at->setTimezone(kParishTimezone())->format('g:i a') }}@endif</span></p>
+            <div>
+                <span class="block text-slate-500">{{ __('When') }}</span>
+                @if ($event->hasIrregularDays())
+                    <ul class="mt-1 space-y-1">
+                        @foreach ($event->schedule(withSkipped: true) as $day)
+                            <li @class(['flex justify-between gap-3', 'text-slate-400 line-through' => $day['skipped']])>
+                                <span class="font-medium">{{ $day['date']->format('D j M') }}</span>
+                                <span class="tabular-nums">{{ $day['skipped'] ? __('No session') : ParishEvent::hoursLabel($day['start_time'], $day['end_time']) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <span class="font-medium">{{ $event->datesLabel() }}</span>
+                    <span class="block tabular-nums">{{ ParishEvent::hoursLabel($event->start_time, $event->end_time) }}@if ($event->schedule()->count() > 1) {{ __('each day') }}@endif</span>
+                @endif
+            </div>
             @if ($event->location)
                 <p><span class="block text-slate-500">{{ __('Where') }}</span><span class="font-medium">{{ $event->location }}</span></p>
             @endif

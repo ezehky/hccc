@@ -58,7 +58,11 @@ new #[Layout('layouts::site')] class extends Component
 
         @if ($page->sacrament->isAnointing())
             <flux:callout icon="phone">
-                {{ data_get($_configs, 'parish.sick_call') ?: __('For a sick call, please contact the parish office during office hours.') }}
+                @if (filled(data_get($_configs, 'parish.sick_call')))
+                    <div class="rich-prose">{!! data_get($_configs, 'parish.sick_call') !!}</div>
+                @else
+                    {{ __('For a sick call, please contact the parish office during office hours.') }}
+                @endif
             </flux:callout>
         @endif
     </div>

@@ -101,8 +101,8 @@ new class extends Component
     <flux:modal name="recordModal" class="modal-md">
         <form wire:submit="save" class="space-y-4">
             <flux:heading size="lg">{{ $editingId ? __('Edit zone') : __('Add zone') }}</flux:heading>
-            <flux:input wire:model="form.name" :label="__('Name')" badge="required" />
-            <flux:input wire:model="form.description" :label="__('Description')" />
+            <flux:input wire:model="form.name" :label="__('Name')" badge="required" :placeholder="__('e.g. Zone 1')" />
+            <flux:input wire:model="form.description" :label="__('Description')" :placeholder="__('Streets or estates in the zone')" />
             <flux:switch wire:model="form.status" :label="__('Active')" />
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>

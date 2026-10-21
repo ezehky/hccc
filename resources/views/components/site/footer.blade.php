@@ -71,7 +71,7 @@
                         @php($icon = 'images/socials/'.strtolower((string) $label).'-white.png')
                         <a href="{{ $url }}" rel="noopener" target="_blank" aria-label="{{ kBreakText($label) }}" class="grid h-9 w-9 place-items-center rounded-full bg-white/10 transition-colors hover:bg-lime-500">
                             @if (file_exists(public_path($icon)))
-                                <img src="{{ asset($icon) }}" alt="" class="h-4 w-4">
+                                <img src="{{ asset($icon) }}" alt="{{ kBreakText($label) }}" class="h-4 w-4">
                             @else
                                 <span class="text-xs font-semibold text-white">{{ str(kBreakText($label))->substr(0, 1)->upper() }}</span>
                             @endif

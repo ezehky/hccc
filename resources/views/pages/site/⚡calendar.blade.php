@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\MassOccurrence;
+use App\Models\ParishEvent;
 use App\Services\ParishContentService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -55,7 +56,7 @@ new #[Layout('layouts::site')] class extends Component
             : collect();
 
         $events = $this->events
-            ? app(ParishContentService::class)->eventsBetween($from, $until)->groupBy(fn ($event) => $event->starts_at->setTimezone(kParishTimezone())->toDateString())
+            ? app(ParishContentService::class)->eventDaysBetween($from, $until)
             : collect();
 
         return collect(array_unique([...$masses->keys(), ...$events->keys()]))
@@ -107,10 +108,10 @@ new #[Layout('layouts::site')] class extends Component
                                 @endforeach
                             </p>
                         @endif
-                        @foreach ($day['events'] as $event)
-                            <a href="{{ route('events.show', $event) }}" class="mt-2 flex items-center justify-between gap-3 rounded-lg bg-lime-50 px-3 py-2 text-sm hover:bg-lime-100 dark:bg-lime-500/10">
-                                <span class="font-medium text-ink dark:text-white">{{ $event->title }}</span>
-                                <span class="shrink-0 text-slate-600 tabular-nums dark:text-slate-300">{{ $event->starts_at->setTimezone(kParishTimezone())->format('g:i a') }}</span>
+                        @foreach ($day['events'] as $slot)
+                            <a href="{{ route('events.show', $slot['event']) }}" class="mt-2 flex items-center justify-between gap-3 rounded-lg bg-lime-50 px-3 py-2 text-sm hover:bg-lime-100 dark:bg-lime-500/10" wire:key="event-{{ $date }}-{{ $slot['event']->id }}">
+                                <span class="font-medium text-ink dark:text-white">{{ $slot['event']->title }}</span>
+                                <span class="shrink-0 text-slate-600 tabular-nums dark:text-slate-300">{{ ParishEvent::hoursLabel($slot['start_time'], $slot['end_time']) }}</span>
                             </a>
                         @endforeach
                     </li>

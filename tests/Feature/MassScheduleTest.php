@@ -16,6 +16,7 @@ use App\Services\ParishPaymentService;
 use App\Services\ReceiptService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
+use Livewire\Livewire;
 
 beforeEach(function () {
     // Mid-morning on Thursday 1 October 2026, parish time. Far enough ahead of
@@ -190,4 +191,39 @@ test('the booking page walks five steps and will not submit until the details ar
     $page->set('confirmed', true)->call('submit')->assertHasNoErrors();
 
     expect(MassBooking::query()->where('user_id', $this->member->id)->count())->toBe(1);
+});
+
+test('an unbooked special Mass can be deleted from the schedule', function () {
+    $this->actingAs($this->admin);
+
+    $special = $this->schedule->addSpecial('2026-10-14', '17:00', 'Feast day');
+
+    Livewire::test('pages::admin.parish.mass-schedule')
+        ->call('deleteSpecial', $special->id)
+        ->assertHasNoErrors();
+
+    expect(MassOccurrence::query()->find($special->id))->toBeNull();
+});
+
+test('a special Mass with intentions booked is cancelled, never deleted', function () {
+    $this->actingAs($this->admin);
+
+    $special = $this->schedule->addSpecial('2026-10-14', '17:00', 'Feast day');
+
+    app(MassBookingService::class)->staffEntry(
+        $this->admin, ['name' => 'Walk-in Offerer'], $this->type, [$special->id],
+        'Thanksgiving', null, TransactionViaEnum::CASH, 1000, verify: true, reference: 'SLIP-9',
+    );
+
+    expect($this->schedule->deleteSpecial($special))->toBeString()
+        ->and(MassOccurrence::query()->find($special->id))->not->toBeNull();
+});
+
+test('a recurring Mass cannot be deleted as if it were special', function () {
+    $this->actingAs($this->admin);
+
+    $recurring = MassOccurrence::query()->where('is_special', false)->first();
+
+    expect($this->schedule->deleteSpecial($recurring))->toBeString()
+        ->and(MassOccurrence::query()->find($recurring->id))->not->toBeNull();
 });

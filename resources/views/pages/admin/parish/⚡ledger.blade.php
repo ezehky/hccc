@@ -400,9 +400,9 @@ new class extends Component
             <flux:heading size="lg">{{ __('Record a payment received') }}</flux:heading>
             <flux:text>{{ __('Tithes, donations, levies and project gifts received at the office. Shares must add up exactly to the amount received.') }}</flux:text>
             <div class="grid gap-4 sm:grid-cols-3">
-                <flux:input wire:model="entry.payer_name" :label="__('Payer')" badge="required" />
-                <flux:input type="email" wire:model="entry.payer_email" :label="__('Email (links to account)')" />
-                <flux:input wire:model="entry.payer_phone" :label="__('Phone')" />
+                <flux:input wire:model="entry.payer_name" :label="__('Payer')" badge="required" :placeholder="__('Full name of the payer')" />
+                <flux:input type="email" wire:model="entry.payer_email" :label="__('Email (links to account)')" :placeholder="__('name@example.com')" />
+                <flux:input wire:model="entry.payer_phone" :label="__('Phone')" :placeholder="__('e.g. 0803 000 0000')" />
             </div>
             <div class="grid gap-4 sm:grid-cols-4">
                 <flux:select wire:model="entry.method" :label="__('Method')">
@@ -410,7 +410,7 @@ new class extends Component
                 </flux:select>
                 <x-form.money-field wire:model="entry.amount" :label="__('Amount')" />
                 <flux:input type="date" wire:model="entry.received_at" :label="__('Received on')" />
-                <flux:input wire:model="entry.reference" :label="__('Reference')" />
+                <flux:input wire:model="entry.reference" :label="__('Reference')" :placeholder="__('Slip, teller or POS reference')" />
             </div>
 
             <div class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-white/10">

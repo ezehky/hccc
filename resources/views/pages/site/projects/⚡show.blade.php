@@ -62,7 +62,7 @@ new #[Layout('layouts::site')] class extends Component
     <div class="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-3">
         <article class="space-y-6 lg:col-span-2">
             @if ($project->image)
-                <img src="{{ $project->imageUrl() }}" alt="" class="w-full rounded-2xl object-cover">
+                <img src="{{ $project->imageUrl() }}" alt="{{ $project->title }}" class="w-full rounded-2xl object-cover">
             @endif
             <div class="markdown-prose">{!! $this->html($project->content) !!}</div>
 

@@ -50,7 +50,7 @@ new #[Layout('layouts::site')] class extends Component
     </div>
 
     <div x-cloak x-show="open" class="fixed inset-0 z-50 grid place-items-center bg-slate-950/90 p-4" role="dialog" aria-modal="true" @click="open = null">
-        <img :src="open" alt="" class="max-h-[90vh] max-w-full rounded-xl">
+        <img :src="open" alt="{{ __('Enlarged photo') }}" class="max-h-[90vh] max-w-full rounded-xl">
         <button type="button" class="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20" @click="open = null" aria-label="{{ __('Close') }}">
             <flux:icon.x-mark />
         </button>

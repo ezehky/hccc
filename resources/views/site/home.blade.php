@@ -210,11 +210,11 @@
             @else
                 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($events as $event)
-                        @php($starts = $event->starts_at->setTimezone(kParishTimezone()))
+                        @php($starts = $event->starts_on)
                         <a href="{{ route('events.show', $event) }}" class="group flex flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_rgba(19,41,74,0.06)] transition-shadow hover:shadow-[0_8px_28px_rgba(19,41,74,0.12)] dark:border-white/10 dark:bg-navy-900">
                             <div class="relative aspect-video overflow-hidden bg-navy-100 dark:bg-navy-800">
                                 @if ($event->image)
-                                    <img src="{{ $event->imageUrl() }}" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]">
+                                    <img src="{{ $event->imageUrl() }}" alt="{{ $event->title }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]">
                                 @endif
                                 <span class="absolute top-3 left-3 rounded-md bg-white px-2.5 py-1 text-center shadow-md">
                                     <span class="block text-[10px] font-semibold tracking-wide text-slate-500 uppercase">{{ $starts->format('M') }}</span>
@@ -228,7 +228,7 @@
                                 @endunless
                                 <div class="mt-auto flex items-end justify-between gap-2 pt-3 text-xs text-slate-500">
                                     <span class="flex flex-wrap gap-x-4 gap-y-1">
-                                        <span class="inline-flex items-center gap-1"><flux:icon.clock variant="micro" class="size-3.5" />{{ $starts->format('g:i A') }}</span>
+                                        <span class="inline-flex items-center gap-1"><flux:icon.clock variant="micro" class="size-3.5" />{{ kParishTime($event->start_time) }}</span>
                                         @if ($event->location)
                                             <span class="inline-flex items-center gap-1"><flux:icon.map-pin variant="micro" class="size-3.5" />{{ $event->location }}</span>
                                         @endif
@@ -242,14 +242,14 @@
             @endif
         </x-parish.section>
 
-        {{-- 6. Harvest, projects, homilies & reflections --}}
+        {{-- 6. Harvest, projects and the latest news --}}
         <div class="mx-auto grid w-full max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-3">
             @if ($harvest)
                 <div class="relative isolate flex min-h-60 flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br from-lime-700 via-lime-600 to-lime-400 p-6 text-white">
                     @if ($harvest->image)
                         <img
                             src="{{ $harvest->imageUrl() }}"
-                            alt="Harvest Image"
+                            alt="{{ $harvest->theme ?: __('Harvest :year', ['year' => $harvest->year]) }}"
                             class="absolute inset-0 -z-10 h-full w-full object-cover opacity-35 mix-blend-overlay"
                         >
                     @endif
@@ -285,7 +285,7 @@
 
             <div class="relative isolate flex min-h-60 flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br from-navy-700 to-navy-500 p-6 text-white">
                 @if ($project?->image)
-                    <img src="{{ $project->imageUrl() }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover">
+                    <img src="{{ $project->imageUrl() }}" alt="{{ $project->title }}" class="absolute inset-0 -z-10 h-full w-full object-cover">
                     <div class="absolute inset-0 -z-10 bg-gradient-to-r from-navy-900/90 via-navy-800/60 to-transparent"></div>
                 @endif
                 <div>
@@ -300,18 +300,23 @@
 
             <div class="relative isolate flex min-h-60 flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br from-[#2a1d10] to-[#120c06] p-6 text-white">
                 @if ($post?->image)
-                    <img src="{{ $post->image->url() }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover">
+                    <img src="{{ $post->image->url() }}" alt="{{ $post->image->alt_text ?: $post->title }}" class="absolute inset-0 -z-10 h-full w-full object-cover">
                     <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/55 to-transparent"></div>
                 @endif
+                {{-- The latest post is whatever was published last, which is news far
+                     more often than a homily - so the card says news. Reflections have
+                     their own section on the Mass & Liturgy page. --}}
                 <div>
-                    <h2 class="font-heading text-2xl font-semibold">{{ __('Holy Mass & Reflection') }}</h2>
+                    <h2 class="font-heading text-2xl font-semibold">{{ __('Parish News') }}</h2>
                     <p class="mt-2 max-w-[15rem] text-sm text-white/85">
-                        {{ $post ? $post->title : __('Watch latest homilies, reflections and special liturgies.') }}
+                        {{ $post ? $post->title : __('News from the parish will appear here.') }}
                     </p>
                 </div>
                 <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-                    <a href="{{ $post ? route('blog.show', $post) : route('videos') }}" class="inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">{{ $post ? __('Read Now') : __('Watch Now') }} <flux:icon.arrow-right variant="micro" /></a>
-                    <a href="{{ route('videos') }}" class="text-xs font-medium text-white/90 hover:underline">{{ __('More Videos') }}</a>
+                    @if ($post)
+                        <a href="{{ route('blog.show', $post) }}" class="inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">{{ __('Read Now') }} <flux:icon.arrow-right variant="micro" /></a>
+                    @endif
+                    <a href="{{ route('blog.index') }}" class="text-xs font-medium text-white/90 hover:underline">{{ __('All News') }}</a>
                 </div>
             </div>
         </div>
@@ -335,7 +340,7 @@
                                 @if ($society->image)
                                     <img
                                         src="{{ $society->imageUrl() }}"
-                                        alt="Society Image"
+                                        alt="{{ $society->name }}"
                                         class="h-14 w-14 rounded-full object-cover ring-2 ring-lime-200 transition group-hover:ring-lime-500"
                                     >
                                 @else
@@ -357,7 +362,7 @@
             @if ($priest)
                 <div class="flex overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_rgba(19,41,74,0.06)] dark:border-white/10 dark:bg-navy-900">
                     @if ($priest->image)
-                        <img src="{{ $priest->imageUrl() }}" alt="" class="hidden w-2/5 object-cover sm:block">
+                        <img src="{{ $priest->imageUrl() }}" alt="{{ $priest->full_name }}" class="hidden w-2/5 object-cover sm:block">
                     @endif
                     <div class="flex-1 p-6">
                         <h2 class="font-heading text-2xl font-semibold text-navy-900 dark:text-white">

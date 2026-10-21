@@ -31,6 +31,61 @@ class NoticeService
      *
      * @param  array{title: string, excerpt?: ?string, body: string, image?: ?string, publish_at?: mixed, expires_at?: mixed}  $data
      */
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // THE FORM
+    //
+    // The parish and a society officer write a notice on two different screens,
+    // one per workspace. Both hold the same flat fields, so what the fields
+    // are, how a record fills them and how they come back is answered here once.
+
+    /**
+     * A notice as its form holds it: dates on the parish clock, as the
+     * datetime-local input reads them.
+     *
+     * @return array<string, string|null>
+     */
+    public function formValues(Notice $notice): array
+    {
+        return [
+            'title' => $notice->title,
+            'excerpt' => (string) $notice->excerpt,
+            'body' => $notice->body,
+            'publish_at' => $notice->publish_at?->setTimezone(kParishTimezone())->format('Y-m-d\TH:i'),
+            'expires_at' => $notice->expires_at?->setTimezone(kParishTimezone())->format('Y-m-d\TH:i'),
+        ];
+    }
+
+    /**
+     * A new notice cannot be scheduled into the past. An existing one can keep
+     * the date it already went live on, so the floor applies only to new ones;
+     * a take-down date is always in the future, or it would never be seen.
+     */
+    public function formRules(bool $isNew): array
+    {
+        $now = kParishNow()->subMinutes(5)->format('Y-m-d H:i');
+
+        return [
+            'title' => ['required', 'string', 'max:190'],
+            'excerpt' => ['nullable', 'string', 'max:255'],
+            'body' => ['required', 'string', 'max:20000'],
+            'publish_at' => ['nullable', 'date', ...($isNew ? ["after_or_equal:{$now}"] : [])],
+            'expires_at' => ['nullable', 'date', "after:{$now}", 'after:publish_at'],
+        ];
+    }
+
+    /**
+     * The form's values as saveDraft() takes them, dates turned back into the UTC
+     * instants they mean.
+     */
+    public function formAttributes(array $form): array
+    {
+        return [
+            ...$form,
+            'publish_at' => filled($form['publish_at'] ?? null) ? kParishDate($form['publish_at']) : null,
+            'expires_at' => filled($form['expires_at'] ?? null) ? kParishDate($form['expires_at']) : null,
+        ];
+    }
+
     public function saveDraft(User $author, array $data, ?Notice $notice = null, ?int $societyId = null, bool $submit = false): Notice
     {
         if ($notice && $notice->status->isApproved()) {

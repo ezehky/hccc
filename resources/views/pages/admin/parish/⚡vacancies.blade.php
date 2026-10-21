@@ -101,8 +101,8 @@ new class extends Component
     <flux:modal name="recordModal" class="md:w-2xl">
         <form wire:submit="save" class="space-y-4">
             <flux:heading size="lg">{{ $editingId ? __('Edit vacancy') : __('Add vacancy') }}</flux:heading>
-            <flux:input wire:model="form.title" :label="__('Title')" badge="required" />
-            <flux:input wire:model="form.summary" :label="__('Summary')" />
+            <flux:input wire:model="form.title" :label="__('Title')" badge="required" :placeholder="__('e.g. Parish Accountant')" />
+            <flux:input wire:model="form.summary" :label="__('Summary')" :placeholder="__('One line on the role')" />
             <x-form.markdown-field wire:model="form.content" :label="__('Role and requirements')" rows="8" markdown />
             <x-form.markdown-field wire:model="form.how_to_apply" :label="__('How to apply')" rows="3" markdown />
             <div class="grid gap-4 sm:grid-cols-2">

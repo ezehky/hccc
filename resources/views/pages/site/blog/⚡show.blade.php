@@ -109,7 +109,7 @@ new #[Layout('layouts::site')] class extends Component
                         <div class="aspect-video overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800">
                             <img
                                 src="{{ $item->image?->url() ?? kSafeImage() }}"
-                                alt=""
+                                alt="{{ $item->image?->alt_text ?: $item->title }}"
                                 class="h-full w-full object-cover transition group-hover:scale-105"
                                 loading="lazy"
                             />

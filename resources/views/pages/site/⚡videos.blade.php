@@ -52,7 +52,7 @@ new #[Layout('layouts::site')] class extends Component
                             </template>
                             <button x-show="! play" type="button" @click="play = true" class="relative block h-full w-full" aria-label="{{ __('Play :title', ['title' => $video->title]) }}">
                                 @if ($video->thumbnailUrl())
-                                    <img src="{{ $video->thumbnailUrl() }}" alt="" loading="lazy" class="h-full w-full object-cover opacity-80">
+                                    <img src="{{ $video->thumbnailUrl() }}" alt="{{ $video->title }}" loading="lazy" class="h-full w-full object-cover opacity-80">
                                 @endif
                                 <span class="absolute inset-0 grid place-items-center"><flux:icon.play-circle class="h-14 w-14 text-white" /></span>
                             </button>

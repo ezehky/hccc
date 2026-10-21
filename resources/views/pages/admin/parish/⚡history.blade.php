@@ -126,8 +126,8 @@ new class extends Component
                 <x-form.number-field wire:model.number="form.month" :label="__('Month (1–12)')" />
                 <x-form.number-field wire:model.number="form.day" :label="__('Day')" />
             </div>
-            <flux:input wire:model="form.title" :label="__('Title')" badge="required" />
-            <flux:textarea wire:model="form.body" :label="__('Description')" rows="5" />
+            <flux:input wire:model="form.title" :label="__('Title')" badge="required" :placeholder="__('e.g. Parish church dedicated')" />
+            <flux:textarea wire:model="form.body" :label="__('Description')" rows="5" :placeholder="__('What happened and why it mattered')" />
             <x-parish.image-pick key="image" :value="$form['image'] ?? null" />
             <div class="grid gap-4 sm:grid-cols-2">
                 <flux:select wire:model="form.image_folder_id" :label="__('Album (optional)')">

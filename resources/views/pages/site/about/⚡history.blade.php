@@ -66,7 +66,7 @@ new #[Layout('layouts::site')] class extends Component
                         <p class="text-sm font-semibold text-lime-700 dark:text-lime-300">{{ $milestone->dateLabel() }}</p>
                         <h2 class="font-heading text-xl font-bold text-ink dark:text-white">{{ $milestone->title }}</h2>
                         @if ($milestone->image)
-                            <img src="{{ $milestone->imageUrl() }}" alt="" loading="lazy" class="mt-3 max-h-80 rounded-xl object-cover">
+                            <img src="{{ $milestone->imageUrl() }}" alt="{{ $milestone->title }}" loading="lazy" class="mt-3 max-h-80 rounded-xl object-cover">
                         @endif
                         @if ($milestone->body)
                             <div class="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300">{{ $milestone->body }}</div>

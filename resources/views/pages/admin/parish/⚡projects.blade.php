@@ -148,8 +148,8 @@ new class extends Component
     <flux:modal name="recordModal" class="md:w-2xl">
         <form wire:submit="save" class="space-y-4">
             <flux:heading size="lg">{{ $editingId ? __('Edit project') : __('Add project') }}</flux:heading>
-            <flux:input wire:model="form.title" :label="__('Title')" badge="required" />
-            <flux:input wire:model="form.summary" :label="__('Summary')" />
+            <flux:input wire:model="form.title" :label="__('Title')" badge="required" :placeholder="__('e.g. New parish hall')" />
+            <flux:input wire:model="form.summary" :label="__('Summary')" :placeholder="__('One line on what the project is')" />
             <x-form.markdown-field wire:model="form.content" :label="__('Description and updates')" rows="6" markdown />
             <x-parish.image-pick key="image" :value="$form['image'] ?? null" />
             <div class="grid gap-4 sm:grid-cols-3">

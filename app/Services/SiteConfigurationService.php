@@ -194,8 +194,15 @@ class SiteConfigurationService
                 ->toArray(),
 
             // Parish facts and settings, edited from Configuration › Parish
-            // settings. Every key starts empty; a page shows an honest empty
-            // state until it is supplied.
+            // settings. This is the whole list of keys - the settings screen
+            // draws a field for each and keeps no list of its own. The identity
+            // lines ship filled; everything else starts empty and a page shows an
+            // honest empty state until it is supplied.
+            //
+            // No address, phone, email or socials here: those are the site's own
+            // keys above, and a parish copy of them was a second answer that
+            // drifted. mission, office_services, catechist_note and sick_call are
+            // sanitised rich text.
             'parish' => [
                 'tagline' => 'Gwarinpa II, Abuja',
                 'welcome' => 'A vibrant Catholic community, rooted in Christ, committed to faith, service and a brighter tomorrow.',
@@ -203,10 +210,14 @@ class SiteConfigurationService
                 'mission' => '',
                 'archdiocese' => 'Archdiocese of Abuja',
                 'directions' => '',
+                'accessibility_contact' => '',
+                'catechist_contact' => '',
+                'catechist_note' => '',
                 'office_services' => '',
                 'confession_times' => '',
                 'sick_call' => '',
                 'livestream_url' => '',
+                'bank' => ['bank_name' => '', 'account_name' => '', 'account_number' => ''],
                 'liturgy' => [
                     'readings' => ['label' => '', 'url' => '', 'note' => ''],
                     'saints' => ['label' => '', 'url' => '', 'note' => ''],
@@ -400,6 +411,21 @@ class SiteConfigurationService
         // |||||||||||||||||||||||||||||||||||||||||||||||||
         // RETURN
         return $output ?: ($default ?? $output);
+    }
+
+    /**
+     * One group as it is stored, laid over its defaults.
+     *
+     * getConfigs(mergeInitial: true) only merges when something was stored, so a
+     * group nobody has saved yet comes back null rather than as its defaults. An
+     * edit screen needs every key present before the first save, which is this.
+     */
+    public function group(string $key): array
+    {
+        return $this->mergeInitials(
+            (array) data_get($this->initials(), $key, []),
+            (array) data_get($this->getRawData(), $key, []),
+        );
     }
 
     public function update(array $data = [], bool $initials = false): bool

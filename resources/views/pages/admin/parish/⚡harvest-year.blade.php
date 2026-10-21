@@ -331,7 +331,7 @@ new class extends Component
     <flux:modal name="activityModal" class="md:w-2xl">
         <form wire:submit="saveActivity" class="space-y-4">
             <flux:heading size="lg">{{ $activityId ? __('Edit activity') : __('Add activity') }}</flux:heading>
-            <flux:input wire:model="activity.title" :label="__('Title')" badge="required" />
+            <flux:input wire:model="activity.title" :label="__('Title')" badge="required" :placeholder="__('e.g. Bazaar Sunday')" />
             <div class="grid gap-4 sm:grid-cols-4">
                 <flux:input type="date" wire:model="activity.activity_date" :label="__('Date')" />
                 <flux:input type="time" wire:model="activity.start_time" :label="__('Time')" />
@@ -340,8 +340,8 @@ new class extends Component
                 </flux:select>
                 <x-form.number-field wire:model.number="activity.flow_order" :label="__('Order')" />
             </div>
-            <flux:input wire:model="activity.location" :label="__('Location')" />
-            <flux:textarea wire:model="activity.description" :label="__('Description')" rows="3" />
+            <flux:input wire:model="activity.location" :label="__('Location')" :placeholder="__('e.g. Church grounds')" />
+            <flux:textarea wire:model="activity.description" :label="__('Description')" rows="3" :placeholder="__('What happens and who it is for')" />
             <div class="grid gap-4 sm:grid-cols-2">
                 <flux:select wire:model="activity.society_id" :label="__('Responsible society')">
                     <flux:select.option value="">{{ __('None') }}</flux:select.option>

@@ -212,7 +212,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                 'label' => 'News & media',
                 'children' => [
                     'blogs' => [
-                        'label' => 'News & reflections',
+                        'label' => 'News',
                         'link' => route('admin.blog.blogs'),
                     ],
                     'announcements' => [

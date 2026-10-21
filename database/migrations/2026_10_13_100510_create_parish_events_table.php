@@ -20,6 +20,17 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->string('summary')->nullable();
             $table->text('description')->nullable();
+            // What the organiser enters: a run of days and the hours most of them
+            // keep. A day that keeps other hours, or is skipped, is a row in
+            // parish_event_days; a day with no row keeps these.
+            $table->date('starts_on');
+            $table->date('ends_on');
+            $table->string('start_time', 5);
+            $table->string('end_time', 5)->nullable();
+
+            // Derived on every save from the above - the first day's start and
+            // the last day's end as instants - so "upcoming" and "between" stay
+            // one indexed comparison instead of a walk over the days.
             $table->timestamp('starts_at')->index();
             $table->timestamp('ends_at')->nullable();
             $table->string('location')->nullable();

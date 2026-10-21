@@ -26,6 +26,8 @@ Route::livewire('/appointments', 'pages::user.appointments')->name('appointments
 
 // Only for an account holding an office in a society; everybody else gets a 404.
 Route::livewire('/society', 'pages::user.society')->name('society');
+Route::livewire('/society/{society}/notices/new', 'pages::user.society-notice')->name('society.notice.create');
+Route::livewire('/society/{society}/notices/{notice}/edit', 'pages::user.society-notice')->name('society.notice.edit')->whereNumber('notice');
 
 // Image library. Same screen as the admin workspace; the library query is what
 // keeps one member's uploads out of another's picker.

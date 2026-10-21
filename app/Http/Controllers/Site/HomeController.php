@@ -9,6 +9,7 @@ use App\Services\BlogService;
 use App\Services\HarvestService;
 use App\Services\MassScheduleService;
 use App\Services\ParishContentService;
+use App\Services\SiteConfigurationService;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -45,10 +46,11 @@ class HomeController extends Controller
             'site-images.hero' => 'heroImage',
         ]);
 
-        $config['parish']['welcome'] = data_get(
-            $config['parish']['welcome'],
-            __('A vibrant Catholic community, rooted in Christ, committed to faith, service and a brighter tomorrow.')
-        );
+        // Laid over its defaults: nothing is stored under "parish" until the
+        // settings screen is first saved, and the view reads keys directly.
+        $config['parish'] = app(SiteConfigurationService::class)->group('parish');
+        $config['parish']['welcome'] = data_get($config, 'parish.welcome')
+            ?: __('A vibrant Catholic community, rooted in Christ, committed to faith, service and a brighter tomorrow.');
 
         return $config;
     }

@@ -132,7 +132,7 @@ new class extends Component
                 </dl>
                 <flux:button :href="route('evidence.download', $this->reviewing)" icon="arrow-down-tray">{{ __('Open the slip') }}</flux:button>
                 <flux:callout icon="exclamation-triangle" variant="warning" class="text-sm">{{ __('Approve only after confirming the money on the bank statement. An underpayment or overpayment should be rejected with a reason or resolved with the payer — never approved as it stands.') }}</flux:callout>
-                <flux:textarea wire:model="note" :label="__('Reason (required to reject)')" rows="2" />
+                <flux:textarea wire:model="note" :label="__('Reason (required to reject)')" rows="2" :placeholder="__('Why the transfer cannot be confirmed')" />
                 <div class="flex justify-end gap-2">
                     <flux:button variant="danger" wire:click="decide(false)">{{ __('Reject') }}</flux:button>
                     <flux:button variant="primary" wire:click="decide(true)">{{ __('Money received — approve') }}</flux:button>

@@ -76,7 +76,7 @@ new #[Layout('layouts::site')] class extends Component
                     @foreach ($this->events as $event)
                         <a href="{{ route('events.show', $event) }}" class="mt-3 flex justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-white/10 dark:bg-slate-900">
                             <span class="font-medium text-ink dark:text-white">{{ $event->title }}</span>
-                            <span class="text-slate-500">{{ $event->starts_at->setTimezone(kParishTimezone())->format('j M') }}</span>
+                            <span class="text-slate-500">{{ $event->starts_on->format('j M') }}</span>
                         </a>
                     @endforeach
                 </section>

@@ -52,7 +52,7 @@ new #[Layout('layouts::site')] class extends Component
         @else
             <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($this->events as $event)
-                    <x-parish.card wire:key="event-{{ $event->id }}" :href="route('events.show', $event)" :image="$event->image ? $event->imageUrl() : null" :title="$event->title" :eyebrow="$event->starts_at->setTimezone(kParishTimezone())->format('D j M Y · g:i a')">
+                    <x-parish.card wire:key="event-{{ $event->id }}" :href="route('events.show', $event)" :image="$event->image ? $event->imageUrl() : null" :title="$event->title" :eyebrow="$event->whenLabel(short: true)">
                         <x-slot:badge>
                             @unless ($event->event_status->isScheduled())
                                 <x-parish.status :enum="$event->event_status" />

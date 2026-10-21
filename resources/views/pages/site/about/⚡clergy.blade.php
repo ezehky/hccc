@@ -66,7 +66,7 @@ new #[Layout('layouts::site')] class extends Component
                     <div class="grid gap-6 md:grid-cols-2">
                         @foreach ($people as $person)
                             <article class="flex gap-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-slate-900" wire:key="clergy-{{ $person->id }}">
-                                <img src="{{ $person->imageUrl() }}" alt="" class="h-24 w-24 shrink-0 rounded-xl object-cover">
+                                <img src="{{ $person->imageUrl() }}" alt="{{ $person->full_name }}" class="h-24 w-24 shrink-0 rounded-xl object-cover">
                                 <div class="min-w-0">
                                     <h3 class="font-heading text-lg font-bold text-ink dark:text-white">{{ $person->displayName() }}</h3>
                                     @if ($person->position)

@@ -116,10 +116,10 @@ new class extends Component
             <flux:heading size="lg">{{ $editingId ? __('Edit profile') : __('Add profile') }}</flux:heading>
             <div class="grid gap-4 sm:grid-cols-3">
                 <flux:input wire:model="form.title" :label="__('Title')" placeholder="Rev. Fr." />
-                <flux:input wire:model="form.full_name" :label="__('Full name')" badge="required" class="sm:col-span-2" />
+                <flux:input wire:model="form.full_name" :label="__('Full name')" badge="required" class="sm:col-span-2" :placeholder="__('e.g. John Okafor')" />
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="form.position" :label="__('Position')" />
+                <flux:input wire:model="form.position" :label="__('Position')" :placeholder="__('e.g. Parish Priest')" />
                 <flux:select wire:model="form.clergy_group" :label="__('List')">
                     @foreach (ClergyGroupEnum::cases() as $case)
                         <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
@@ -127,12 +127,12 @@ new class extends Component
                 </flux:select>
             </div>
             <div class="grid gap-4 sm:grid-cols-3">
-                <flux:input wire:model="form.tenure_start" :label="__('From')" :description="__('A year is fine')" />
-                <flux:input wire:model="form.tenure_end" :label="__('Until')" />
+                <flux:input wire:model="form.tenure_start" :label="__('From')" :description="__('A year is fine')" :placeholder="__('e.g. 2019')" />
+                <flux:input wire:model="form.tenure_end" :label="__('Until')" :placeholder="__('Leave empty if still serving')" />
                 <x-form.number-field wire:model.number="form.flow_order" :label="__('Order')" />
             </div>
             <x-parish.image-pick key="image" :value="$form['image'] ?? null" :label="__('Photograph')" />
-            <flux:textarea wire:model="form.bio" :label="__('Approved biography')" rows="5" />
+            <flux:textarea wire:model="form.bio" :label="__('Approved biography')" rows="5" :placeholder="__('A short, approved biography')" />
             <flux:switch wire:model="form.status" :label="__('Published')" />
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>

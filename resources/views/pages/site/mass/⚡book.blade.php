@@ -363,11 +363,11 @@ new #[Layout('layouts::site')] class extends Component
 @php($steps = [1 => __('Mass Details'), 2 => __('Date & Time'), 3 => __('Intention & Details'), 4 => __('Payment'), 5 => __('Review & Confirm')])
 @php($nextLabels = [1 => __('Next: Select Date & Time'), 2 => __('Next: Intention & Details'), 3 => __('Next: Payment'), 4 => __('Next: Review')])
 @php($needsPayment = \is_array($this->quote) && $this->quote['amount'] > 0)
-@php($helpPhone = data_get($_configs, 'parish.catechist_phone') ?: (data_get($_configs, 'parish.phone') ?: ($_configs['phone'] ?? null)))
+@php($helpPhone = $_configs['phone'] ?? null)
 @php($helpWhatsapp = $_configs['whatsapp-support'] ?? null)
 
 <div>
-    <x-parish.page-intro :title="__('Book a Mass')" :crumbs="[__('Mass & Liturgy') => route('mass')]" :image="data_get($_configs, 'parish.hero_image') ? kSafeImage(data_get($_configs, 'parish.hero_image')) : null">
+    <x-parish.page-intro :title="__('Book a Mass')" :crumbs="[__('Mass & Liturgy') => route('mass')]" :image="data_get($_configs, 'site-images.hero') ?: null">
         {{ __('Offer a Holy Mass for your loved ones, special intentions or thanksgiving.') }}
     </x-parish.page-intro>
 
@@ -590,7 +590,7 @@ new #[Layout('layouts::site')] class extends Component
                                         <x-form.file-field wire:model="evidence" :label="__('Transfer slip')" formats="JPG, PNG or PDF" maxSize="5 MB" accept=".jpg,.jpeg,.png,.pdf" />
                                         <div class="grid gap-4 sm:grid-cols-2">
                                             <flux:input type="date" wire:model="transfer_date" :label="__('Date of transfer')" />
-                                            <flux:input wire:model="transfer_reference" :label="__('Bank reference (optional)')" />
+                                            <flux:input wire:model="transfer_reference" :label="__('Bank reference (optional)')" :placeholder="__('As shown on your transfer receipt')" />
                                         </div>
                                         <p class="text-xs text-slate-500">{{ __('Your slip is private: only you and the parish finance staff can see it.') }}</p>
                                     </div>
@@ -691,7 +691,7 @@ new #[Layout('layouts::site')] class extends Component
                         <a href="tel:{{ $helpPhone }}" class="inline-flex items-center gap-2 hover:text-lime-600"><flux:icon.phone variant="micro" class="text-lime-600" />{{ $helpPhone }}</a>
                     @endif
                     @if ($helpWhatsapp)
-                        <a href="{{ str_starts_with($helpWhatsapp, 'http') ? $helpWhatsapp : 'https://wa.me/'.preg_replace('/\D/', '', $helpWhatsapp) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-lime-600"><img src="{{ asset('images/socials/whatsapp.png') }}" alt="" class="size-4">{{ __('WhatsApp') }}</a>
+                        <a href="{{ str_starts_with($helpWhatsapp, 'http') ? $helpWhatsapp : 'https://wa.me/'.preg_replace('/\D/', '', $helpWhatsapp) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-lime-600"><img src="{{ asset('images/socials/whatsapp.png') }}" alt="{{ __('WhatsApp') }}" class="size-4">{{ __('WhatsApp') }}</a>
                     @endif
                 </div>
             </div>

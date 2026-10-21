@@ -64,7 +64,11 @@ Route::livewire('/harvest/{harvestYear}', 'pages::admin.parish.harvest-year')->n
 // Parish — content, societies and the office
 Route::prefix('parish')->name('parish.')->group(function () {
     Route::livewire('/notices', 'pages::admin.parish.notices')->name('notices');
+    Route::livewire('/notices/new', 'pages::admin.parish.notice-edit')->name('notices.create');
+    Route::livewire('/notices/{notice}/edit', 'pages::admin.parish.notice-edit')->name('notices.edit');
     Route::livewire('/events', 'pages::admin.parish.events')->name('events');
+    Route::livewire('/events/new', 'pages::admin.parish.event-edit')->name('events.create');
+    Route::livewire('/events/{event}/edit', 'pages::admin.parish.event-edit')->name('events.edit');
     Route::livewire('/projects', 'pages::admin.parish.projects')->name('projects');
     Route::livewire('/clergy', 'pages::admin.parish.clergy')->name('clergy');
     Route::livewire('/history', 'pages::admin.parish.history')->name('history');

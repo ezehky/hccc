@@ -68,7 +68,7 @@ new #[Layout('layouts::site')] class extends Component
             @else
                 <div class="grid gap-5 md:grid-cols-3">
                     @foreach ($this->events as $event)
-                        <x-parish.card :href="route('events.show', $event)" :title="$event->title" :eyebrow="$event->starts_at->setTimezone(kParishTimezone())->format('D j M · g:i a')">{{ $event->summary }}</x-parish.card>
+                        <x-parish.card :href="route('events.show', $event)" :title="$event->title" :eyebrow="$event->whenLabel(short: true)">{{ $event->summary }}</x-parish.card>
                     @endforeach
                 </div>
             @endif

@@ -13,12 +13,15 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database with what an install cannot start without.
      *
-     * The policies and the FAQs used to run from here. They are placeholder copy with
+     * The policies and the FAQs do not run from here. They are placeholder copy with
      * the site's name dropped into it, and an install that publishes that as its own
-     * terms is worse off than one with no terms yet — so they moved to DemoSeeder,
-     * alongside the invented people and the invented ledger:
+     * terms is worse off than one with no terms yet. Run them by hand, then edit:
      *
-     *     php artisan db:seed --class=DemoSeeder
+     *     php artisan db:seed --class=PolicySeeder
+     *     php artisan db:seed --class=FaqSeeder
+     *
+     * There is no demo data. Invented people and an invented ledger on a parish
+     * site read as real records, so nothing seeds them.
      */
     public function run(): void
     {

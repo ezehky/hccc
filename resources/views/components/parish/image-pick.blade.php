@@ -16,7 +16,7 @@
     <flux:label>{{ $label ?? __('Image') }}</flux:label>
     <div class="mt-2 flex items-center gap-3">
         @if ($value)
-            <img src="{{ $value }}" alt="" class="h-16 w-16 rounded-lg object-cover">
+            <img src="{{ $value }}" alt="{{ __('Chosen image') }}" class="h-16 w-16 rounded-lg object-cover">
         @else
             <span class="grid h-16 w-16 place-items-center rounded-lg border border-dashed border-slate-300 text-slate-400 dark:border-white/15"><flux:icon.photo /></span>
         @endif

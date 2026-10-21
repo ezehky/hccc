@@ -17,7 +17,6 @@ use App\Models\Project;
 use App\Models\Society;
 use App\Models\Vacancy;
 use App\Models\Video;
-use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -194,7 +193,9 @@ class ParishContentService
     }
 
     /**
-     * Events still going ahead, for the calendar.
+     * Events still going ahead that run on any day of the window, for the
+     * calendar. Overlap, not start: a retreat that began last month and runs
+     * into this one is on this month's calendar too.
      *
      * @return Collection<int, ParishEvent>
      */
@@ -202,13 +203,28 @@ class ParishContentService
     {
         return ParishEvent::query()
             ->active()
+            ->with('days')
             ->where('event_status', '!=', StatusActivity::CANCELLED)
-            ->whereBetween('starts_at', [
-                CarbonImmutable::parse($from, kParishTimezone())->startOfDay()->utc(),
-                CarbonImmutable::parse($until, kParishTimezone())->endOfDay()->utc(),
-            ])
+            ->whereDate('starts_on', '<=', $until)
+            ->whereDate('ends_on', '>=', $from)
             ->orderBy('starts_at')
             ->get();
+    }
+
+    /**
+     * The same events laid out by the day they run on, each with that day's
+     * hours, for a calendar grid. Skipped days are not on it.
+     *
+     * @return Collection<string, Collection<int, array{event: ParishEvent, start_time: string, end_time: ?string}>>
+     */
+    public function eventDaysBetween(string $from, string $until): Collection
+    {
+        return $this->eventsBetween($from, $until)
+            ->flatMap(fn (ParishEvent $event) => $event->schedule()
+                ->filter(fn (array $day) => $day['date']->toDateString() >= $from && $day['date']->toDateString() <= $until)
+                ->map(fn (array $day) => ['date' => $day['date']->toDateString(), 'event' => $event, 'start_time' => $day['start_time'], 'end_time' => $day['end_time']]))
+            ->sortBy(fn (array $day) => $day['date'].' '.$day['start_time'])
+            ->groupBy('date');
     }
 
     // ||||||||||||||||||||||||||||||||||||||||||||||||

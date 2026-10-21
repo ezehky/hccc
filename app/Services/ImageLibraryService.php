@@ -29,9 +29,9 @@ class ImageLibraryService
     /**
      * Where uploads land on the public disk.
      *
-     * Public because DemoSeeder clears this directory between runs, and a
-     * seeder repeating the literal is a seeder that keeps deleting the wrong
-     * folder the day this changes.
+     * Public so anything that has to clear this directory names it from here
+     * rather than repeating the literal, which goes on deleting the wrong folder
+     * the day this changes.
      */
     public const STORAGE_PATH = 'library';
 

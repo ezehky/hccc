@@ -144,8 +144,8 @@ new class extends Component
     <flux:modal name="recordModal" class="modal-md">
         <form wire:submit="save" class="space-y-4">
             <flux:heading size="lg">{{ $editingId ? __('Edit intention type') : __('Add intention type') }}</flux:heading>
-            <flux:input wire:model="form.name" :label="__('Name')" badge="required" />
-            <flux:textarea wire:model="form.guidance" :label="__('Guidance shown to the offerer')" rows="2" />
+            <flux:input wire:model="form.name" :label="__('Name')" badge="required" :placeholder="__('e.g. Thanksgiving')" />
+            <flux:textarea wire:model="form.guidance" :label="__('Guidance shown to the offerer')" rows="2" :placeholder="__('What the offerer should know before booking')" />
             <div class="grid gap-4 sm:grid-cols-2">
                 <flux:select wire:model.live="form.pricing_mode" :label="__('Pricing')">
                     @foreach (MassPricingEnum::cases() as $case)

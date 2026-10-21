@@ -46,8 +46,8 @@ new #[Layout('layouts::site')] class extends Component
     <div class="space-y-14 py-12">
         @if (kSiteConfig('parish.mission'))
             <x-parish.section :title="__('Our mission')">
-                <div class="max-w-3xl text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300">
-                    {{ kSiteConfig('parish.mission') }}</div>
+                {{-- Sanitised rich text: Parish settings runs it through BlogService::sanitize(). --}}
+                <div class="rich-prose max-w-3xl text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">{!! kSiteConfig('parish.mission') !!}</div>
             </x-parish.section>
         @endif
 
@@ -73,7 +73,7 @@ new #[Layout('layouts::site')] class extends Component
                 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($this->clergy as $person)
                         <div class="rounded-2xl border border-slate-200 bg-white p-5 text-center dark:border-white/10 dark:bg-slate-900">
-                            <img src="{{ $person->imageUrl() }}" alt="" class="mx-auto h-20 w-20 rounded-full object-cover">
+                            <img src="{{ $person->imageUrl() }}" alt="{{ $person->full_name }}" class="mx-auto h-20 w-20 rounded-full object-cover">
                             <p class="mt-3 font-heading font-bold text-ink dark:text-white">{{ $person->displayName() }}</p>
                             <p class="text-sm text-slate-500">{{ $person->position }}</p>
                         </div>

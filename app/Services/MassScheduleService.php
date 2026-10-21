@@ -386,6 +386,32 @@ class MassScheduleService
         return $occurrence;
     }
 
+    /**
+     * Take a special Mass off the schedule altogether.
+     *
+     * Only while nobody has booked an intention for it, whatever became of the
+     * booking: the booking items hold the occurrence with a restricting key, and
+     * an intention somebody paid for must keep the Mass it was offered at. A
+     * special Mass with bookings is cancelled instead, which keeps them visible.
+     */
+    public function deleteSpecial(MassOccurrence $occurrence): ?string
+    {
+        if (! $occurrence->is_special) {
+            return 'Only a special Mass can be deleted. A recurring Mass is cancelled or changed on its rule.';
+        }
+
+        if ($occurrence->items()->exists()) {
+            return 'Intentions have been booked for this Mass, so it can only be cancelled.';
+        }
+
+        $label = $occurrence->label();
+        $occurrence->delete();
+
+        $this->log('deleted the special Mass of '.$label);
+
+        return null;
+    }
+
     protected function log(string $what, ?string $reason = null): void
     {
         if (! auth()->check()) {

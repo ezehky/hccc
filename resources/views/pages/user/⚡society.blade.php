@@ -41,11 +41,6 @@ new class extends Component
 
     public ?int $memberId = null;
 
-    /** @var array<string, mixed> */
-    public array $notice = [];
-
-    public ?int $noticeId = null;
-
     public string $search = '';
 
     public function mount(): void
@@ -172,58 +167,6 @@ new class extends Component
     // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
     // NOTICES
 
-    public function newNotice(): void
-    {
-        $this->resetValidation();
-        $this->reset('noticeId');
-        $this->notice = ['title' => '', 'excerpt' => '', 'body' => '', 'publish_at' => null, 'expires_at' => null];
-
-        Flux::modal('noticeModal')->show();
-    }
-
-    public function editNotice(int $id): void
-    {
-        $record = $this->active->notices()->findOrFail($id);
-
-        $this->respondError(__('A notice in review cannot be edited until the reviewer has decided.'), $record->status->isSubmitted());
-
-        $this->resetValidation();
-        $this->noticeId = $record->id;
-        $this->notice = [
-            'title' => $record->title,
-            'excerpt' => $record->excerpt,
-            'body' => $record->body,
-            'publish_at' => $record->publish_at?->setTimezone(kParishTimezone())->format('Y-m-d\TH:i'),
-            'expires_at' => $record->expires_at?->setTimezone(kParishTimezone())->format('Y-m-d\TH:i'),
-        ];
-
-        Flux::modal('noticeModal')->show();
-    }
-
-    public function saveNotice(bool $submit = false): bool
-    {
-        $this->validate([
-            'notice.title' => ['required', 'string', 'max:190'],
-            'notice.excerpt' => ['nullable', 'string', 'max:255'],
-            'notice.body' => ['required', 'string', 'max:20000'],
-            'notice.publish_at' => ['nullable', 'date'],
-            'notice.expires_at' => ['nullable', 'date', 'after:notice.publish_at'],
-        ], [], ['notice.title' => 'title', 'notice.body' => 'announcement']);
-
-        $record = $this->noticeId ? $this->active->notices()->findOrFail($this->noticeId) : null;
-
-        app(NoticeService::class)->saveDraft(auth()->user(), [
-            ...$this->notice,
-            'publish_at' => filled($this->notice['publish_at']) ? kParishDate($this->notice['publish_at']) : null,
-            'expires_at' => filled($this->notice['expires_at']) ? kParishDate($this->notice['expires_at']) : null,
-        ], $record, $this->active->id, $submit);
-
-        Flux::modal('noticeModal')->close();
-        unset($this->notices);
-
-        return $this->respondSuccess($submit ? __('Submitted for review. It goes live once approved.') : __('Draft saved.'));
-    }
-
     public function submitNotice(int $id): bool
     {
         $record = $this->active->notices()->findOrFail($id);
@@ -297,7 +240,7 @@ new class extends Component
         <flux:card class="space-y-4">
             <div class="flex items-center justify-between">
                 <flux:text>{{ __('Announcements go live only after the parish has approved them. Editing a live one sends a revision for approval; the live wording stays until then.') }}</flux:text>
-                <flux:button variant="primary" icon="plus" wire:click="newNotice" class="shrink-0">{{ __('New announcement') }}</flux:button>
+                <flux:button variant="primary" icon="plus" :href="route('user.society.notice.create', $this->active->id)" wire:navigate class="shrink-0">{{ __('New announcement') }}</flux:button>
             </div>
             @forelse ($this->notices as $row)
                 <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 dark:border-white/10" wire:key="notice-{{ $row->id }}">
@@ -308,7 +251,7 @@ new class extends Component
                     <div class="flex items-center gap-2">
                         <x-parish.status :enum="$row->status" />
                         @if (! $row->status->isSubmitted() && ! $row->status->isArchived())
-                            <flux:button size="sm" variant="ghost" icon="pencil-square" wire:click="editNotice({{ $row->id }})" />
+                            <flux:button size="sm" variant="ghost" icon="pencil-square" :href="route('user.society.notice.edit', [$this->active->id, $row->id])" wire:navigate :aria-label="__('Edit')" />
                         @endif
                         @if ($row->status->isDraft() || $row->status->isRejected())
                             <flux:button size="sm" wire:click="submitNotice({{ $row->id }})">{{ __('Submit') }}</flux:button>
@@ -324,10 +267,10 @@ new class extends Component
     <flux:modal name="memberModal" class="modal-md">
         <form wire:submit="saveMember" class="space-y-4">
             <flux:heading size="lg">{{ $memberId ? __('Edit member') : __('Add member') }}</flux:heading>
-            <flux:input wire:model="member.full_name" :label="__('Full name')" badge="required" />
+            <flux:input wire:model="member.full_name" :label="__('Full name')" badge="required" :placeholder="__('Full name of the member')" />
             <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="member.phone" :label="__('Phone')" />
-                <flux:input type="email" wire:model="member.email" :label="__('Email')" />
+                <flux:input wire:model="member.phone" :label="__('Phone')" :placeholder="__('e.g. 0803 000 0000')" />
+                <flux:input type="email" wire:model="member.email" :label="__('Email')" :placeholder="__('name@example.com')" />
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
                 <flux:select wire:model="member.zone_id" :label="__('Zone')">
@@ -342,24 +285,6 @@ new class extends Component
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="primary">{{ __('Save') }}</flux:button>
-            </div>
-        </form>
-    </flux:modal>
-
-    <flux:modal name="noticeModal" class="md:w-3xl">
-        <form wire:submit="saveNotice(false)" class="space-y-4">
-            <flux:heading size="lg">{{ $noticeId ? __('Edit announcement') : __('New announcement') }}</flux:heading>
-            <flux:input wire:model="notice.title" :label="__('Title')" badge="required" />
-            <flux:input wire:model="notice.excerpt" :label="__('Short summary')" />
-            <x-form.rich-text wire:model="notice.body" :label="__('Announcement')" />
-            <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input type="datetime-local" wire:model="notice.publish_at" :label="__('Publish from (optional)')" />
-                <flux:input type="datetime-local" wire:model="notice.expires_at" :label="__('Take down after (optional)')" />
-            </div>
-            <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
-                <flux:button type="submit">{{ __('Save draft') }}</flux:button>
-                <flux:button type="button" variant="primary" wire:click="saveNotice(true)">{{ __('Submit for review') }}</flux:button>
             </div>
         </form>
     </flux:modal>

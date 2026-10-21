@@ -52,6 +52,11 @@ class AppServiceProvider extends ServiceProvider
             $configs = kSiteConfig(keys: [
                 'logo', 'logo-dark', 'name', 'favicon',
                 'email', 'phone', 'address', 'social-handles',
+
+                // The public parish pages read their notes, bank details and hero
+                // through data_get($_configs, 'parish.…'); without these they
+                // found nothing and showed the empty state whatever was saved.
+                'parish', 'site-images',
             ]);
 
             // $configs['socials'] = $serviceInstance->getSocialHandles(data: $configs['social-handles']);

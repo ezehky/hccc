@@ -66,6 +66,40 @@ trait WithRecordEditor
         return 'recordModal';
     }
 
+    /**
+     * Where a long form lives instead of the modal.
+     *
+     * Null, the default, is the modal. A screen whose form is too long for one -
+     * a rich-text body, a list of days - returns its three route names, and the
+     * same trait then drives two pages: the list, whose create() and edit() go to
+     * the editor page, and the editor page itself, which calls loadEditor() in
+     * mount() and whose save() comes back to the list.
+     *
+     * @return array{index: string, create: string, edit: string}|null
+     */
+    protected function editorRoutes(): ?array
+    {
+        return null;
+    }
+
+    /**
+     * Fill the editor page from the record in its URL, or from the defaults for
+     * a new one. Asks for the level the save will need, so an account that
+     * cannot save is refused at the door rather than at the end of the form.
+     */
+    protected function loadEditor(string $pageGate, ?Model $record): void
+    {
+        $this->setPageGate($pageGate, $record ? GateAccessEnum::MODIFY : GateAccessEnum::CREATE);
+
+        $this->resetEditor();
+        $this->form = $this->editorDefaults();
+
+        if ($record) {
+            $this->editingId = $record->id;
+            $this->form = [...$this->form, ...$this->editorFill($record)];
+        }
+    }
+
     protected function rules(): array
     {
         return collect($this->editorRules())
@@ -117,6 +151,12 @@ trait WithRecordEditor
     {
         $this->checkGate(GateAccessEnum::CREATE);
 
+        if ($routes = $this->editorRoutes()) {
+            $this->redirectRoute($routes['create'], navigate: true);
+
+            return;
+        }
+
         $this->resetEditor();
         $this->form = $this->editorDefaults();
 
@@ -128,6 +168,12 @@ trait WithRecordEditor
         $this->checkGate(GateAccessEnum::MODIFY);
 
         $record = $this->editorModel()::query()->findOrFail($id);
+
+        if ($routes = $this->editorRoutes()) {
+            $this->redirectRoute($routes['edit'], [$record->getKey()], navigate: true);
+
+            return;
+        }
 
         $this->resetEditor();
         $this->editingId = $record->id;
@@ -176,6 +222,21 @@ trait WithRecordEditor
             $affectedColumns,
             model: $record,
         );
+
+        return $this->afterEditorSave();
+    }
+
+    /**
+     * Close the editor: the modal, or the page back to its list.
+     */
+    protected function afterEditorSave(): bool
+    {
+        if ($routes = $this->editorRoutes()) {
+            $this->respondSuccess(ucfirst($this->editorSubject()).' saved.');
+            $this->redirectRoute($routes['index'], navigate: true);
+
+            return true;
+        }
 
         Flux::modal($this->editorModal())->close();
         $this->resetEditor();
