@@ -170,7 +170,7 @@ test('an account with two factor is not signed in by its password alone', functi
     $service->confirm($this->member->fresh(), currentOtp($twoFactor->secret));
 
     Livewire::test('pages::auth.login')
-        ->set('email', $this->member->email)
+        ->set('identifier', $this->member->email)
         ->set('password', 'Correct-horse-1!')
         ->call('login')
         ->assertRedirect(route('two-factor.challenge'));
@@ -186,7 +186,7 @@ test('the challenge completes the sign-in with a valid code', function () {
     $service->confirm($this->member->fresh(), currentOtp($twoFactor->secret));
 
     Livewire::test('pages::auth.login')
-        ->set('email', $this->member->email)
+        ->set('identifier', $this->member->email)
         ->set('password', 'Correct-horse-1!')
         ->call('login');
 
@@ -207,7 +207,7 @@ test('the challenge refuses a wrong code', function () {
     $service->confirm($this->member->fresh(), currentOtp($twoFactor->secret));
 
     Livewire::test('pages::auth.login')
-        ->set('email', $this->member->email)
+        ->set('identifier', $this->member->email)
         ->set('password', 'Correct-horse-1!')
         ->call('login');
 
@@ -232,7 +232,7 @@ test('a recovery code gets somebody through the challenge', function () {
     $code = ((array) $this->member->fresh()->twoFactor->recovery_codes)[0];
 
     Livewire::test('pages::auth.login')
-        ->set('email', $this->member->email)
+        ->set('identifier', $this->member->email)
         ->set('password', 'Correct-horse-1!')
         ->call('login');
 
@@ -247,7 +247,7 @@ test('a recovery code gets somebody through the challenge', function () {
 
 test('an account without two factor signs in as before', function () {
     Livewire::test('pages::auth.login')
-        ->set('email', $this->member->email)
+        ->set('identifier', $this->member->email)
         ->set('password', 'Correct-horse-1!')
         ->call('login')
         ->assertHasNoErrors();
@@ -278,7 +278,7 @@ test('a row that exists but was never confirmed does not gate sign-in', function
     $this->member->fresh()->twoFactor->update(['status' => StatusDefault::ACTIVE]);
 
     Livewire::test('pages::auth.login')
-        ->set('email', $this->member->email)
+        ->set('identifier', $this->member->email)
         ->set('password', 'Correct-horse-1!')
         ->call('login')
         ->assertHasNoErrors();

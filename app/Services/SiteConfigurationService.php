@@ -104,6 +104,14 @@ class SiteConfigurationService
                 'two-factor' => false,
                 'passwordless-login' => true,
 
+                // Whether anybody can open an account from outside: the register
+                // page, a first passwordless code, a first social sign-in. Off by
+                // default for a parish - people are added to the register by the
+                // parish office or a society leader, who find them first so nobody
+                // ends up with two accounts. Off closes every one of those routes;
+                // signing in to an account that exists is unaffected.
+                'self-registration' => (bool) config('parish.self_registration', false),
+
                 // Passkeys. On because nothing about them needs a key in .env, and
                 // off closes enrolment and sign-in together. A browser only offers
                 // them over HTTPS or on localhost, so an install served over plain

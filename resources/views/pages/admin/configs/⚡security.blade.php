@@ -73,6 +73,7 @@ new class extends Component
             'config.security.two-factor' => ['required', 'boolean'],
             'config.security.socialite' => ['required', 'boolean'],
             'config.security.passwordless-login' => ['required', 'boolean'],
+            'config.security.self-registration' => ['required', 'boolean'],
             'config.security.passkeys' => ['required', 'boolean'],
             'config.security.captcha' => ['required', 'boolean'],
             // Bounded here as well as in the service: the service clamps whatever
@@ -366,6 +367,13 @@ new class extends Component
                     wire:model="config.security.two-factor"
                     label="Offer two-factor authentication"
                     description="Requires a TOTP authenticator app on the member's device."
+                />
+
+                <flux:separator variant="subtle" />
+                <flux:switch
+                    wire:model="config.security.self-registration"
+                    label="Let people create their own accounts"
+                    description="Off, only an administrator or a society leader adds people to the register, so nobody ends up with two accounts. Closes the register page and stops passwordless and social sign-in from creating accounts; signing in is unaffected."
                 />
 
                 <flux:separator variant="subtle" />

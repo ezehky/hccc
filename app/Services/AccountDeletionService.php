@@ -98,7 +98,9 @@ class AccountDeletionService
             app(ActivityLogService::class)->logActivity(ActivityActionEnum::ACCOUNT_DELETE_SCHEDULE);
         });
 
-        Mail::to($user->email)->queue(new AccountDeletionScheduledEmail($user, $scheduledAt));
+        if ($user->email) {
+            Mail::to($user->email)->queue(new AccountDeletionScheduledEmail($user, $scheduledAt));
+        }
 
         return $scheduledAt;
     }
@@ -122,7 +124,9 @@ class AccountDeletionService
         });
 
         if ($notify) {
-            Mail::to($user->email)->queue(new AccountDeletionCancelledEmail($user));
+            if ($user->email) {
+                Mail::to($user->email)->queue(new AccountDeletionCancelledEmail($user));
+            }
         }
     }
 

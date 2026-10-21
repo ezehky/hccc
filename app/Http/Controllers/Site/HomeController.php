@@ -169,7 +169,8 @@ class HomeController extends Controller
                 'icon' => 'user-group',
                 'title' => __('Parish Registration'),
                 'text' => __('Join our parish community'),
-                'link' => route('register'),
+                // Registration is done by the parish office unless sign-up is open.
+                'link' => kSiteFlag('security', 'self-registration', config('parish.self_registration', false)) ? route('register') : route('parish-office'),
             ],
             [
                 'icon' => 'gift',

@@ -59,6 +59,12 @@ return new class extends Migration
             $table->timestamp('sent_forth_at')->nullable();
             $table->string('sent_forth_to', 190)->nullable();
 
+            // Who put this person on the register - the parish office or a society
+            // leader. Null is an account the person opened themselves. The sweep
+            // that removes never-verified sign-ups reads this: somebody the parish
+            // added is never removed for not confirming an email.
+            $table->foreignId('registered_by')->nullable()->constrained('users')->nullOnDelete();
+
             $table->string('avatar')->nullable();
 
             // The currency amounts are shown in. Null is the site default, which

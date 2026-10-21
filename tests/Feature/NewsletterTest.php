@@ -280,10 +280,10 @@ test('a subscriber row cannot be signed in to with a password', function () {
     app(NewsletterService::class)->subscribe('reader@example.com');
 
     Livewire::test('pages::auth.login')
-        ->set('email', 'reader@example.com')
+        ->set('identifier', 'reader@example.com')
         ->set('password', 'password')
         ->call('login')
-        ->assertHasErrors('email');
+        ->assertHasErrors('identifier');
 
     expect(auth()->check())->toBeFalse();
 });

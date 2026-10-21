@@ -40,7 +40,8 @@ test('an administrator saves a member phone in its three parts', function () {
 
     $member->refresh();
 
-    expect($member->phone_number)->toBe('08012345678')
+    // Stored without the trunk zero, the one form the register looks phones up by.
+    expect($member->phone_number)->toBe('8012345678')
         ->and($member->phone_dial_code)->toBe('+234')
         ->and($member->phone_iso2)->toBe('NG')
         ->and($member->phoneInternational())->toBe('+2348012345678');

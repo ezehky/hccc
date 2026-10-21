@@ -165,6 +165,8 @@ class AccountLifecycleService
         return User::query()
             ->users()
             ->where('status', StatusUser::ACTIVE)
+            // Nobody to write to without an address.
+            ->whereNotNull('email')
             // Only a proven address while verification is on. An unverified one
             // belongs to the sweep above, and may not be the account holder's.
             ->when(
@@ -212,11 +214,19 @@ class AccountLifecycleService
      *
      * @return Builder<User>
      */
+    /**
+     * Sign-ups that never confirmed their address. Only accounts the person
+     * opened themselves, and only ones with an address to confirm: a child with
+     * no email, or anybody the parish office put on the register, is a
+     * parishioner, not an abandoned sign-up, and is never warned or removed.
+     */
     private function unverifiedQuery(): Builder
     {
         return User::query()
             ->users()
             ->where('status', StatusUser::ACTIVE)
+            ->whereNotNull('email')
+            ->whereNull('registered_by')
             ->whereNull('email_verified_at')
             ->whereDoesntHave('transactions');
     }

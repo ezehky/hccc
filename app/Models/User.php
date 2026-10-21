@@ -62,6 +62,15 @@ class User extends Authenticatable implements HasLocalePreference, HasPasskeys
             if (blank($user->member_number) && $user->status !== StatusUser::NEWSLETTER_SUBSCRIBER) {
                 $user->member_number = app(MemberService::class)->nextMemberNumber();
             }
+
+            // One stored form for a phone, whichever screen typed it - "0803 123
+            // 4567" and "803-123-4567" are the same number - so the unique index
+            // and the sign-in lookup both see one person per phone.
+            if ($user->isDirty('phone_number') && filled($user->phone_number)) {
+                $phone = app(MemberService::class)->normalizePhone($user->phone_number, $user->phone_dial_code);
+                $user->phone_number = $phone['phone_number'];
+                $user->phone_dial_code = $phone['phone_dial_code'];
+            }
         });
     }
 

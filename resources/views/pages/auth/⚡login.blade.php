@@ -3,6 +3,7 @@
 use App\Enums\StatusUser;
 use App\Models\User;
 use App\Services\CaptchaService;
+use App\Services\MemberService;
 use App\Services\PasskeyService;
 use App\Traits\WithAuthWorker;
 use App\Traits\WithCaptcha;
@@ -14,7 +15,11 @@ new #[Layout('layouts::auth')] class extends Component
 {
     use WithAuthWorker, WithCaptcha;
 
-    public string $email;
+    /**
+     * An email, a phone or a member number - whichever the person has. A child
+     * with no email of their own signs in with the number on their card.
+     */
+    public string $identifier = '';
 
     public string $password;
 
@@ -42,23 +47,38 @@ new #[Layout('layouts::auth')] class extends Component
         // attributes and a rules() method gives the screen two places to be edited
         // and one of them to be forgotten.
         return $this->captchaRules([
-            'email' => ['required', 'email'],
+            'identifier' => ['required', 'string', 'max:190'],
             'password' => ['required'],
             'remember' => ['boolean'],
         ]);
+    }
+
+    protected function validationAttributes(): array
+    {
+        return ['identifier' => 'email, phone or member number'];
     }
 
     public function login()
     {
         $this->validate();
 
+        // The throttle and its key take whatever was typed, lowercased, so an
+        // attacker cycling between a phone and the email of one account still
+        // runs out of tries on each.
+        $key = mb_strtolower(trim($this->identifier));
+
         // Before the credential check, not after — the throttle only costs an
         // attacker anything if it runs on every attempt.
-        $this->ensureIsNotRateLimited($this->email);
+        $this->ensureIsNotRateLimited($key, field: 'identifier');
 
-        // Attempt to authenticate the user with the provided credentials
-        if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
-            $this->recordFailedAttempt($this->email);
+        // The account the identifier belongs to, found the same way a leader
+        // finds a person on the register. Nothing found is the same "wrong
+        // credentials" as a wrong password, so the form says nothing about which
+        // phones and numbers exist.
+        $account = app(MemberService::class)->findByIdentifier($this->identifier);
+
+        if (! $account || ! Auth::attempt(['id' => $account->id, 'password' => $this->password], $this->remember)) {
+            $this->recordFailedAttempt($key);
 
             // Counted separately from the throttle so the widget can be decided on
             // before an address has been typed. Hit before respondError() below,
@@ -73,30 +93,33 @@ new #[Layout('layouts::auth')] class extends Component
             // somebody looking for a password they never set — the answer is to
             // register, which claims that row rather than colliding with it.
             $subscriberOnly = User::query()
-                ->whereEmail($this->email)
+                ->whereEmail($this->identifier)
                 ->where('status', StatusUser::NEWSLETTER_SUBSCRIBER)
                 ->exists();
 
             // Accounts created passwordlessly or through a social provider hold no
             // password at all, so point them at the flow that does work for them
             // rather than at a credential mismatch they cannot resolve.
-            $hasNoPassword = ! $subscriberOnly
-                && User::query()->whereEmail($this->email)->whereNull('password')->exists();
+            $hasNoPassword = ! $subscriberOnly && $account && $account->password === null;
 
             $this->respondError(
                 match (true) {
-                    $subscriberOnly => __('That address is on our newsletter list but does not have an account yet. Please register to create one.'),
-                    $hasNoPassword => __('This account has no password yet. Sign in with an email code, or reset your password to set one.'),
+                    $subscriberOnly => $this->selfRegistrationEnabled
+                        ? __('That address is on our newsletter list but does not have an account yet. Please register to create one.')
+                        : __('That address is on our newsletter list but does not have an account yet. The parish office adds people to the register.'),
+                    $hasNoPassword => $account->email
+                        ? __('This account has no password yet. Sign in with an email code, or reset your password to set one.')
+                        : __('This account has no password yet. Ask the parish office to set one for you.'),
                     default => __('The provided credentials do not match our records.'),
                 },
                 true,
-                field: 'email'
+                field: 'identifier'
             );
         }
 
         // A correct password clears the count, so four mistypes followed by the
         // right one does not leave somebody throttled on their next sign-in.
-        $this->clearRateLimit($this->email);
+        $this->clearRateLimit($key);
         $this->clearCaptchaFailures();
 
         // The password was right, but on an account with a second factor that is
@@ -181,22 +204,31 @@ new #[Layout('layouts::auth')] class extends Component
 <x-slot:extra>
     <x-auth.passwordless class="my-3" :enabled="$this->passwordlessEnabled" />
     <x-auth.social-providers :providers="$this->socialProviders" />
-    <flux:text class="mt-8 text-center dark:text-slate-400">
-        {{ __('New here?') }}
-        <flux:link href="{{ route('register') }}" variant="ghost">
-            {{ __('Create an account') }}
-        </flux:link>
-    </flux:text>
+    @if ($this->selfRegistrationEnabled)
+        <flux:text class="mt-8 text-center dark:text-slate-400">
+            {{ __('New here?') }}
+            <flux:link href="{{ route('register') }}" variant="ghost">
+                {{ __('Create an account') }}
+            </flux:link>
+        </flux:text>
+    @else
+        <flux:text class="mt-8 text-center dark:text-slate-400">
+            {{ __('No account yet?') }}
+            <flux:link href="{{ route('parish-office') }}" variant="ghost">
+                {{ __('Ask the parish office to register you') }}
+            </flux:link>
+        </flux:text>
+    @endif
 </x-slot:extra>
 
 <div>
     <form wire:submit.throttle.1000ms="login" class="mt-8 space-y-5">
         <flux:input
-            :label="__('Email address')"
-            wire:model="email"
-            type="email"
+            :label="__('Email, phone or member number')"
+            wire:model="identifier"
             autofocus
-            placeholder="you@example.com"
+            autocomplete="username"
+            :placeholder="__('you@example.com, 0803… or HCC-000123')"
             icon="user"
         />
 

@@ -43,7 +43,7 @@ new #[Layout('layouts::auth')] class extends Component
 
     public string $title = 'Sign in with an email code';
 
-    public string $description = 'Enter your email address and we will send you a six-digit code. New here? We will set your account up in the same flow.';
+    public string $description = 'Enter your email address and we will send you a six-digit code.';
 
     public function mount(): void
     {
@@ -76,6 +76,15 @@ new #[Layout('layouts::auth')] class extends Component
         // to — so this goes through registration, and createUser() claims that row
         // rather than writing a second one for the same address.
         if (! $user || $user->status->isNewsletterSubscriber()) {
+            // With sign-up closed a code only ever signs somebody in. The address
+            // is not told apart from a wrong one beyond that - there is no account
+            // to send a code to either way.
+            $this->respondError(
+                __('No account uses that email. The parish office adds people to the register - please contact them.'),
+                ! $this->selfRegistrationEnabled,
+                field: 'email',
+            );
+
             $this->isNewAccount = true;
 
             $this->moveTo(
@@ -103,6 +112,8 @@ new #[Layout('layouts::auth')] class extends Component
      */
     public function submitDetails(): void
     {
+        abort_unless($this->selfRegistrationEnabled, 404);
+
         $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => [

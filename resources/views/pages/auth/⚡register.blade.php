@@ -31,6 +31,10 @@ new #[Layout('layouts::auth')] class extends Component
 
     public function mount(): void
     {
+        // Closed, not just unlinked: a register route left reachable behind a
+        // hidden link is not a disabled feature.
+        abort_unless($this->selfRegistrationEnabled, 404);
+
         kSetSiteTitle('Register');
     }
 

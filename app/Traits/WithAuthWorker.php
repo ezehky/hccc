@@ -39,6 +39,18 @@ trait WithAuthWorker
      * so the switch cannot be honoured on one page and forgotten on the next — the
      * passwordless route aborts on the same answer.
      */
+    /**
+     * Whether an account can be opened from outside. Asked by the register
+     * page, the passwordless flow and the social callback - and by createUser()
+     * itself, which is the boundary: a sign-up path that forgot to ask still
+     * cannot make an account.
+     */
+    #[Computed]
+    public function selfRegistrationEnabled(): bool
+    {
+        return (bool) kSiteFlag('security', 'self-registration', config('parish.self_registration', false));
+    }
+
     #[Computed]
     public function passwordlessEnabled(): bool
     {
@@ -134,6 +146,10 @@ trait WithAuthWorker
      */
     private function createUser(array $data, array $profileData = [], bool $sendOtp = true, ?\Closure $within = null): ?User
     {
+        if (! (bool) kSiteFlag('security', 'self-registration', config('parish.self_registration', false))) {
+            return null;
+        }
+
         $userService = app(UserService::class);
 
         // Resolved before the transaction opens. Which policies are in force is a
@@ -220,7 +236,11 @@ trait WithAuthWorker
         // container rather than the request, matching createUser() above.
         session()->regenerate();
 
-        Mail::to($user->email)->queue(new LoginEmail($user, request()->ip()));
+        // An account with no email - a child signing in with a member number -
+        // simply gets no sign-in notice.
+        if ($user->email) {
+            Mail::to($user->email)->queue(new LoginEmail($user, request()->ip()));
+        }
     }
 
     // ||||||||||||||||||||||||||||||||||||||||||||||||

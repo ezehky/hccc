@@ -30,6 +30,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Self-registration
+    |--------------------------------------------------------------------------
+    |
+    | Whether people may open their own accounts, until an administrator says
+    | otherwise under Security. Off: the parish office and society leaders add
+    | people to the register. The test suite turns it on in phpunit.xml, so the
+    | kit's own sign-up flows stay covered.
+    |
+    */
+
+    'self_registration' => (bool) env('PARISH_SELF_REGISTRATION', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Mass booking
     |--------------------------------------------------------------------------
     |

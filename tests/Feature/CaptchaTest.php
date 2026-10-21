@@ -65,10 +65,10 @@ function failSignInsTwice(string $email): void
 {
     foreach (range(1, 2) as $attempt) {
         Livewire::test('pages::auth.login')
-            ->set('email', $email)
+            ->set('identifier', $email)
             ->set('password', 'wrong-password')
             ->call('login')
-            ->assertHasErrors('email');
+            ->assertHasErrors('identifier');
     }
 }
 
@@ -210,7 +210,7 @@ test('signing in the first time is not asked for a captcha', function () {
     $user = userOfType(UserTypeEnum::USER, ['password' => Hash::make('Password123!')]);
 
     Livewire::test('pages::auth.login')
-        ->set('email', $user->email)
+        ->set('identifier', $user->email)
         ->set('password', 'Password123!')
         ->call('login');
 
@@ -230,7 +230,7 @@ test('an address that keeps failing is asked for one', function () {
     // not get past it — hiding the widget is the courtesy, rules() is the boundary,
     // and a client that never rendered it still has to produce one.
     Livewire::test('pages::auth.login')
-        ->set('email', $user->email)
+        ->set('identifier', $user->email)
         ->set('password', 'Password123!')
         ->call('login')
         ->assertHasErrors('captcha');
@@ -250,7 +250,7 @@ test('a challenged address gets in with a token cloudflare confirms', function (
     turnstileAnswers(true);
 
     Livewire::test('pages::auth.login')
-        ->set('email', $user->email)
+        ->set('identifier', $user->email)
         ->set('password', 'Password123!')
         ->set('captcha', 'a-token')
         ->call('login');

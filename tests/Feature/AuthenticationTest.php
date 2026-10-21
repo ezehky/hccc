@@ -54,7 +54,7 @@ test('a user can sign in with their password', function () {
     $user = userOfType(UserTypeEnum::USER, ['password' => Hash::make('Password123!')]);
 
     Livewire::test('pages::auth.login')
-        ->set('email', $user->email)
+        ->set('identifier', $user->email)
         ->set('password', 'Password123!')
         ->call('login');
 
@@ -72,10 +72,10 @@ test('bad credentials are rejected', function () {
     $user = userOfType(UserTypeEnum::USER, ['password' => Hash::make('Password123!')]);
 
     Livewire::test('pages::auth.login')
-        ->set('email', $user->email)
+        ->set('identifier', $user->email)
         ->set('password', 'wrong-password')
         ->call('login')
-        ->assertHasErrors('email');
+        ->assertHasErrors('identifier');
 
     $this->assertGuest();
 });
@@ -84,10 +84,10 @@ test('an account with no password is told which flow to use', function () {
     $user = userOfType(UserTypeEnum::USER, ['password' => null]);
 
     Livewire::test('pages::auth.login')
-        ->set('email', $user->email)
+        ->set('identifier', $user->email)
         ->set('password', 'anything')
         ->call('login')
-        ->assertHasErrors('email');
+        ->assertHasErrors('identifier');
 });
 
 test('signing out clears the session', function () {

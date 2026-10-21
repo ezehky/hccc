@@ -224,6 +224,7 @@ class MemberService
             'phone_iso2' => $data['phone_iso2'] ?? null,
             'vocation' => VocationEnum::from($data['vocation'] ?? VocationEnum::LAITY->value),
             'zone_id' => $data['zone_id'] ?? null,
+            'registered_by' => $by->id,
             'user_type' => UserTypeEnum::USER,
             'status' => StatusUser::ACTIVE,
 

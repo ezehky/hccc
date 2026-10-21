@@ -200,7 +200,9 @@ class NotificationSubscriberService
             }
         }
 
-        if ($mailFor === null) {
+        // No address, no email: the in-app copy above is all an account without
+        // one gets.
+        if ($mailFor === null || ! $recipient->email) {
             return $delivered;
         }
 

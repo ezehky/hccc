@@ -20,10 +20,10 @@ beforeEach(function () {
 
 test('a wrong password is rejected without throttling on the first attempts', function () {
     Livewire::test('pages::auth.login')
-        ->set('email', $this->member->email)
+        ->set('identifier', $this->member->email)
         ->set('password', 'wrong-password')
         ->call('login')
-        ->assertHasErrors('email');
+        ->assertHasErrors('identifier');
 });
 
 test('too many failed sign-ins lock the account out', function () {
@@ -33,17 +33,17 @@ test('too many failed sign-ins lock the account out', function () {
     // outright rather than merely failing on credentials again.
     foreach (range(1, 5) as $attempt) {
         Livewire::test('pages::auth.login')
-            ->set('email', $this->member->email)
+            ->set('identifier', $this->member->email)
             ->set('password', 'wrong-password')
             ->call('login')
-            ->assertHasErrors('email');
+            ->assertHasErrors('identifier');
     }
 
     Livewire::test('pages::auth.login')
-        ->set('email', $this->member->email)
+        ->set('identifier', $this->member->email)
         ->set('password', 'Correct-horse-1!')
         ->call('login')
-        ->assertHasErrors('email');
+        ->assertHasErrors('identifier');
 
     // Even the right password does not get through while the lockout stands.
     $this->assertGuest();
@@ -57,7 +57,7 @@ test('the throttle is keyed on the email and ip together, so one account cannot 
 
     foreach (range(1, 6) as $attempt) {
         Livewire::test('pages::auth.login')
-            ->set('email', $this->member->email)
+            ->set('identifier', $this->member->email)
             ->set('password', 'wrong-password')
             ->call('login');
     }
@@ -65,7 +65,7 @@ test('the throttle is keyed on the email and ip together, so one account cannot 
     // A different account from the same address is untouched by the first one's
     // lockout — otherwise anybody could lock out an email they know.
     Livewire::test('pages::auth.login')
-        ->set('email', $other->email)
+        ->set('identifier', $other->email)
         ->set('password', 'Correct-horse-1!')
         ->call('login')
         ->assertHasNoErrors();
@@ -76,13 +76,13 @@ test('the throttle is keyed on the email and ip together, so one account cannot 
 test('a successful sign-in clears the failure count', function () {
     foreach (range(1, 3) as $attempt) {
         Livewire::test('pages::auth.login')
-            ->set('email', $this->member->email)
+            ->set('identifier', $this->member->email)
             ->set('password', 'wrong-password')
             ->call('login');
     }
 
     Livewire::test('pages::auth.login')
-        ->set('email', $this->member->email)
+        ->set('identifier', $this->member->email)
         ->set('password', 'Correct-horse-1!')
         ->call('login')
         ->assertHasNoErrors();

@@ -9,6 +9,7 @@ use App\Traits\WithUserRoleManager;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -30,12 +31,29 @@ new class extends Component
     }
 
     /**
+     * Adding a parishioner starts with finding them. The picker searches the
+     * register first and only then offers to add somebody new; either way the
+     * answer opens that person's account, where everything else is set.
+     */
+    #[On('personPicked')]
+    public function whenPersonPicked(int $id, string $slot): mixed
+    {
+        if ($slot !== 'register') {
+            return null;
+        }
+
+        return $this->redirectRoute('admin.user', User::query()->findOrFail($id), navigate: true);
+    }
+
+    /**
      * The listing as a table, for WithDataTable.
      */
     protected function tableColumns(): array
     {
         return [
             'name' => $this->columnMaker('Member', locked: true, sortable: true),
+            'member_number' => $this->columnMaker('Member no.', sortable: true),
+            'vocation' => $this->columnMaker('Vocation'),
             'email' => $this->columnMaker('Email'),
             'phone_number' => $this->columnMaker('Phone'),
             'user_type' => $this->columnMaker('Type'),
@@ -48,7 +66,7 @@ new class extends Component
     {
         $query = User::query()
             ->users()
-            ->when($this->search !== '', fn (Builder $inner) => $inner->searchMacro(['name', 'email', 'phone_number'], $this->search))
+            ->when($this->search !== '', fn (Builder $inner) => $inner->searchMacro(['name', 'member_number', 'email', 'phone_number'], $this->search))
             ->when($this->accountStatus !== '', fn (Builder $inner) => $inner->where('status', $this->accountStatus));
 
         return $this->applyDateRange($query);
@@ -180,16 +198,17 @@ new class extends Component
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
                 <flux:heading level="2" size="lg">Members</flux:heading>
-                <flux:text class="mt-1">Every account signed up to the member workspace.</flux:text>
+                <flux:text class="mt-1">Everyone on the parish register.</flux:text>
             </div>
 
             <div class="flex flex-col gap-3 sm:flex-row">
                 <flux:input
                     class="sm:min-w-60"
                     wire:model.live.debounce.350ms="search"
-                    placeholder="Search name, email or phone"
+                    placeholder="Search name, member no., email or phone"
                     icon="magnifying-glass"
                 />
+                <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="primary" icon="user-plus" x-on:click="$flux.modal('registerModal').show()">Add parishioner</x-dashboard.gate.button>
                 <flux:select wire:model.live="accountStatus">
                     <option value="">All statuses</option>
                     @foreach ($this->statusOptions as $value => $label)
@@ -248,7 +267,9 @@ new class extends Component
                             </div>
                         </x-table.cell>
 
-                        <x-table.cell column="email">{{ $item->email }}</x-table.cell>
+                        <x-table.cell column="member_number" class="tabular-nums">{{ $item->member_number ?? '—' }}</x-table.cell>
+                        <x-table.cell column="vocation">{{ $item->vocation->label() }}</x-table.cell>
+                        <x-table.cell column="email">{{ $item->email ?? '—' }}</x-table.cell>
                         <x-table.cell column="phone_number">{{ $item->phoneInternational() ?: '—' }}</x-table.cell>
 
                         <x-table.cell column="user_type">
@@ -347,4 +368,13 @@ new class extends Component
         :type="$this->pendingAccountType"
         :blocked="$this->accessBlockedReason"
     />
+    <flux:modal name="registerModal" class="md:w-xl">
+        <div class="space-y-4">
+            <div>
+                <flux:heading size="lg">Add a parishioner</flux:heading>
+                <flux:text class="mt-1">Search first - they may already be on the register, perhaps through a society.</flux:text>
+            </div>
+            <livewire:livewire.person-picker slot="register" />
+        </div>
+    </flux:modal>
 </div>

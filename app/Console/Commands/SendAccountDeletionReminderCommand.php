@@ -147,7 +147,9 @@ class SendAccountDeletionReminderCommand extends Command
         }
 
         try {
-            Mail::to($user->email)->queue(new AccountDeletionReminderEmail($user, $reminder));
+            if ($user->email) {
+                Mail::to($user->email)->queue(new AccountDeletionReminderEmail($user, $reminder));
+            }
 
             return true;
         } catch (\Throwable $exception) {

@@ -76,6 +76,11 @@ class SocialAuthController extends Controller
             return redirect()->route('login')->with('error', $result['error']);
         }
 
+        if (! $result['user'] && ! $this->selfRegistrationEnabled()) {
+            return redirect()->route('login')
+                ->with('error', __('No account is connected to that :provider sign-in. The parish office adds people to the register; once you have an account you can connect it from your profile.', ['provider' => $case->label()]));
+        }
+
         $user = $result['user'] ?? $this->registerFromProvider($case, $socialiteUser);
 
         if (! $user) {

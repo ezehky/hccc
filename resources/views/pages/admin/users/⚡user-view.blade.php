@@ -3,14 +3,17 @@
 use App\Enums\ActivityActionEnum;
 use App\Enums\GateAccessEnum;
 use App\Enums\StatusUser;
+use App\Enums\VocationEnum;
 use App\Models\User;
 use App\Models\UserProfile;
+use App\Models\Zone;
 use App\Rules\PhoneRule;
 use App\Services\ActivityLogService;
 use App\Services\GateService;
+use App\Services\ImpersonationService;
+use App\Services\MemberService;
 use App\Services\PasswordSecurityService;
 use App\Services\UserService;
-use App\Services\ImpersonationService;
 use App\Traits\WithGateManager;
 use App\Traits\WithGateProps;
 use App\Traits\WithUserRoleManager;
@@ -28,7 +31,17 @@ new class extends Component
 
     public string $name = '';
 
-    public string $email = '';
+    public ?string $email = null;
+
+    // The person's place in the parish. Not sign-in details, but kept on the
+    // same form because the parish office corrects them at the same time.
+    public string $vocation = 'laity';
+
+    public ?int $zone_id = null;
+
+    public bool $sent_forth = false;
+
+    public ?string $sent_forth_to = null;
 
     public ?string $phone_number = null;
 
@@ -45,7 +58,7 @@ new class extends Component
 
     public function mount(): void
     {
-        $this->user->load(['userProfile', 'roles']);
+        $this->user->load(['userProfile', 'roles', 'zone']);
 
         // The access modal always targets the account being viewed.
         $this->openRoleManagerState();
@@ -154,6 +167,12 @@ new class extends Component
      * @return array<string, array{label: string, description: string}>
      */
     #[Computed]
+    public function zones(): Collection
+    {
+        return Zone::query()->active()->inFlowOrder()->get(['id', 'name']);
+    }
+
+    #[Computed]
     public function settingsCopy(): array
     {
         return [
@@ -175,6 +194,10 @@ new class extends Component
 
         $this->name = $this->user->name;
         $this->email = $this->user->email;
+        $this->vocation = $this->user->vocation->value;
+        $this->zone_id = $this->user->zone_id;
+        $this->sent_forth = $this->user->sent_forth_at !== null;
+        $this->sent_forth_to = $this->user->sent_forth_to;
         $this->phone_number = $this->user->phone_number;
         $this->phone_dial_code = $this->user->phone_dial_code;
         $this->phone_iso2 = $this->user->phone_iso2;
@@ -188,7 +211,13 @@ new class extends Component
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:50', Rule::unique(User::class, 'email')->ignore($this->user->id)],
+            // Optional for a parishioner - a child need not have one - but every
+            // staff account signs in to the admin workspace by its address.
+            'email' => [Rule::requiredIf($this->user->isAdmin()), 'nullable', 'email', 'max:50', Rule::unique(User::class, 'email')->ignore($this->user->id)],
+            'vocation' => ['required', Rule::enum(VocationEnum::class)],
+            'zone_id' => ['nullable', 'integer', Rule::exists('zones', 'id')],
+            'sent_forth' => ['boolean'],
+            'sent_forth_to' => ['nullable', 'string', 'max:190'],
             'phone_number' => ['nullable', 'string', 'max:20', new PhoneRule($this->phone_dial_code)],
             'phone_dial_code' => ['nullable', 'required_with:phone_number', 'string', 'max:8', 'regex:/^\+\d{1,4}$/'],
             'phone_iso2' => ['nullable', 'required_with:phone_number', 'string', 'size:2', Rule::exists('countries', 'iso2')],
@@ -206,13 +235,32 @@ new class extends Component
 
         $this->validate();
 
+        // One phone, one person: told who has it rather than failing on the
+        // unique index.
+        $taken = app(MemberService::class)->phoneTaken($this->phone_number, $this->phone_dial_code);
+        $this->respondError(
+            "That phone already belongs to {$taken?->name} ({$taken?->member_number}).",
+            if: $taken && $taken->id !== $this->user->id,
+            field: 'phone_number',
+        );
+
         $this->user->name = $this->name;
-        $this->user->email = strtolower($this->email);
-        $this->user->phone_number = $this->phone_number;
+        $this->user->email = filled($this->email) ? strtolower($this->email) : null;
+
+        // Stored the way the register looks it up, so the phone typed here is the
+        // phone that signs in and finds the person.
+        $phone = app(MemberService::class)->normalizePhone($this->phone_number, $this->phone_dial_code);
+        $this->user->phone_number = $phone['phone_number'];
         // Cleared together with the number: a dialling code with nothing to dial
         // is a country the account never actually gave us.
-        $this->user->phone_dial_code = $this->phone_number ? $this->phone_dial_code : null;
-        $this->user->phone_iso2 = $this->phone_number ? strtoupper((string) $this->phone_iso2) : null;
+        $this->user->phone_dial_code = $phone['phone_number'] ? $phone['phone_dial_code'] : null;
+        $this->user->phone_iso2 = $phone['phone_number'] ? strtoupper((string) $this->phone_iso2) : null;
+
+        $this->user->vocation = VocationEnum::from($this->vocation);
+        $this->user->zone_id = $this->zone_id ?: null;
+        // The date is kept when only the destination is corrected.
+        $this->user->sent_forth_at = $this->sent_forth ? ($this->user->sent_forth_at ?? now()) : null;
+        $this->user->sent_forth_to = $this->sent_forth ? ($this->sent_forth_to ?: null) : null;
         // A deletion in flight is not something this switch can express, so it
         // does not get to overwrite it. Without this, an administrator fixing a
         // typo in a name would silently cancel a scheduled deletion — and leave
@@ -438,8 +486,15 @@ new class extends Component
                 <div class="min-w-0 space-y-2">
                     <flux:heading level="1" size="xl">{{ $user->name }}</flux:heading>
                     <div class="space-y-1 text-sm text-slate-500 dark:text-slate-400">
-                        <div>{{ $user->email }}</div>
+                        @if ($user->member_number)
+                            <div class="font-medium text-slate-700 tabular-nums dark:text-slate-200">{{ $user->member_number }}</div>
+                        @endif
+                        <div>{{ $user->email ?: 'No email address' }}</div>
                         <div>{{ $user->phoneInternational() ?: 'No phone number' }}</div>
+                        <div>
+                            {{ $user->vocation->label() }}@if ($user->zone) · {{ $user->zone->name }}@endif
+                            @if ($user->sent_forth_at) · Sent forth{{ $user->sent_forth_to ? ' to '.$user->sent_forth_to : '' }}@endif
+                        </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 pt-1">
                         <x-util.e-badge :enum="$user->status" />
@@ -556,7 +611,7 @@ new class extends Component
                         variant="ghost"
                         size="sm"
                         icon="arrow-top-right-on-square"
-                        :href="route('admin.activity-logs', ['q' => $user->email])"
+                        :href="route('admin.activity-logs', ['q' => $user->email ?? $user->name])"
                         wire:navigate
                         aria-label="View all activity logs"
                     />
@@ -717,7 +772,7 @@ new class extends Component
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <flux:input label="Name" wire:model="name" autofocus badge="required" />
-                <flux:input type="email" label="Email" wire:model="email" badge="required" />
+                <flux:input type="email" label="Email" wire:model="email" :badge="$user->isAdmin() ? 'required' : null" :placeholder="$user->isAdmin() ? 'name@example.com' : 'Optional - a child need not have one'" />
                 <x-form.phone-field label="Phone number" wire:model="phone_number" dial-code="phone_dial_code" iso2="phone_iso2" />
                 <flux:input
                     type="password"
@@ -727,6 +782,26 @@ new class extends Component
                     viewable
                 />
             </div>
+
+            <flux:separator text="In the parish" />
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <flux:select label="Vocation" wire:model="vocation">
+                    @foreach (VocationEnum::cases() as $case)
+                        <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+                <flux:select label="Zone" wire:model="zone_id">
+                    <flux:select.option value="">Not known</flux:select.option>
+                    @foreach ($this->zones as $zone)
+                        <flux:select.option :value="$zone->id">{{ $zone->name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            </div>
+            <flux:switch wire:model.live="sent_forth" label="Sent forth from the parish" description="A seminarian to formation, or a member on mission. The account stays; the parish stops counting them as resident." />
+            @if ($sent_forth)
+                <flux:input label="Sent to" wire:model="sent_forth_to" placeholder="e.g. Seat of Wisdom Seminary, Owerri" />
+            @endif
 
             @if ($user->status->inDeletionFlow())
                 <flux:callout color="amber" icon="clock" class="text-sm">
