@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ActivityActionEnum;
 use App\Enums\HarvestCommitteeRoleEnum;
+use App\Enums\HarvestStageEnum;
 use App\Enums\StatusActivity;
 use App\Enums\StatusDefault;
 use App\Enums\StatusTransaction;
@@ -16,6 +17,8 @@ use App\Models\LevyAssessment;
 use App\Models\PaymentAllocation;
 use App\Models\User;
 use App\Models\Zone;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonPeriod;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -114,6 +117,67 @@ class HarvestService
             ->where('harvest_year_id', $year->id)
             ->whereHas('transaction', fn ($query) => $query->where('status', StatusTransaction::CONFIRMED))
             ->sum('amount') / 100;
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // THE SUNDAYS
+
+    /**
+     * One programme item for every Sunday of the harvest season.
+     *
+     * Each Sunday between the year's first and final days becomes "Harvest
+     * Sunday 1", "Harvest Sunday 2" and so on, ready to be given to the society
+     * or zone whose Sunday it is. A Sunday that already has an activity on it is
+     * left alone, so running this again after the dates move only fills gaps.
+     */
+    public function addSundays(HarvestYear $year): int|string
+    {
+        if (! $year->starts_on || ! $year->ends_on) {
+            return 'Set the harvest\'s start and final day first.';
+        }
+
+        $taken = $year->activities()->whereNotNull('activity_date')->pluck('activity_date')
+            ->map(fn ($date) => CarbonImmutable::parse($date)->toDateString())
+            ->all();
+
+        $sundays = collect(CarbonPeriod::create($year->starts_on, $year->ends_on))
+            ->map(fn ($date) => CarbonImmutable::instance($date))
+            ->filter(fn (CarbonImmutable $date) => $date->isSunday())
+            ->values();
+
+        if ($sundays->isEmpty()) {
+            return 'There is no Sunday between the start and the final day.';
+        }
+
+        $order = (int) $year->activities()->max('flow_order');
+        $added = 0;
+
+        DB::transaction(function () use ($year, $sundays, $taken, &$order, &$added) {
+            foreach ($sundays as $number => $sunday) {
+                if (\in_array($sunday->toDateString(), $taken, true)) {
+                    continue;
+                }
+
+                $title = 'Harvest Sunday '.($number + 1);
+
+                $year->activities()->create([
+                    'title' => $title,
+                    'slug' => kSlug($title).'-'.$sunday->format('Ymd'),
+                    'activity_date' => $sunday->toDateString(),
+                    'harvest_stage' => HarvestStageEnum::PROGRAMME,
+                    'activity_status' => StatusActivity::SCHEDULED,
+                    'flow_order' => ++$order,
+                ]);
+
+                $added++;
+            }
+        });
+
+        if ($added) {
+            app(ActivityLogService::class)->logActivity(ActivityActionEnum::CREATE, " harvest {$year->year}: {$added} Harvest Sunday activities added", model: $year);
+        }
+
+        return $added;
     }
 
     // ||||||||||||||||||||||||||||||||||||||||||||||||

@@ -138,5 +138,19 @@ new class extends Component
         </div>
     </form>
 
+    @if ($project)
+        <flux:card class="space-y-4">
+            <flux:heading size="lg">{{ __('Pledges') }}</flux:heading>
+            <flux:text>{{ __('Redeemed pledges count towards the project’s verified total.') }}</flux:text>
+            <livewire:livewire.pledges :target-type="$project->getMorphClass()" :target-id="$project->id" wire:key="project-pledges-{{ $project->id }}" />
+        </flux:card>
+
+        <flux:card class="space-y-4">
+            <flux:heading size="lg">{{ __('Inventory') }}</flux:heading>
+            <flux:text>{{ __('What this project owns or has collected.') }}</flux:text>
+            <livewire:livewire.inventory :owner-type="$project->getMorphClass()" :owner-id="$project->id" wire:key="project-inventory-{{ $project->id }}" />
+        </flux:card>
+    @endif
+
     <livewire:livewire.library.image-picker />
 </div>

@@ -87,7 +87,7 @@ new class extends Component
 
             $this->asParish = true;
             $this->society = $record->id;
-            $this->tab = \in_array($this->tab, ['members', 'executive', 'accounts'], true) ? $this->tab : 'members';
+            $this->tab = \in_array($this->tab, ['members', 'executive', 'accounts', 'inventory'], true) ? $this->tab : 'members';
         } else {
             $societies = app(SocietyService::class)->societiesFor(auth()->user());
 
@@ -449,6 +449,7 @@ new class extends Component
         <flux:radio value="members" :label="__('Members')" />
         <flux:radio value="executive" :label="__('Executive')" />
         <flux:radio value="accounts" :label="__('Accounts')" />
+        <flux:radio value="inventory" :label="__('Inventory')" />
         @unless ($asParish)
             <flux:radio value="notices" :label="__('Announcements')" />
         @endunless
@@ -576,6 +577,11 @@ new class extends Component
         <flux:card class="space-y-4">
             <flux:heading size="lg">{{ __('Bank accounts') }}</flux:heading>
             <livewire:livewire.bank-accounts :owner-type="$this->active->getMorphClass()" :owner-id="$this->active->id" wire:key="society-accounts-{{ $society }}" />
+        </flux:card>
+    @elseif ($tab === 'inventory')
+        <flux:card class="space-y-4">
+            <flux:heading size="lg">{{ __('Inventory') }}</flux:heading>
+            <livewire:livewire.inventory :owner-type="$this->active->getMorphClass()" :owner-id="$this->active->id" wire:key="society-inventory-{{ $society }}" />
         </flux:card>
     @else
         <flux:card class="space-y-4">

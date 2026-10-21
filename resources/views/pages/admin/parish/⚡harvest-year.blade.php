@@ -3,21 +3,14 @@
 use App\Enums\ActivityActionEnum;
 use App\Enums\GateAccessEnum;
 use App\Enums\HarvestCommitteeRoleEnum;
-use App\Enums\HarvestStageEnum;
-use App\Enums\StatusActivity;
-use App\Models\HarvestActivity;
-use App\Models\HarvestCommitteeMember;
 use App\Models\HarvestYear;
-use App\Models\ImageFolder;
 use App\Models\LevyAssessment;
 use App\Models\Society;
 use App\Models\User;
-use App\Models\Video;
 use App\Models\Zone;
 use App\Services\ActivityLogService;
 use App\Services\HarvestService;
 use App\Traits\WithGateProps;
-use Flux\Flux;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
@@ -40,11 +33,6 @@ new class extends Component
 
     #[Url]
     public string $tab = 'programme';
-
-    /** @var array<string, mixed> */
-    public array $activity = [];
-
-    public ?int $activityId = null;
 
     public ?int $memberId = null;
 
@@ -90,77 +78,27 @@ new class extends Component
         return [
             'societies' => Society::query()->orderBy('name')->get(['id', 'name']),
             'zones' => Zone::query()->inFlowOrder()->get(['id', 'name']),
-            'albums' => ImageFolder::query()->whereNull('user_id')->orderBy('name')->get(['id', 'name']),
-            'videos' => Video::query()->latest('id')->limit(100)->get(['id', 'title']),
         ];
     }
 
     // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
     // PROGRAMME
 
-    public function newActivity(): void
+    /**
+     * A programme item for each Sunday of the season not already covered.
+     */
+    public function addSundays(): bool
     {
         $this->checkGate(GateAccessEnum::CREATE);
 
-        $this->resetValidation();
-        $this->reset('activityId');
-        $this->activity = [
-            'title' => '', 'activity_date' => null, 'start_time' => null, 'harvest_stage' => HarvestStageEnum::PROGRAMME->value,
-            'flow_order' => (int) $this->activities->max('flow_order') + 1, 'location' => '', 'description' => '',
-            'society_id' => null, 'zone_id' => null, 'image_folder_id' => null, 'video_id' => null,
-            'activity_status' => StatusActivity::SCHEDULED->value,
-        ];
+        $result = app(HarvestService::class)->addSundays($this->harvest);
+        $this->respondError(\is_string($result) ? __($result) : '', \is_string($result));
 
-        Flux::modal('activityModal')->show();
-    }
-
-    public function editActivity(int $id): void
-    {
-        $this->checkGate(GateAccessEnum::MODIFY);
-
-        $record = $this->harvest->activities()->findOrFail($id);
-
-        $this->resetValidation();
-        $this->activityId = $record->id;
-        $this->activity = [
-            ...$record->only(['title', 'start_time', 'flow_order', 'location', 'description', 'society_id', 'zone_id', 'image_folder_id', 'video_id']),
-            'activity_date' => $record->activity_date?->format('Y-m-d'),
-            'harvest_stage' => $record->harvest_stage->value,
-            'activity_status' => $record->activity_status->value,
-        ];
-
-        Flux::modal('activityModal')->show();
-    }
-
-    public function saveActivity(): bool
-    {
-        $this->checkGate($this->activityId ? GateAccessEnum::MODIFY : GateAccessEnum::CREATE);
-
-        $this->validate([
-            'activity.title' => ['required', 'string', 'max:190'],
-            'activity.activity_date' => ['nullable', 'date'],
-            'activity.start_time' => ['nullable', 'date_format:H:i'],
-            'activity.harvest_stage' => ['required', Rule::enum(HarvestStageEnum::class)],
-            'activity.flow_order' => ['required', 'integer', 'min:0'],
-            'activity.location' => ['nullable', 'string', 'max:190'],
-            'activity.description' => ['nullable', 'string', 'max:5000'],
-            'activity.activity_status' => ['required', Rule::enum(StatusActivity::class)],
-        ], [], ['activity.title' => 'title']);
-
-        $record = $this->activityId ? $this->harvest->activities()->findOrFail($this->activityId) : new HarvestActivity(['harvest_year_id' => $this->harvest->id]);
-
-        $record->fill(collect($this->activity)->map(fn ($value) => $value === '' ? null : $value)->all());
-        $record->slug = $record->slug ?: kSlug($record->title).'-'.substr(md5(uniqid()), 0, 4);
-
-        $serviceInstance = app(ActivityLogService::class);
-        $affected = $record->exists ? $serviceInstance->affectedColumns($record) : null;
-        $record->save();
-        $serviceInstance->logActivity($this->activityId ? ActivityActionEnum::UPDATE : ActivityActionEnum::CREATE, " harvest {$this->harvest->year} activity: {$record->title}", $affected, model: $record);
-
-        Flux::modal('activityModal')->close();
         unset($this->activities);
 
-        return $this->respondSuccess(__('Activity saved.'));
+        return $this->respondSuccess($result
+            ? trans_choice(':count Harvest Sunday added.|:count Harvest Sundays added.', $result)
+            : __('Every Sunday already has an activity.'));
     }
 
     // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
@@ -254,17 +192,20 @@ new class extends Component
         <flux:button :href="route('harvest.year', $harvest->year)" icon="arrow-top-right-on-square" target="_blank">{{ __('Public page') }}</flux:button>
     </div>
 
-    <flux:radio.group wire:model.live="tab" variant="segmented" class="max-w-md">
+    <flux:radio.group wire:model.live="tab" variant="segmented" class="max-w-2xl">
         <flux:radio value="programme" :label="__('Programme')" />
         <flux:radio value="committee" :label="__('Committee')" />
         <flux:radio value="levies" :label="__('Levies')" />
         <flux:radio value="accounts" :label="__('Accounts')" />
+        <flux:radio value="inventory" :label="__('Inventory')" />
+        <flux:radio value="pledges" :label="__('Pledges')" />
     </flux:radio.group>
 
     @if ($tab === 'programme')
         <flux:card class="space-y-4">
-            <div class="flex justify-end">
-                <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="primary" icon="plus" wire:click="newActivity">{{ __('Add activity') }}</x-dashboard.gate.button>
+            <div class="flex flex-wrap justify-end gap-2">
+                <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" icon="calendar-days" wire:click="addSundays" :disabled="! $harvest->starts_on || ! $harvest->ends_on">{{ __('Add the Sundays') }}</x-dashboard.gate.button>
+                <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="primary" icon="plus" :href="route('admin.harvest.activities.create', $harvest)" wire:navigate>{{ __('Add activity') }}</x-dashboard.gate.button>
             </div>
             <flux:table>
                 <flux:table.columns>
@@ -283,7 +224,7 @@ new class extends Component
                             <flux:table.cell>{{ $item->activity_date?->format('D j M') ?? __('TBA') }}</flux:table.cell>
                             <flux:table.cell><x-parish.status :enum="$item->harvest_stage" /></flux:table.cell>
                             <flux:table.cell><x-parish.status :enum="$item->activity_status" /></flux:table.cell>
-                            <flux:table.cell class="text-right"><x-dashboard.gate.button :gate="$pageGate" :level="$gateModify" size="sm" variant="ghost" icon="pencil-square" wire:click="editActivity({{ $item->id }})" /></flux:table.cell>
+                            <flux:table.cell class="text-right"><x-dashboard.gate.button :gate="$pageGate" :level="$gateModify" size="sm" variant="ghost" icon="pencil-square" :href="route('admin.harvest.activities.edit', [$harvest, $item->id])" wire:navigate /></flux:table.cell>
                         </flux:table.row>
                     @empty
                         <flux:table.row><flux:table.cell colspan="6" class="text-center text-slate-500">{{ __('No activities yet. Start with the committee appointment.') }}</flux:table.cell></flux:table.row>
@@ -312,6 +253,16 @@ new class extends Component
                     <li class="py-2 text-sm text-slate-500">{{ __('No committee members yet.') }}</li>
                 @endforelse
             </ul>
+        </flux:card>
+    @elseif ($tab === 'pledges')
+        <flux:card class="space-y-4">
+            <flux:heading size="lg">{{ __('Harvest pledges') }}</flux:heading>
+            <livewire:livewire.pledges :target-type="$harvest->getMorphClass()" :target-id="$harvest->id" wire:key="harvest-pledges-{{ $harvest->id }}" />
+        </flux:card>
+    @elseif ($tab === 'inventory')
+        <flux:card class="space-y-4">
+            <flux:heading size="lg">{{ __('Harvest inventory') }}</flux:heading>
+            <livewire:livewire.inventory :owner-type="$harvest->getMorphClass()" :owner-id="$harvest->id" wire:key="harvest-inventory-{{ $harvest->id }}" />
         </flux:card>
     @elseif ($tab === 'accounts')
         <flux:card class="space-y-4">
@@ -357,45 +308,4 @@ new class extends Component
         </flux:card>
     @endif
 
-    <flux:modal name="activityModal" class="md:w-2xl">
-        <form wire:submit="saveActivity" class="space-y-4">
-            <flux:heading size="lg">{{ $activityId ? __('Edit activity') : __('Add activity') }}</flux:heading>
-            <flux:input wire:model="activity.title" :label="__('Title')" badge="required" :placeholder="__('e.g. Bazaar Sunday')" />
-            <div class="grid gap-4 sm:grid-cols-4">
-                <flux:input type="date" wire:model="activity.activity_date" :label="__('Date')" />
-                <flux:input type="time" wire:model="activity.start_time" :label="__('Time')" />
-                <flux:select wire:model="activity.harvest_stage" :label="__('Stage')">
-                    @foreach (HarvestStageEnum::cases() as $case)<flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>@endforeach
-                </flux:select>
-                <x-form.number-field wire:model.number="activity.flow_order" :label="__('Order')" />
-            </div>
-            <flux:input wire:model="activity.location" :label="__('Location')" :placeholder="__('e.g. Church grounds')" />
-            <flux:textarea wire:model="activity.description" :label="__('Description')" rows="3" :placeholder="__('What happens and who it is for')" />
-            <div class="grid gap-4 sm:grid-cols-2">
-                <flux:select wire:model="activity.society_id" :label="__('Responsible society')">
-                    <flux:select.option value="">{{ __('None') }}</flux:select.option>
-                    @foreach ($this->options['societies'] as $item)<flux:select.option :value="$item->id">{{ $item->name }}</flux:select.option>@endforeach
-                </flux:select>
-                <flux:select wire:model="activity.zone_id" :label="__('Responsible zone')">
-                    <flux:select.option value="">{{ __('None') }}</flux:select.option>
-                    @foreach ($this->options['zones'] as $item)<flux:select.option :value="$item->id">{{ $item->name }}</flux:select.option>@endforeach
-                </flux:select>
-                <flux:select wire:model="activity.image_folder_id" :label="__('Album')">
-                    <flux:select.option value="">{{ __('None') }}</flux:select.option>
-                    @foreach ($this->options['albums'] as $item)<flux:select.option :value="$item->id">{{ $item->name }}</flux:select.option>@endforeach
-                </flux:select>
-                <flux:select wire:model="activity.video_id" :label="__('Video')">
-                    <flux:select.option value="">{{ __('None') }}</flux:select.option>
-                    @foreach ($this->options['videos'] as $item)<flux:select.option :value="$item->id">{{ $item->title }}</flux:select.option>@endforeach
-                </flux:select>
-            </div>
-            <flux:select wire:model="activity.activity_status" :label="__('Status')" class="max-w-xs">
-                @foreach (StatusActivity::cases() as $case)<flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>@endforeach
-            </flux:select>
-            <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">{{ __('Save') }}</flux:button>
-            </div>
-        </form>
-    </flux:modal>
 </div>

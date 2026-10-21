@@ -475,6 +475,7 @@ class ParishPaymentService
                 'society_name' => $society?->name,
                 'zone_id' => $zone?->id,
                 'zone_name' => $zone?->name,
+                'pledge_id' => $allocation['pledge_id'] ?? null,
             ]);
         }
     }

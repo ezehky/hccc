@@ -8,6 +8,7 @@ use App\Enums\StatusActivity;
 use App\Enums\StatusDefault;
 use App\Models\Clergy;
 use App\Models\ImageFolder;
+use App\Models\KnighthoodBann;
 use App\Models\LiturgicalDay;
 use App\Models\MarriageBann;
 use App\Models\Notice;
@@ -107,6 +108,16 @@ class ParishContentService
     public function banns(): Collection
     {
         return MarriageBann::query()->published()->orderBy('publish_from')->get();
+    }
+
+    /**
+     * Knighthood candidates being published, beside the marriage banns.
+     *
+     * @return Collection<int, KnighthoodBann>
+     */
+    public function knighthoodBanns(): Collection
+    {
+        return KnighthoodBann::query()->published()->with('user:id,name', 'order:id,name')->orderBy('publish_from')->get();
     }
 
     /**

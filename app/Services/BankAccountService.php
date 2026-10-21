@@ -147,7 +147,7 @@ class BankAccountService
             'bank_name' => trim($data['bank_name']),
             'account_name' => trim($data['account_name']),
             'account_number' => preg_replace('/\D/', '', $data['account_number']),
-            'note' => $data['note'] ?: null,
+            'note' => ($data['note'] ?? null) ?: null,
             'flow_order' => (int) ($data['flow_order'] ?? 0),
             'status' => StatusDefault::from((int) (bool) ($data['status'] ?? true)),
         ]);

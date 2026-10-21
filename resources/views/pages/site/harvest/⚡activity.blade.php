@@ -58,7 +58,8 @@ new #[Layout('layouts::site')] class extends Component
         </dl>
 
         @if ($activity->description)
-            <div class="text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300">{{ $activity->description }}</div>
+            {{-- Sanitised on save by the activity editor. --}}
+            <div class="rich-prose text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">{!! $activity->description !!}</div>
         @endif
 
         @if ($activity->video)

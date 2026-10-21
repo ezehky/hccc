@@ -36,6 +36,11 @@ return new class extends Migration
             $table->foreignId('zone_id')->nullable()->constrained()->nullOnDelete();
             $table->string('zone_name', 190)->nullable();
 
+            // The pledge this share redeems. The share is still allocated to the
+            // pledge's own target, so a project's progress counts pledge money
+            // without knowing pledges exist.
+            $table->foreignId('pledge_id')->nullable()->constrained()->nullOnDelete();
+
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
         });

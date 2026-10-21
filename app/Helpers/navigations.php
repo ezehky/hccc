@@ -130,6 +130,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'Bank accounts',
                         'link' => route('admin.finance.bank-accounts'),
                     ],
+                    'pledges' => [
+                        'label' => 'Parish pledges',
+                        'link' => route('admin.finance.pledges'),
+                    ],
                     'transactions' => [
                         'label' => 'All transactions',
                         'link' => route('admin.transactions'),
@@ -176,6 +180,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     'banns' => [
                         'label' => 'Marriage banns',
                         'link' => route('admin.parish.banns'),
+                    ],
+                    'knighthood-banns' => [
+                        'label' => 'Knighthood banns',
+                        'link' => route('admin.parish.knighthood-banns'),
                     ],
                     'vacancies' => [
                         'label' => 'Vacancies',
@@ -325,6 +333,11 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                 'link' => route('user.transactions'),
                 'icon' => 'banknotes',
             ],
+            'pledges' => [
+                'label' => 'My pledges',
+                'link' => route('user.pledges'),
+                'icon' => 'hand-raised',
+            ],
             // Only for an account holding an office in a society. The page refuses
             // everybody else on its own; this just keeps the menu honest.
             'society' => [
@@ -383,7 +396,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                 ]],
                 'sacraments' => ['label' => 'Sacraments', 'children' => [
                     'sacraments' => ['label' => 'The sacraments', 'link' => route('sacraments')],
-                    'banns' => ['label' => 'Marriage banns', 'link' => route('banns')],
+                    'banns' => ['label' => 'Banns', 'link' => route('banns')],
                     'parish-office' => ['label' => 'Parish office', 'link' => route('parish-office')],
                 ]],
                 'mass' => ['label' => 'Mass & Liturgy', 'children' => [

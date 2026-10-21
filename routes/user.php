@@ -16,6 +16,7 @@ Route::livewire('/download-data', 'pages::user.account.download-data')->name('do
 
 // Money
 Route::livewire('/transactions', 'pages::user.transactions')->name('transactions');
+Route::livewire('/pledges', 'pages::user.pledges')->name('pledges');
 Route::livewire('/receipts/{receipt}', 'pages::user.receipt')->name('receipt');
 
 // Parish. Every screen here is owner-scoped: the query starts from the signed-in

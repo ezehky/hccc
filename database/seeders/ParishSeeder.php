@@ -41,6 +41,7 @@ class ParishSeeder extends Seeder
                 'office' => GateAccessEnum::FULL,
                 'parish.sacraments' => GateAccessEnum::MODIFY,
                 'parish.banns' => GateAccessEnum::FULL,
+                'parish.knighthood-banns' => GateAccessEnum::FULL,
                 'mass.today' => GateAccessEnum::VIEW,
             ],
         ],

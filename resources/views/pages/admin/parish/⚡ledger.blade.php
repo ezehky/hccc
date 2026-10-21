@@ -5,20 +5,11 @@ use App\Enums\GateAccessEnum;
 use App\Enums\StatusTransaction;
 use App\Enums\TransactionGroupEnum;
 use App\Enums\TransactionViaEnum;
-use App\Enums\UserTypeEnum;
-use App\Models\HarvestYear;
-use App\Models\Project;
-use App\Models\Society;
 use App\Models\Transaction;
-use App\Models\User;
-use App\Models\Zone;
 use App\Services\ActivityLogService;
 use App\Services\ParishPaymentService;
 use App\Services\ReceiptService;
 use App\Traits\WithGateProps;
-use Flux\Flux;
-use Illuminate\Support\Collection;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -54,13 +45,6 @@ new class extends Component
     #[Url]
     public string $state = '';
 
-    // Manual entry
-    /** @var array<string, mixed> */
-    public array $entry = [];
-
-    /** @var array<int, array<string, mixed>> */
-    public array $shares = [];
-
     public function mount(): void
     {
         kSetSiteTitle('finance', 'ledger');
@@ -93,113 +77,12 @@ new class extends Component
         return app(ParishPaymentService::class)->totals($this->from ?: null, $this->until ?: null);
     }
 
-    #[Computed]
-    public function options(): array
-    {
-        return [
-            'societies' => Society::query()->orderBy('name')->get(['id', 'name']),
-            'zones' => Zone::query()->inFlowOrder()->get(['id', 'name']),
-            'years' => HarvestYear::query()->orderByDesc('year')->get(['id', 'year']),
-            'projects' => Project::query()->orderBy('title')->get(['id', 'title']),
-        ];
-    }
-
-    #[Computed]
-    public function canVerify(): bool
-    {
-        return kGate('finance.transfers', GateAccessEnum::MODIFY);
-    }
-
     public function updated(string $property): void
     {
         if (\in_array($property, ['from', 'until', 'purpose', 'method', 'state'], true)) {
             $this->resetPage();
             unset($this->totals);
         }
-    }
-
-    // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
-    // MANUAL ENTRY
-
-    public function newEntry(): void
-    {
-        $this->checkGate(GateAccessEnum::CREATE);
-
-        $this->resetValidation();
-        $this->entry = ['payer_name' => '', 'payer_email' => '', 'payer_phone' => '', 'method' => TransactionViaEnum::CASH->value, 'amount' => null, 'received_at' => kParishNow()->toDateString(), 'reference' => '', 'verify' => true];
-        $this->shares = [$this->blankShare()];
-
-        Flux::modal('entryModal')->show();
-    }
-
-    public function addShare(): void
-    {
-        $this->shares[] = $this->blankShare();
-    }
-
-    public function removeShare(int $index): void
-    {
-        unset($this->shares[$index]);
-        $this->shares = array_values($this->shares);
-    }
-
-    public function saveEntry(): bool
-    {
-        $this->checkGate(GateAccessEnum::CREATE);
-
-        $this->validate([
-            'entry.payer_name' => ['required', 'string', 'max:190'],
-            'entry.payer_email' => ['nullable', 'email'],
-            'entry.method' => ['required', Rule::in(array_map(fn ($case) => $case->value, TransactionViaEnum::manualMethods()))],
-            'entry.amount' => ['required', 'numeric', 'min:0.01'],
-            'entry.received_at' => ['required', 'date', 'before_or_equal:today'],
-            'entry.reference' => ['nullable', 'string', 'max:120'],
-            'shares' => ['required', 'array', 'min:1'],
-            'shares.*.group' => ['required', Rule::in(array_map(fn ($case) => $case->value, TransactionGroupEnum::parishPurposes()))],
-            'shares.*.amount' => ['required', 'numeric', 'min:0.01'],
-        ], [], ['entry.payer_name' => 'payer', 'entry.amount' => 'amount', 'shares.*.group' => 'purpose', 'shares.*.amount' => 'share']);
-
-        // A Mass offering belongs to a booking; it is entered from the Mass
-        // bookings screen so the intention and its Masses exist.
-        $this->respondError(__('Enter Mass offerings from Mass bookings, so the intention is recorded with them.'), collect($this->shares)->contains('group', TransactionGroupEnum::MASS_OFFERING->value));
-
-        $allocations = collect($this->shares)->map(fn ($share) => [
-            'group' => TransactionGroupEnum::from($share['group']),
-            'amount' => (float) $share['amount'],
-            'allocatable' => match ($share['group']) {
-                'project' => filled($share['project_id'] ?? null) ? Project::query()->find($share['project_id']) : null,
-                'harvest-levy' => filled($share['harvest_year_id'] ?? null) ? HarvestYear::query()->find($share['harvest_year_id']) : null,
-                default => null,
-            },
-            'harvest_year_id' => $share['group'] === 'harvest-levy' ? ($share['harvest_year_id'] ?: null) : null,
-            'society_id' => $share['society_id'] ?: null,
-            'zone_id' => $share['zone_id'] ?: null,
-        ])->all();
-
-        $verify = (bool) $this->entry['verify'] && $this->canVerify;
-
-        $owner = filled($this->entry['payer_email'])
-            ? User::query()->where('email', $this->entry['payer_email'])->where('user_type', UserTypeEnum::USER)->first()
-            : null;
-
-        $result = app(ParishPaymentService::class)->recordManual(
-            ['name' => $this->entry['payer_name'], 'email' => $this->entry['payer_email'] ?: null, 'phone' => $this->entry['payer_phone'] ?: null],
-            TransactionViaEnum::from($this->entry['method']),
-            (float) $this->entry['amount'],
-            $allocations,
-            auth()->user(),
-            $verify,
-            $this->entry['received_at'],
-            $this->entry['reference'] ?: null,
-            $owner,
-        );
-
-        $this->respondError(\is_string($result) ? $result : '', \is_string($result));
-
-        Flux::modal('entryModal')->close();
-        unset($this->payments, $this->totals);
-
-        return $this->respondSuccess($verify ? __('Payment recorded and receipted.') : __('Payment recorded; it waits for verification.'));
     }
 
     // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
@@ -276,13 +159,6 @@ new class extends Component
         }, 'parish-ledger-'.$this->from.'-'.$this->until.'.csv', ['Content-Type' => 'text/csv']);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    protected function blankShare(): array
-    {
-        return ['group' => TransactionGroupEnum::DONATION->value, 'amount' => null, 'project_id' => null, 'harvest_year_id' => null, 'society_id' => null, 'zone_id' => null];
-    }
 };
 ?>
 
@@ -332,7 +208,7 @@ new class extends Component
                 @foreach ([StatusTransaction::CONFIRMED, StatusTransaction::QUEUED, StatusTransaction::PROCESSING, StatusTransaction::FAILED, StatusTransaction::CONFIRMED_BUT_NOT_LOGGED] as $case)<flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>@endforeach
             </flux:select>
             <div class="flex items-end gap-2">
-                <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="primary" icon="plus" wire:click="newEntry">{{ __('Record') }}</x-dashboard.gate.button>
+                <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="primary" icon="plus" :href="route('admin.finance.ledger.create')" wire:navigate>{{ __('Record') }}</x-dashboard.gate.button>
                 <x-dashboard.gate.button :gate="$pageGate" :level="$gateFull" icon="arrow-down-tray" wire:click="export">{{ __('CSV') }}</x-dashboard.gate.button>
             </div>
         </div>
@@ -395,66 +271,4 @@ new class extends Component
         </flux:table>
     </flux:card>
 
-    <flux:modal name="entryModal" class="md:w-3xl">
-        <form wire:submit="saveEntry" class="space-y-4">
-            <flux:heading size="lg">{{ __('Record a payment received') }}</flux:heading>
-            <flux:text>{{ __('Tithes, donations, levies and project gifts received at the office. Shares must add up exactly to the amount received.') }}</flux:text>
-            <div class="grid gap-4 sm:grid-cols-3">
-                <flux:input wire:model="entry.payer_name" :label="__('Payer')" badge="required" :placeholder="__('Full name of the payer')" />
-                <flux:input type="email" wire:model="entry.payer_email" :label="__('Email (links to account)')" :placeholder="__('name@example.com')" />
-                <flux:input wire:model="entry.payer_phone" :label="__('Phone')" :placeholder="__('e.g. 0803 000 0000')" />
-            </div>
-            <div class="grid gap-4 sm:grid-cols-4">
-                <flux:select wire:model="entry.method" :label="__('Method')">
-                    @foreach (TransactionViaEnum::manualMethods() as $case)<flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>@endforeach
-                </flux:select>
-                <x-form.money-field wire:model="entry.amount" :label="__('Amount')" />
-                <flux:input type="date" wire:model="entry.received_at" :label="__('Received on')" />
-                <flux:input wire:model="entry.reference" :label="__('Reference')" :placeholder="__('Slip, teller or POS reference')" />
-            </div>
-
-            <div class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-white/10">
-                <div class="flex items-center justify-between"><flux:heading size="md">{{ __('What it is for') }}</flux:heading><flux:button size="sm" type="button" icon="plus" wire:click="addShare">{{ __('Split') }}</flux:button></div>
-                @foreach ($shares as $index => $share)
-                    <div class="grid gap-3 sm:grid-cols-6" wire:key="share-{{ $index }}">
-                        <flux:select wire:model.live="shares.{{ $index }}.group" class="sm:col-span-2">
-                            @foreach (TransactionGroupEnum::parishPurposes() as $case)
-                                @continue($case->isMassOffering())
-                                <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
-                            @endforeach
-                        </flux:select>
-                        <x-form.money-field wire:model="shares.{{ $index }}.amount" />
-                        @if (($share['group'] ?? '') === 'project')
-                            <flux:select wire:model="shares.{{ $index }}.project_id" class="sm:col-span-2">
-                                <flux:select.option value="">{{ __('Project…') }}</flux:select.option>
-                                @foreach ($this->options['projects'] as $item)<flux:select.option :value="$item->id">{{ $item->title }}</flux:select.option>@endforeach
-                            </flux:select>
-                        @elseif (($share['group'] ?? '') === 'harvest-levy')
-                            <flux:select wire:model="shares.{{ $index }}.harvest_year_id">
-                                <flux:select.option value="">{{ __('Year…') }}</flux:select.option>
-                                @foreach ($this->options['years'] as $item)<flux:select.option :value="$item->id">{{ $item->year }}</flux:select.option>@endforeach
-                            </flux:select>
-                            <flux:select wire:model="shares.{{ $index }}.society_id">
-                                <flux:select.option value="">{{ __('Society…') }}</flux:select.option>
-                                @foreach ($this->options['societies'] as $item)<flux:select.option :value="$item->id">{{ $item->name }}</flux:select.option>@endforeach
-                            </flux:select>
-                        @else
-                            <span class="sm:col-span-2"></span>
-                        @endif
-                        <div class="flex items-center justify-end">
-                            @if (count($shares) > 1)<flux:button size="sm" variant="ghost" icon="x-mark" type="button" wire:click="removeShare({{ $index }})" />@endif
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-
-            @if ($this->canVerify)
-                <flux:switch wire:model="entry.verify" :label="__('I have confirmed this money was received')" :description="__('Leave off to have another member of staff verify it.')" />
-            @endif
-            <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">{{ __('Record payment') }}</flux:button>
-            </div>
-        </form>
-    </flux:modal>
 </div>

@@ -181,7 +181,8 @@ trait WithRecordEditor
         $record = $this->editorModel()::query()->findOrFail($id);
 
         if ($routes = $this->editorRoutes()) {
-            $this->redirectRoute($routes['edit'], [$record->getKey()], navigate: true);
+            // The route key, not the id: a harvest year is addressed by its year.
+            $this->redirectRoute($routes['edit'], [$record->getRouteKey()], navigate: true);
 
             return;
         }

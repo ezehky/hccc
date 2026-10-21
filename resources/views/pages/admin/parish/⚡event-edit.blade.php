@@ -307,5 +307,13 @@ new class extends Component
         </div>
     </form>
 
+    @if ($event)
+        <flux:card class="space-y-4">
+            <flux:heading size="lg">{{ __('Inventory') }}</flux:heading>
+            <flux:text>{{ __('What this event owns or has collected.') }}</flux:text>
+            <livewire:livewire.inventory :owner-type="$event->getMorphClass()" :owner-id="$event->id" wire:key="event-inventory-{{ $event->id }}" />
+        </flux:card>
+    @endif
+
     <livewire:livewire.library.image-picker />
 </div>
