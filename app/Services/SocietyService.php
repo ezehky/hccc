@@ -12,6 +12,7 @@ use App\Models\Society;
 use App\Models\SocietyMember;
 use App\Models\SocietyOfficer;
 use App\Models\User;
+use App\Traits\WithRichTextSanitizer;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
@@ -43,6 +44,8 @@ use Illuminate\Validation\Rule;
 #[Singleton]
 class SocietyService
 {
+    use WithRichTextSanitizer;
+
     // ||||||||||||||||||||||||||||||||||||||||||||||||
     // ACCESS
 
@@ -404,13 +407,36 @@ class SocietyService
             'name' => ['required', 'string', 'max:190'],
             'society_group' => ['required', Rule::enum(SocietyGroupEnum::class)],
             'summary' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:5000'],
+            'description' => ['nullable', 'string', 'max:10000'],
             'meeting_schedule' => ['nullable', 'string', 'max:255'],
             'public_contact' => ['nullable', 'string', 'max:500'],
             'image' => ['nullable', 'string', 'max:500'],
             'flow_order' => ['required', 'integer', 'min:0'],
             'status' => ['boolean'],
         ];
+    }
+
+    /**
+     * The approved description as stored rich text. The editor sends HTML; a
+     * spreadsheet cell is usually plain text, whose line breaks become the
+     * paragraph's breaks. Either way it is sanitised, which is what lets the
+     * public page print it unescaped.
+     */
+    public function descriptionHtml(?string $text): ?string
+    {
+        $text = trim((string) $text);
+
+        if ($text === '' || trim(strip_tags($text)) === '') {
+            return null;
+        }
+
+        // HTML only when it carries a tag the editor writes. "Meets <monthly>"
+        // typed into a cell is text with brackets in it, and is escaped as such.
+        if (! preg_match('/<\/?(p|br|strong|b|em|i|u|s|a|span|ul|ol|li|h[2-4]|blockquote|img|figure)\b/i', $text)) {
+            $text = '<p>'.nl2br(e($text), false).'</p>';
+        }
+
+        return $this->sanitize($text);
     }
 
     /**
@@ -461,6 +487,7 @@ class SocietyService
                 'name' => $society->name,
                 'category' => $society->society_group->label(),
                 'summary' => $society->summary,
+                // The stored HTML as it is, so an unchanged cell goes back in unchanged.
                 'description' => $society->description,
                 'meeting_schedule' => $society->meeting_schedule,
                 'public_contact' => $society->public_contact,
@@ -509,7 +536,7 @@ class SocietyService
         $society->fill(collect([
             'society_group' => $group,
             'summary' => $row['summary'] ?? null,
-            'description' => $row['description'] ?? null,
+            'description' => $this->descriptionHtml($row['description'] ?? null),
             'meeting_schedule' => $row['meeting_schedule'] ?? null,
             'public_contact' => $row['public_contact'] ?? null,
             'flow_order' => $row['order'] ?? $row['flow_order'] ?? null,

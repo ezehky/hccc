@@ -12,7 +12,8 @@
     <div class="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-3">
         <div class="space-y-10 lg:col-span-2">
             @if ($society->description)
-                <div class="text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300">{{ $society->description }}</div>
+                {{-- Sanitised on save by SocietyService::descriptionHtml(). --}}
+                <div class="rich-prose text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">{!! $society->description !!}</div>
             @endif
 
             <section>

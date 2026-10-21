@@ -2,7 +2,6 @@
 
 use App\Enums\ActivityActionEnum;
 use App\Enums\GateAccessEnum;
-use App\Enums\SocietyGroupEnum;
 use App\Models\Society;
 use App\Services\ActivityLogService;
 use App\Services\ExportService;
@@ -10,7 +9,6 @@ use App\Services\SocietyService;
 use App\Traits\WithFileImport;
 use App\Traits\WithRecordEditor;
 use Flux\Flux;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -24,8 +22,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 new class extends Component
 {
-    // Both traits carry WithFormResponseMessage; the editor's field names are
-    // the ones this page's form needs.
+    // Both traits carry WithFormResponseMessage, so PHP needs telling which
+    // validationAttributes() wins. The form itself is on society-edit.
     use WithFileImport, WithRecordEditor {
         WithRecordEditor::validationAttributes insteadof WithFileImport;
     }
@@ -52,22 +50,13 @@ new class extends Component
         return 'society';
     }
 
-    protected function editorDefaults(): array
+    /**
+     * The form lives on its own page: the approved description is rich text, and
+     * an editor inside a modal loses its binding.
+     */
+    protected function editorRoutes(): ?array
     {
-        return [
-            'name' => '', 'society_group' => SocietyGroupEnum::SOCIETY->value, 'summary' => '', 'description' => '',
-            'meeting_schedule' => '', 'public_contact' => '', 'image' => null, 'flow_order' => 0, 'status' => true,
-        ];
-    }
-
-    protected function editorRules(): array
-    {
-        return app(SocietyService::class)->formRules();
-    }
-
-    protected function editorBeforeSave(Model $record, bool $creating): void
-    {
-        $record->slug = app(SocietyService::class)->slugFor($record);
+        return ['index' => 'admin.parish.societies', 'create' => 'admin.parish.societies.create', 'edit' => 'admin.parish.societies.edit'];
     }
 
     protected function afterEditorChange(): void
@@ -163,31 +152,4 @@ new class extends Component
     <x-dashboard.import-modal :heading="__('Import societies')" :skipped="$importSkipped">
         {{ __('Columns headed name, and optionally category, summary, description, meeting schedule, public contact, order and status (Active or Inactive). A society already in the directory is matched by name and takes only the cells you filled in. Members and officers are never imported - they are kept on each society’s own screen.') }}
     </x-dashboard.import-modal>
-
-    <flux:modal name="recordModal" class="md:w-2xl">
-        <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? __('Edit society') : __('Add society') }}</flux:heading>
-            <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="form.name" :label="__('Name')" badge="required" :placeholder="__('e.g. Catholic Women Organisation')" />
-                <flux:select wire:model="form.society_group" :label="__('Category')">
-                    @foreach (SocietyGroupEnum::cases() as $case)<flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>@endforeach
-                </flux:select>
-            </div>
-            <flux:input wire:model="form.summary" :label="__('Summary')" :placeholder="__('One line on what the society does')" />
-            <flux:textarea wire:model="form.description" :label="__('Approved description')" rows="4" :placeholder="__('The approved description')" />
-            <flux:input wire:model="form.meeting_schedule" :label="__('Meeting schedule')" :placeholder="__('e.g. First Sunday, after the 10am Mass')" />
-            <flux:textarea wire:model="form.public_contact" :label="__('Public contact / how to join')" rows="2" :description="__('Never a private phone number.')" :placeholder="__('How to join, or a society office email')" />
-            <x-parish.image-pick key="image" :value="$form['image'] ?? null" />
-            <div class="grid gap-4 sm:grid-cols-2">
-                <x-form.number-field wire:model.number="form.flow_order" :label="__('Order')" />
-                <div class="pt-6"><flux:switch wire:model="form.status" :label="__('Active')" /></div>
-            </div>
-            <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">{{ __('Save') }}</flux:button>
-            </div>
-        </form>
-    </flux:modal>
-
-    <livewire:livewire.library.image-picker />
 </div>

@@ -95,6 +95,8 @@ Route::prefix('parish')->name('parish.')->group(function () {
     Route::livewire('/vacancies/new', 'pages::admin.parish.vacancy-edit')->name('vacancies.create');
     Route::livewire('/vacancies/{vacancy}/edit', 'pages::admin.parish.vacancy-edit')->name('vacancies.edit');
     Route::livewire('/societies', 'pages::admin.parish.societies')->name('societies');
+    Route::livewire('/societies/new', 'pages::admin.parish.society-edit')->name('societies.create');
+    Route::livewire('/societies/{society}/edit', 'pages::admin.parish.society-edit')->name('societies.edit');
     Route::livewire('/societies/{record}/members', 'pages::shared.society')->name('societies.members');
     Route::livewire('/zones', 'pages::admin.parish.zones')->name('zones');
     Route::livewire('/office', 'pages::admin.parish.office')->name('office');
