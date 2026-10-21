@@ -162,7 +162,7 @@
                     <p class="font-heading text-xl text-white/95">{{ $liturgy->saint_name }}</p>
                 @endif
                 <p class="text-sm text-white/75">{{ kParishNow()->format('j F') }}</p>
-                <p class="mt-3 max-w-64 text-sm leading-relaxed text-white/85">{{ $liturgy?->saint_summary ? str($liturgy->saint_summary)->limit(160) : (filled($saint['note'] ?? null) ? str($saint['note'])->limit(160) : __('Discover the lives of the saints and be inspired by their faith.')) }}</p>
+                <p class="mt-3 max-w-64 text-sm leading-relaxed text-white/85">{{ $liturgy?->saint_summary ? str(strip_tags($liturgy->saint_summary))->limit(160) : (filled($saint['note'] ?? null) ? str($saint['note'])->limit(160) : __('Discover the lives of the saints and be inspired by their faith.')) }}</p>
                 <a href="{{ route('mass.saints') }}" class="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-5 py-2 text-sm font-semibold text-navy-900 transition hover:bg-lime-50 active:scale-[0.98]">
                     {{ __('Learn More') }} <flux:icon.arrow-right variant="micro" />
                 </a>

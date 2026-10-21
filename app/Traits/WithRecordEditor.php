@@ -45,16 +45,27 @@ trait WithRecordEditor
     /**
      * A blank form. Its keys are the columns the editor reads and writes.
      *
-     * @return array<string, mixed>
-     */
-    abstract protected function editorDefaults(): array;
-
-    /**
-     * Rules for the form, keyed by column - the trait prefixes them with "form.".
+     * Every screen that draws the form defines it - a modal screen, or the
+     * editor page of a screen with editorRoutes(). Only the list half of such a
+     * screen leaves it empty, because it never fills a form.
      *
      * @return array<string, mixed>
      */
-    abstract protected function editorRules(): array;
+    protected function editorDefaults(): array
+    {
+        return [];
+    }
+
+    /**
+     * Rules for the form, keyed by column - the trait prefixes them with "form.".
+     * Defined wherever editorDefaults() is.
+     *
+     * @return array<string, mixed>
+     */
+    protected function editorRules(): array
+    {
+        return [];
+    }
 
     /**
      * What one record is called in a toast and a log line: "clergy record".

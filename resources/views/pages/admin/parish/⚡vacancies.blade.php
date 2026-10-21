@@ -2,7 +2,6 @@
 
 use App\Models\Vacancy;
 use App\Traits\WithRecordEditor;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -33,26 +32,12 @@ new class extends Component
         return 'vacancy';
     }
 
-    protected function editorDefaults(): array
+    /**
+     * The form lives on its own page: the role and how to apply are long.
+     */
+    protected function editorRoutes(): ?array
     {
-        return ['title' => '', 'summary' => '', 'content' => '', 'how_to_apply' => '', 'closes_on' => null, 'status' => false];
-    }
-
-    protected function editorRules(): array
-    {
-        return [
-            'title' => ['required', 'string', 'max:190'],
-            'summary' => ['nullable', 'string', 'max:255'],
-            'content' => ['required', 'string', 'max:20000'],
-            'how_to_apply' => ['nullable', 'string', 'max:5000'],
-            'closes_on' => ['nullable', 'date'],
-            'status' => ['boolean'],
-        ];
-    }
-
-    protected function editorBeforeSave(Model $record, bool $creating): void
-    {
-        $record->slug = $record->slug ?: kSlug($record->title).'-'.substr(md5(uniqid()), 0, 5);
+        return ['index' => 'admin.parish.vacancies', 'create' => 'admin.parish.vacancies.create', 'edit' => 'admin.parish.vacancies.edit'];
     }
 
     protected function afterEditorChange(): void
@@ -97,24 +82,6 @@ new class extends Component
             </flux:table.rows>
         </flux:table>
     </flux:card>
-
-    <flux:modal name="recordModal" class="md:w-2xl">
-        <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? __('Edit vacancy') : __('Add vacancy') }}</flux:heading>
-            <flux:input wire:model="form.title" :label="__('Title')" badge="required" :placeholder="__('e.g. Parish Accountant')" />
-            <flux:input wire:model="form.summary" :label="__('Summary')" :placeholder="__('One line on the role')" />
-            <x-form.markdown-field wire:model="form.content" :label="__('Role and requirements')" rows="8" markdown />
-            <x-form.markdown-field wire:model="form.how_to_apply" :label="__('How to apply')" rows="3" markdown />
-            <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input type="date" wire:model="form.closes_on" :label="__('Closing date')" />
-                <div class="pt-6"><flux:switch wire:model="form.status" :label="__('Published')" /></div>
-            </div>
-            <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">{{ __('Save') }}</flux:button>
-            </div>
-        </form>
-    </flux:modal>
 
     <x-dashboard.confirm-modal name="deleteModal" :title="__('Delete this vacancy?')" icon="trash" :confirm="__('Delete it')" confirm-icon="trash" :cancel="__('Keep it')" wire:click="delete" />
 </div>

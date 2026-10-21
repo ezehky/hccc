@@ -48,6 +48,8 @@ Route::prefix('mass')->name('mass.')->group(function () {
     Route::livewire('/bookings', 'pages::admin.parish.mass-bookings')->name('bookings');
     Route::livewire('/intention-types', 'pages::admin.parish.intention-types')->name('intention-types');
     Route::livewire('/liturgical-days', 'pages::admin.parish.liturgical-days')->name('liturgical-days');
+    Route::livewire('/liturgical-days/new', 'pages::admin.parish.liturgical-day-edit')->name('liturgical-days.create');
+    Route::livewire('/liturgical-days/{liturgicalDay}/edit', 'pages::admin.parish.liturgical-day-edit')->name('liturgical-days.edit');
 });
 
 // Parish — finance. One ledger; these are views onto it.
@@ -59,7 +61,9 @@ Route::prefix('finance')->name('finance.')->group(function () {
 
 // Parish — harvest
 Route::livewire('/harvest', 'pages::admin.parish.harvest-years')->name('harvest');
-Route::livewire('/harvest/{harvestYear}', 'pages::admin.parish.harvest-year')->name('harvest.year');
+Route::livewire('/harvest/new', 'pages::admin.parish.harvest-year-edit')->name('harvest.create');
+Route::livewire('/harvest/{harvestYear}/edit', 'pages::admin.parish.harvest-year-edit')->name('harvest.edit')->whereNumber('harvestYear');
+Route::livewire('/harvest/{harvestYear}', 'pages::admin.parish.harvest-year')->name('harvest.year')->whereNumber('harvestYear');
 
 // Parish — content, societies and the office
 Route::prefix('parish')->name('parish.')->group(function () {
@@ -70,11 +74,17 @@ Route::prefix('parish')->name('parish.')->group(function () {
     Route::livewire('/events/new', 'pages::admin.parish.event-edit')->name('events.create');
     Route::livewire('/events/{event}/edit', 'pages::admin.parish.event-edit')->name('events.edit');
     Route::livewire('/projects', 'pages::admin.parish.projects')->name('projects');
+    Route::livewire('/projects/new', 'pages::admin.parish.project-edit')->name('projects.create');
+    Route::livewire('/projects/{project}/edit', 'pages::admin.parish.project-edit')->name('projects.edit');
     Route::livewire('/clergy', 'pages::admin.parish.clergy')->name('clergy');
     Route::livewire('/history', 'pages::admin.parish.history')->name('history');
+    Route::livewire('/history/new', 'pages::admin.parish.history-edit')->name('history.create');
+    Route::livewire('/history/{milestone}/edit', 'pages::admin.parish.history-edit')->name('history.edit');
     Route::livewire('/sacraments', 'pages::admin.parish.sacraments')->name('sacraments');
     Route::livewire('/banns', 'pages::admin.parish.banns')->name('banns');
     Route::livewire('/vacancies', 'pages::admin.parish.vacancies')->name('vacancies');
+    Route::livewire('/vacancies/new', 'pages::admin.parish.vacancy-edit')->name('vacancies.create');
+    Route::livewire('/vacancies/{vacancy}/edit', 'pages::admin.parish.vacancy-edit')->name('vacancies.edit');
     Route::livewire('/societies', 'pages::admin.parish.societies')->name('societies');
     Route::livewire('/zones', 'pages::admin.parish.zones')->name('zones');
     Route::livewire('/office', 'pages::admin.parish.office')->name('office');

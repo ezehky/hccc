@@ -278,14 +278,29 @@ new #[Layout('layouts::site')] class extends Component
                                             <h3 class="inline-block border-b-2 border-lime-500 pb-0.5 text-sm font-semibold text-navy-900">{{ __($label) }}</h3>
                                             <p class="mt-1 text-sm text-slate-600">{{ $reading['citation'] }}</p>
                                             @if (filled($reading['text']))
-                                                <p class="mt-3 text-sm leading-relaxed whitespace-pre-line text-slate-600" :class="open ? '' : 'line-clamp-4'">{{ $reading['text'] }}</p>
-                                                @if (mb_strlen($reading['text']) > 260)
+                                                {{-- Sanitised on save by LiturgyService::prepare(). --}}
+                                                <div class="rich-prose mt-3 text-sm leading-relaxed text-slate-600" :class="open ? '' : 'line-clamp-4'">{!! $reading['text'] !!}</div>
+                                                @if (mb_strlen(strip_tags($reading['text'])) > 260)
                                                     <button type="button" x-on:click="open = ! open" class="mt-2 text-xs font-semibold text-lime-600 underline underline-offset-2 hover:text-lime-700" x-text="open ? @js(__('Show Less')) : @js(__('Read More'))"></button>
                                                 @endif
                                             @endif
                                         </section>
                                     @endforeach
                                 </div>
+
+                                @if (filled($this->day->reflection))
+                                    <section class="mt-8 border-t border-slate-100 pt-6">
+                                        <h3 class="font-heading text-xl font-semibold text-navy-900">{{ __('Reflection') }}</h3>
+                                        @if ($this->day->reflection_author)
+                                            <p class="mt-1 text-sm text-slate-500">{{ $this->day->reflection_author }}</p>
+                                        @endif
+                                        <div class="rich-prose mt-3 text-[15px] leading-relaxed text-slate-700">{!! $this->day->reflection !!}</div>
+                                    </section>
+                                @endif
+
+                                @if ($this->day->content_source->isFetched())
+                                    <p class="mt-8 border-t border-slate-100 pt-4 text-xs text-slate-500">{{ __('Readings and reflection courtesy of :source.', ['source' => $this->day->content_source->label()]) }}</p>
+                                @endif
 
                                 @if (filled($source['url'] ?? null))
                                     <p class="mt-8 border-t border-slate-100 pt-4 text-xs text-slate-500">
@@ -310,12 +325,12 @@ new #[Layout('layouts::site')] class extends Component
                                         <p class="mt-2"><x-parish.status :enum="$this->day->day_rank" /></p>
                                     @endunless
                                     @if ($this->day->saint_summary)
-                                        <p class="mt-4 text-[15px] leading-relaxed whitespace-pre-line text-slate-600">{{ $this->day->saint_summary }}</p>
+                                        <div class="rich-prose mt-4 text-[15px] leading-relaxed text-slate-600">{!! $this->day->saint_summary !!}</div>
                                     @endif
                                     @if ($this->day->saint_prayer)
                                         <div class="mt-6 rounded-lg bg-cream p-5">
                                             <p class="flex items-center gap-2 text-sm font-semibold text-lime-700"><flux:icon.hand-raised variant="micro" /> {{ __('Let us pray') }}</p>
-                                            <p class="mt-2 font-heading text-lg leading-relaxed whitespace-pre-line text-navy-900 italic">{{ $this->day->saint_prayer }}</p>
+                                            <div class="rich-prose mt-2 font-heading text-lg leading-relaxed text-navy-900 italic">{!! $this->day->saint_prayer !!}</div>
                                         </div>
                                     @endif
                                 </div>

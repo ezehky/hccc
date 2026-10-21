@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\LiturgicalColourEnum;
 use App\Enums\LiturgicalRankEnum;
+use App\Enums\LiturgySourceEnum;
 use App\Enums\StatusDefault;
 use App\Traits\WithDynamicModelFormatting;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -26,6 +27,7 @@ class LiturgicalDay extends Model
             'liturgical_date' => 'date',
             'day_rank' => LiturgicalRankEnum::class,
             'liturgical_colour' => LiturgicalColourEnum::class,
+            'content_source' => LiturgySourceEnum::class,
             'status' => StatusDefault::class,
         ];
     }

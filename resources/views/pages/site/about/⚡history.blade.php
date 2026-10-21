@@ -69,7 +69,7 @@ new #[Layout('layouts::site')] class extends Component
                             <img src="{{ $milestone->imageUrl() }}" alt="{{ $milestone->title }}" loading="lazy" class="mt-3 max-h-80 rounded-xl object-cover">
                         @endif
                         @if ($milestone->body)
-                            <div class="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300">{{ $milestone->body }}</div>
+                            <div class="rich-prose mt-2 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">{!! $milestone->body !!}</div>
                         @endif
                         @if ($milestone->image_folder_id)
                             <a href="{{ route('gallery.show', $milestone->image_folder_id) }}" class="mt-2 inline-block text-sm font-medium text-lime-700 dark:text-lime-300">{{ __('View photographs') }} &rarr;</a>

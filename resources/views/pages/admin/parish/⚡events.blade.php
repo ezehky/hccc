@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\ParishEvent;
-use App\Services\ParishEventService;
 use App\Traits\WithRecordEditor;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -45,16 +44,6 @@ new class extends Component
     protected function editorRoutes(): ?array
     {
         return ['index' => 'admin.parish.events', 'create' => 'admin.parish.events.create', 'edit' => 'admin.parish.events.edit'];
-    }
-
-    protected function editorDefaults(): array
-    {
-        return app(ParishEventService::class)->formDefaults();
-    }
-
-    protected function editorRules(): array
-    {
-        return app(ParishEventService::class)->formRules(isNew: $this->editingId === null);
     }
 
     protected function afterEditorChange(): void

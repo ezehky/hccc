@@ -2,6 +2,7 @@
 
 use App\Enums\LiturgicalColourEnum;
 use App\Enums\LiturgicalRankEnum;
+use App\Enums\LiturgySourceEnum;
 use App\Enums\StatusDefault;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -39,6 +40,13 @@ return new class extends Migration
             $table->text('saint_summary')->nullable();
             $table->string('saint_image')->nullable();
             $table->text('saint_prayer')->nullable();
+
+            // A reflection on the day's Gospel - the parish's own, or the
+            // commentary the readings feed carries, credited to its author.
+            $table->text('reflection')->nullable();
+            $table->string('reflection_author', 190)->nullable();
+
+            $table->string('content_source', 20)->default(LiturgySourceEnum::MANUAL);
 
             $table->boolean('status')->default(StatusDefault::INACTIVE)->index();
 

@@ -1,12 +1,9 @@
 <?php
 
-use App\Enums\LiturgicalColourEnum;
-use App\Enums\LiturgicalRankEnum;
 use App\Models\LiturgicalDay;
 use App\Traits\WithRecordEditor;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -65,45 +62,13 @@ new class extends Component
         return 'liturgical day';
     }
 
-    protected function editorDefaults(): array
+    /**
+     * The form lives on its own page: four readings, a saint and a reflection,
+     * each in the rich-text editor, are too long for a modal.
+     */
+    protected function editorRoutes(): ?array
     {
-        return [
-            'liturgical_date' => kParishNow()->toDateString(), 'title' => '',
-            'day_rank' => LiturgicalRankEnum::WEEKDAY->value, 'liturgical_colour' => LiturgicalColourEnum::GREEN->value,
-            'first_reading' => '', 'first_reading_text' => '', 'psalm' => '', 'psalm_text' => '',
-            'second_reading' => '', 'second_reading_text' => '', 'gospel' => '', 'gospel_text' => '',
-            'saint_name' => '', 'saint_summary' => '', 'saint_image' => null, 'saint_prayer' => '',
-            'status' => false,
-        ];
-    }
-
-    protected function editorRules(): array
-    {
-        return [
-            // Compared by day: a date column comes back from SQLite with a midnight
-            // time attached, which a plain unique rule never matches.
-            'liturgical_date' => ['required', 'date', function (string $attribute, mixed $value, \Closure $fail) {
-                if (LiturgicalDay::query()->onDate($value)->when($this->editingId, fn ($query) => $query->whereKeyNot($this->editingId))->exists()) {
-                    $fail(__('This date has already been entered.'));
-                }
-            }],
-            'title' => ['required', 'string', 'max:190'],
-            'day_rank' => ['required', Rule::enum(LiturgicalRankEnum::class)],
-            'liturgical_colour' => ['required', Rule::enum(LiturgicalColourEnum::class)],
-            'first_reading' => ['nullable', 'string', 'max:120'],
-            'first_reading_text' => ['nullable', 'string', 'max:10000'],
-            'psalm' => ['nullable', 'string', 'max:120'],
-            'psalm_text' => ['nullable', 'string', 'max:10000'],
-            'second_reading' => ['nullable', 'string', 'max:120'],
-            'second_reading_text' => ['nullable', 'string', 'max:10000'],
-            'gospel' => ['nullable', 'string', 'max:120'],
-            'gospel_text' => ['nullable', 'string', 'max:10000'],
-            'saint_name' => ['nullable', 'string', 'max:190'],
-            'saint_summary' => ['nullable', 'string', 'max:5000'],
-            'saint_image' => ['nullable', 'string', 'max:500'],
-            'saint_prayer' => ['nullable', 'string', 'max:2000'],
-            'status' => ['boolean'],
-        ];
+        return ['index' => 'admin.mass.liturgical-days', 'create' => 'admin.mass.liturgical-days.create', 'edit' => 'admin.mass.liturgical-days.edit'];
     }
 
     protected function afterEditorChange(): void
@@ -138,7 +103,7 @@ new class extends Component
                 @forelse ($this->days as $day)
                     <flux:table.row wire:key="day-{{ $day->id }}">
                         <flux:table.cell class="whitespace-nowrap tabular-nums">{{ $day->liturgical_date->format('D j M') }}</flux:table.cell>
-                        <flux:table.cell class="font-medium">{{ $day->title }}</flux:table.cell>
+                        <flux:table.cell class="font-medium">{{ $day->title }}@if ($day->content_source->isFetched())<flux:badge size="sm" :color="$day->content_source->color()" class="ml-2">{{ $day->content_source->label() }}</flux:badge>@endif</flux:table.cell>
                         <flux:table.cell><x-parish.status :enum="$day->day_rank" /></flux:table.cell>
                         <flux:table.cell>{{ $day->gospel ?? '—' }}</flux:table.cell>
                         <flux:table.cell>{{ $day->saint_name ?? '—' }}</flux:table.cell>
@@ -161,50 +126,8 @@ new class extends Component
         </flux:table>
     </flux:card>
 
-    <flux:modal name="recordModal" class="md:w-3xl">
-        <form wire:submit="save" class="space-y-4">
-            <flux:heading size="lg">{{ $editingId ? __('Edit liturgical day') : __('Add liturgical day') }}</flux:heading>
-            <div class="grid gap-4 sm:grid-cols-3">
-                <flux:input type="date" wire:model="form.liturgical_date" :label="__('Date')" badge="required" />
-                <flux:select wire:model="form.day_rank" :label="__('Rank')">
-                    @foreach (LiturgicalRankEnum::cases() as $case)
-                        <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
-                    @endforeach
-                </flux:select>
-                <flux:select wire:model="form.liturgical_colour" :label="__('Colour')">
-                    @foreach (LiturgicalColourEnum::cases() as $case)
-                        <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
-                    @endforeach
-                </flux:select>
-            </div>
-            <flux:input wire:model="form.title" :label="__('Title of the day')" placeholder="Tuesday of the Twenty-Seventh Week in Ordinary Time" badge="required" />
-
-            <flux:separator :text="__('Readings')" />
-            <flux:text class="text-xs">{{ __('Citations always. Add the text only where the parish may reproduce it; otherwise the citation shows alone.') }}</flux:text>
-            @foreach (['first_reading' => __('First reading'), 'psalm' => __('Responsorial psalm'), 'second_reading' => __('Second reading'), 'gospel' => __('Gospel')] as $key => $label)
-                <div class="grid gap-3 sm:grid-cols-[14rem_1fr]">
-                    <flux:input wire:model="form.{{ $key }}" :label="$label" placeholder="Luke 10:38-42" />
-                    <flux:textarea wire:model="form.{{ $key }}_text" :label="__('Text (optional)')" rows="2" />
-                </div>
-            @endforeach
-
-            <flux:separator :text="__('Saint of the day')" />
-            <flux:input wire:model="form.saint_name" :label="__('Saint or celebration')" placeholder="Our Lady of the Rosary" />
-            <x-parish.image-pick key="saint_image" :value="$form['saint_image'] ?? null" :label="__('Image')" />
-            <flux:textarea wire:model="form.saint_summary" :label="__('Story')" rows="4" />
-            <flux:textarea wire:model="form.saint_prayer" :label="__('Prayer')" rows="3" />
-
-            <flux:switch wire:model="form.status" :label="__('Published')" />
-            <div class="flex justify-end gap-2">
-                <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
-                <flux:button type="submit" variant="primary">{{ __('Save') }}</flux:button>
-            </div>
-        </form>
-    </flux:modal>
 
     <x-dashboard.confirm-modal name="deleteModal" :title="__('Delete this day?')" icon="trash" :confirm="__('Delete it')" confirm-icon="trash" :cancel="__('Keep it')" wire:click="delete">
         {{ __('To keep the entry without showing it, unpublish it instead.') }}
     </x-dashboard.confirm-modal>
-
-    <livewire:livewire.library.image-picker />
 </div>

@@ -38,8 +38,7 @@ function rosaryDay(array $overrides = []): LiturgicalDay
 
 test('an admin enters a liturgical day and the write is logged', function () {
     Livewire::actingAs($this->admin)
-        ->test('pages::admin.parish.liturgical-days')
-        ->call('create')
+        ->test('pages::admin.parish.liturgical-day-edit')
         ->set('form.liturgical_date', '2026-10-07')
         ->set('form.title', 'Tuesday of the Twenty-Seventh Week in Ordinary Time')
         ->set('form.gospel', 'Luke 10:38-42')
@@ -58,8 +57,7 @@ test('a date can only be entered once', function () {
     rosaryDay();
 
     Livewire::actingAs($this->admin)
-        ->test('pages::admin.parish.liturgical-days')
-        ->call('create')
+        ->test('pages::admin.parish.liturgical-day-edit')
         ->set('form.liturgical_date', '2026-10-07')
         ->set('form.title', 'A second copy')
         ->call('save')
