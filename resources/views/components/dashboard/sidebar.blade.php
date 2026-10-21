@@ -1,10 +1,10 @@
 @props(['navigationLinks', 'dashboardRoute'])
 
-<aside class="flex h-full w-72 flex-col border-r border-slate-200 bg-accent-foreground px-4 py-5 dark:border-slate-800 dark:bg-slate-950 lg:w-64">
+<aside class="flex h-full w-72 flex-col border-r border-navy-800 bg-navy-900 px-4 py-5 dark:border-white/10 dark:bg-navy-950 lg:w-64">
     <div class="shrink-0">
         <flux:brand
             href="{{ $dashboardRoute }}"
-            :logo="$_configs['logo'] ?? ''"
+            :logo="($_configs['logo-dark'] ?? '') ?: ($_configs['logo'] ?? '')"
             :logoDark="$_configs['logo-dark'] ?? ''"
             alt="{{ $_configs['name'] }} official logo"
         />
@@ -26,10 +26,10 @@
                                 :aria-expanded="open"
                                 @class([
                                     'press flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors duration-150 ease-out',
-                                    'bg-slate-900 text-white shadow-sm dark:bg-lime-400 dark:text-slate-950' => $active,
-                                    'text-white hover:bg-slate-700 hover:text-slate-100 dark:text-slate-300 dark:hover:bg-slate-900' => ! $active,
+                                    'bg-lime-500 text-white shadow-sm dark:bg-lime-400 dark:text-slate-950' => $active,
+                                    'text-slate-200 hover:bg-navy-800 hover:text-white dark:text-slate-300 dark:hover:bg-navy-900' => ! $active,
                                 ])
-                                @if (! $active) :class="open && 'bg-slate-700 text-slate-100 dark:bg-slate-900'" @endif
+                                @if (! $active) :class="open && 'bg-navy-800 text-white dark:bg-navy-900'" @endif
                             >
                                 <flux:icon :name="$navigationLink['icon']" class="size-5" />
                                 <span class="flex-1">{{ $navigationLink['label'] }}</span>
@@ -45,7 +45,7 @@
                                 x-transition:leave="transition duration-100 ease-out-strong"
                                 x-transition:leave-start="translate-y-0 opacity-100"
                                 x-transition:leave-end="-translate-y-1 opacity-0"
-                                class="space-y-1 border-l border-lime-700 py-1 pl-4 dark:border-slate-800"
+                                class="space-y-1 border-l border-white/15 py-1 pl-4 dark:border-white/10"
                             >
                                 @foreach ($children as $keyChild => $child)
                                     @php($childActive = kCheckActiveTitle($keyChild, false))
@@ -53,8 +53,8 @@
                                         href="{{ $child['link'] }}"
                                         @class([
                                             'press flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150 ease-out',
-                                            'bg-slate-700 text-white dark:bg-lime-200 dark:text-slate-950' => $childActive,
-                                            'text-slate-100 hover:bg-slate-400 hover:text-slate-950 dark:text-slate-300 dark:hover:text-slate-100 dark:hover:bg-slate-800' => ! $childActive,
+                                            'bg-navy-700 text-lime-300 dark:bg-navy-800' => $childActive,
+                                            'text-slate-300 hover:bg-navy-800 hover:text-white dark:hover:bg-navy-900' => ! $childActive,
                                         ])
                                         @if ($child['spa']) wire:navigate @endif
                                     >
@@ -68,8 +68,8 @@
                             href="{{ $navigationLink['link'] }}"
                             @class([
                                 'press flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ease-out',
-                                'bg-slate-900 text-white shadow-sm dark:bg-lime-400 dark:text-slate-950' => $active,
-                                'text-white hover:bg-slate-700 hover:text-slate-100 dark:text-slate-300 dark:hover:bg-slate-900' => ! $active,
+                                'bg-lime-500 text-white shadow-sm dark:bg-lime-400 dark:text-slate-950' => $active,
+                                'text-slate-200 hover:bg-navy-800 hover:text-white dark:text-slate-300 dark:hover:bg-navy-900' => ! $active,
                             ])
                             @if ($navigationLink['spa']) wire:navigate @endif
                         >
@@ -82,7 +82,7 @@
         </div>
     </div>
 
-    <div class="mt-4 shrink-0 border-t border-lime-700 pt-4 dark:border-slate-800">
+    <div class="mt-4 shrink-0 border-t border-white/10 pt-4">
         <div class="flex items-center gap-3 px-2">
             <x-dashboard.avatar :user="auth()->user()" />
             <div class="min-w-0 flex-1">

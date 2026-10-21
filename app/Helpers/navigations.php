@@ -126,6 +126,14 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'Transfer review',
                         'link' => route('admin.finance.transfers'),
                     ],
+                    'transactions' => [
+                        'label' => 'All transactions',
+                        'link' => route('admin.transactions'),
+                    ],
+                    'payments' => [
+                        'label' => 'Payments',
+                        'link' => route('admin.payments'),
+                    ],
                 ],
                 'icon' => 'scale',
             ],
@@ -255,16 +263,6 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     ],
                 ],
                 'icon' => 'megaphone',
-            ],
-            'transactions' => [
-                'label' => 'All transactions',
-                'link' => route('admin.transactions'),
-                'icon' => 'banknotes',
-            ],
-            'payments' => [
-                'label' => 'Payments',
-                'link' => route('admin.payments'),
-                'icon' => 'credit-card',
             ],
             'users' => [
                 'label' => 'Users',

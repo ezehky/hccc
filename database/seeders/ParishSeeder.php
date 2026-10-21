@@ -63,8 +63,8 @@ class ParishSeeder extends Seeder
                 'finance' => GateAccessEnum::FULL,
                 'harvest' => GateAccessEnum::FULL,
                 'mass.bookings' => GateAccessEnum::VIEW,
-                'transactions' => GateAccessEnum::VIEW,
-                'payments' => GateAccessEnum::VIEW,
+                'finance.transactions' => GateAccessEnum::VIEW,
+                'finance.payments' => GateAccessEnum::VIEW,
             ],
         ],
     ];

@@ -88,25 +88,25 @@ new class extends Component
     <flux:card class="space-y-4">
         <flux:heading size="lg" class="font-heading font-bold">{{ __('Identity & welcome') }}</flux:heading>
         <div class="grid gap-4 sm:grid-cols-2">
-            <flux:input wire:model="parish.tagline" :label="__('Tagline under the name')" />
-            <flux:input wire:model="parish.archdiocese" :label="__('Archdiocese / deanery')" />
+            <flux:input wire:model="parish.tagline" :label="__('Tagline under the name')" :placeholder="__('e.g. A family of faith in the heart of the city')" />
+            <flux:input wire:model="parish.archdiocese" :label="__('Archdiocese / deanery')" :placeholder="__('e.g. Archdiocese of Lagos, Ikeja Deanery')" />
         </div>
-        <flux:textarea wire:model="parish.welcome" :label="__('Homepage welcome')" rows="2" />
-        <flux:textarea wire:model="parish.about_intro" :label="__('About introduction')" rows="2" />
-        <flux:textarea wire:model="parish.mission" :label="__('Mission (verified)')" rows="3" />
-        <flux:input wire:model="parish.hero_image" :label="__('Homepage photo URL (approved parish photo from the image library)')" />
+        <flux:textarea wire:model="parish.welcome" :label="__('Homepage welcome')" :placeholder="__('A short greeting shown on the homepage')" rows="2" />
+        <flux:textarea wire:model="parish.about_intro" :label="__('About introduction')" :placeholder="__('A sentence or two introducing the parish')" rows="2" />
+        <flux:textarea wire:model="parish.mission" :label="__('Mission (verified)')" :placeholder="__('The parish mission statement, as approved')" rows="3" />
+        <flux:input wire:model="parish.hero_image" :label="__('Homepage photo URL (approved parish photo from the image library)')" :placeholder="__('https://')" />
     </flux:card>
 
     <flux:card class="space-y-4">
         <flux:heading size="lg" class="font-heading font-bold">{{ __('Contacts') }}</flux:heading>
-        <flux:textarea wire:model="parish.address" :label="__('Address')" rows="2" />
-        <flux:input wire:model="parish.directions" :label="__('Directions')" />
+        <flux:textarea wire:model="parish.address" :label="__('Address')" :placeholder="__('Street, area, city, state')" rows="2" />
+        <flux:input wire:model="parish.directions" :label="__('Directions')" :placeholder="__('e.g. Opposite the main market, beside the primary school')" />
         <div class="grid gap-4 sm:grid-cols-3">
-            <flux:input wire:model="parish.phone" :label="__('Office phone')" />
-            <flux:input type="email" wire:model="parish.email" :label="__('Office email')" />
-            <flux:input wire:model="parish.accessibility_contact" :label="__('Accessibility contact')" />
+            <flux:input wire:model="parish.phone" :label="__('Office phone')" :placeholder="__('e.g. +234 800 000 0000')" />
+            <flux:input type="email" wire:model="parish.email" :label="__('Office email')" :placeholder="__('office@example.org')" />
+            <flux:input wire:model="parish.accessibility_contact" :label="__('Accessibility contact')" :placeholder="__('Name and phone of the contact person')" />
         </div>
-        <flux:textarea wire:model="parish.catechist_contact" :label="__('Catechist office contact')" rows="2" />
+        <flux:textarea wire:model="parish.catechist_contact" :label="__('Catechist office contact')" :placeholder="__('Name, phone and office hours')" rows="2" />
         <div class="grid gap-4 sm:grid-cols-3">
             @foreach (['facebook', 'instagram', 'youtube'] as $network)
                 <flux:input wire:model="parish.socials.{{ $network }}" :label="ucfirst($network)" placeholder="https://" />
@@ -118,24 +118,24 @@ new class extends Component
         <flux:heading size="lg" class="font-heading font-bold">{{ __('Bank transfer') }}</flux:heading>
         <flux:text>{{ __('Bank transfer is offered on booking and giving pages only once a bank and account number are entered. Use the verified parish beneficiary account.') }}</flux:text>
         <div class="grid gap-4 sm:grid-cols-3">
-            <flux:input wire:model="parish.bank.bank_name" :label="__('Bank')" />
-            <flux:input wire:model="parish.bank.account_name" :label="__('Account name')" />
-            <flux:input wire:model="parish.bank.account_number" :label="__('Account number')" />
+            <flux:input wire:model="parish.bank.bank_name" :label="__('Bank')" :placeholder="__('e.g. First Bank')" />
+            <flux:input wire:model="parish.bank.account_name" :label="__('Account name')" :placeholder="__('As it appears on the account')" />
+            <flux:input wire:model="parish.bank.account_number" :label="__('Account number')" :placeholder="__('10-digit account number')" />
         </div>
     </flux:card>
 
     <flux:card class="space-y-4">
         <flux:heading size="lg" class="font-heading font-bold">{{ __('Liturgy & pastoral notes') }}</flux:heading>
-        <flux:textarea wire:model="parish.confession_times" :label="__('Confession & adoration times')" rows="2" />
-        <flux:textarea wire:model="parish.sick_call" :label="__('Sick-call instructions (verified only)')" rows="2" />
-        <flux:textarea wire:model="parish.catechist_note" :label="__('Mass intention requirements')" rows="2" />
-        <flux:textarea wire:model="parish.office_services" :label="__('Parish office services & requirements')" rows="3" />
+        <flux:textarea wire:model="parish.confession_times" :label="__('Confession & adoration times')" :placeholder="__('e.g. Confessions: Saturdays 4–6pm. Adoration: Thursdays after evening Mass')" rows="2" />
+        <flux:textarea wire:model="parish.sick_call" :label="__('Sick-call instructions (verified only)')" :placeholder="__('Who to call and what to have ready')" rows="2" />
+        <flux:textarea wire:model="parish.catechist_note" :label="__('Mass intention requirements')" :placeholder="__('e.g. Submit intentions at least a week before the Mass')" rows="2" />
+        <flux:textarea wire:model="parish.office_services" :label="__('Parish office services & requirements')" :placeholder="__('Services the office handles and what to bring for each')" rows="3" />
         <flux:input wire:model="parish.livestream_url" :label="__('Livestream channel link')" placeholder="https://" />
         @foreach (['readings' => __('Daily readings'), 'saints' => __('Saint of the day'), 'calendar' => __('Liturgical calendar')] as $topic => $label)
             <div class="grid gap-3 sm:grid-cols-3">
-                <flux:input wire:model="parish.liturgy.{{ $topic }}.label" :label="$label.' — '.__('source name')" />
+                <flux:input wire:model="parish.liturgy.{{ $topic }}.label" :label="$label.' — '.__('source name')" :placeholder="__('e.g. Vatican News')" />
                 <flux:input wire:model="parish.liturgy.{{ $topic }}.url" :label="__('Approved link')" placeholder="https://" />
-                <flux:input wire:model="parish.liturgy.{{ $topic }}.note" :label="__('Note')" />
+                <flux:input wire:model="parish.liturgy.{{ $topic }}.note" :label="__('Note')" :placeholder="__('Optional note shown beside the link')" />
             </div>
         @endforeach
     </flux:card>
