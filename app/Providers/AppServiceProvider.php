@@ -49,7 +49,10 @@ class AppServiceProvider extends ServiceProvider
 
             // ===================================For View
 
-            $configs = kSiteConfig(keys: ['logo', 'logo-dark', 'name', 'favicon', 'email', 'phone', 'address', 'social-handles']);
+            $configs = kSiteConfig(keys: [
+                'logo', 'logo-dark', 'name', 'favicon',
+                'email', 'phone', 'address', 'social-handles',
+            ]);
 
             // $configs['socials'] = $serviceInstance->getSocialHandles(data: $configs['social-handles']);
 

@@ -363,7 +363,6 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
         // under Parish Life and Support Us rather than taking a tenth slot.
         'site' => [
             'header' => [
-                'home' => ['label' => 'Home', 'link' => route('home')],
                 'about' => ['label' => 'About', 'children' => [
                     'about' => ['label' => 'About Holy Cross', 'link' => route('about')],
                     'history' => ['label' => 'Parish history', 'link' => route('about.history')],

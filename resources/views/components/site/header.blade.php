@@ -15,18 +15,12 @@
 >
     <div class="mx-auto flex w-full max-w-[90rem] items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-500">
-            {{-- No approved logo, or one whose file has gone missing: a plain cross
-                 mark, never an invented parish seal or a broken image. --}}
-            @if (filled($_configs['logo'] ?? null))
-                <img src="{{ $_configs['logo'] }}" alt="" class="h-12 w-12 shrink-0 object-contain" onerror="this.hidden = true; this.nextElementSibling.hidden = false">
-            @endif
-            <span @if (filled($_configs['logo'] ?? null)) hidden @endif class="grid h-12 w-12 shrink-0 place-items-center text-navy-900" aria-hidden="true">
-                <svg viewBox="0 0 24 24" class="h-10 w-10" fill="currentColor"><path d="M10.5 1.5h3v6h6v3h-6v12h-3v-12h-6v-3h6z"/></svg>
-            </span>
-            <span class="leading-none">
-                <span class="block max-w-48 text-[15px] leading-[1.1] font-extrabold tracking-tight text-navy-900 uppercase sm:text-base">{{ $_configs['name'] }}</span>
-                <span class="mt-1 block text-[10px] font-medium tracking-[0.18em] whitespace-nowrap text-slate-500 uppercase">{{ data_get($_configs, 'parish.tagline') ?: 'Gwarinpa, Abuja' }}</span>
-            </span>
+            <img
+                src="{{ $_configs['logo'] }}"
+                alt="{{ $_configs['name'] }} Logo"
+                class="max-w-16 shrink-0 object-contain"
+                onerror="this.hidden = true; this.nextElementSibling.hidden = false"
+            >
         </a>
 
         <nav aria-label="Main" class="hidden min-w-0 items-center xl:flex">

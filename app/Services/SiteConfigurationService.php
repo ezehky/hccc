@@ -42,10 +42,6 @@ class SiteConfigurationService
             // Configuration › Contact locations.
             'contact-locations' => [],
 
-            // Parish facts and settings, edited from Configuration › Parish
-            // settings. Every key starts empty; a page shows an honest empty
-            // state until it is supplied.
-            'parish' => [],
             'timezone' => config('app.timezone'),
             'logo' => null,
             'logo-dark' => null,
@@ -196,6 +192,36 @@ class SiteConfigurationService
                     ],
                 ])
                 ->toArray(),
+
+            // Parish facts and settings, edited from Configuration › Parish
+            // settings. Every key starts empty; a page shows an honest empty
+            // state until it is supplied.
+            'parish' => [
+                'tagline' => 'Gwarinpa II, Abuja',
+                'welcome' => 'A vibrant Catholic community, rooted in Christ, committed to faith, service and a brighter tomorrow.',
+                'about_intro' => 'Holy Cross Catholic Church is a parish community in Gwarinpa, Abuja.',
+                'mission' => '',
+                'archdiocese' => '',
+                'address' => '',
+                'directions' => '',
+                'phone' => '',
+                'email' => '',
+                'accessibility_contact' => '',
+                'catechist_contact' => '',
+                'catechist_note' => '',
+                'office_services' => '',
+                'confession_times' => '',
+                'sick_call' => '',
+                'livestream_url' => '',
+                'hero_image' => '',
+                'bank' => ['bank_name' => '', 'account_name' => '', 'account_number' => ''],
+                'socials' => ['facebook' => '', 'instagram' => '', 'youtube' => ''],
+                'liturgy' => [
+                    'readings' => ['label' => '', 'url' => '', 'note' => ''],
+                    'saints' => ['label' => '', 'url' => '', 'note' => ''],
+                    'calendar' => ['label' => '', 'url' => '', 'note' => ''],
+                ],
+            ],
         ];
     }
 

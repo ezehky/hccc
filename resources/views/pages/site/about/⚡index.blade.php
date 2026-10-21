@@ -44,9 +44,10 @@ new #[Layout('layouts::site')] class extends Component
     </x-parish.page-intro>
 
     <div class="space-y-14 py-12">
-        @if (filled(data_get($_configs, 'parish.mission')))
+        @if (kSiteConfig('parish.mission'))
             <x-parish.section :title="__('Our mission')">
-                <div class="max-w-3xl text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300">{{ data_get($_configs, 'parish.mission') }}</div>
+                <div class="max-w-3xl text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300">
+                    {{ kSiteConfig('parish.mission') }}</div>
             </x-parish.section>
         @endif
 
