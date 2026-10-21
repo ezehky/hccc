@@ -21,6 +21,28 @@ trait WithEnumHelpers
     }
 
     /**
+     * The case a spreadsheet cell names, by its value or its label, ignoring case
+     * and surrounding space - an export writes the label, and a person editing
+     * the file may type either. Null for a blank cell or one that names no case.
+     */
+    public static function fromCell(mixed $cell): ?static
+    {
+        $text = mb_strtolower(trim((string) $cell));
+
+        if ($text === '') {
+            return null;
+        }
+
+        foreach (self::cases() as $case) {
+            if (mb_strtolower((string) $case->value) === $text || mb_strtolower($case->label()) === $text) {
+                return $case;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Build a [value => label] array of enum cases.
      *
      * @param  string[]  $values  Case values to include, or to leave out.

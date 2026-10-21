@@ -61,6 +61,29 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Daily readings feed
+    |--------------------------------------------------------------------------
+    |
+    | The readings, saint and Gospel commentary are fetched from Evangelizo once
+    | a day for the days ahead, and credited on the readings page. A day the
+    | parish has entered or saved by hand is never touched by the feed. "lang"
+    | is Evangelizo's own code - AM is English (USCCB translation).
+    |
+    | "publish" puts a fetched day live straight away; off, it waits as a draft
+    | for somebody to read and publish it.
+    |
+    */
+
+    'liturgy_feed' => [
+        'enabled' => (bool) env('PARISH_LITURGY_FEED', true),
+        'url' => env('PARISH_LITURGY_FEED_URL', 'https://feed.evangelizo.org/v2/reader.php'),
+        'lang' => env('PARISH_LITURGY_FEED_LANG', 'AM'),
+        'days_ahead' => (int) env('PARISH_LITURGY_FEED_DAYS', 7),
+        'publish' => (bool) env('PARISH_LITURGY_FEED_PUBLISH', true),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Receipts
     |--------------------------------------------------------------------------
     */

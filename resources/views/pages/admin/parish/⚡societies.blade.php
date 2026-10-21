@@ -1,13 +1,20 @@
 <?php
 
+use App\Enums\ActivityActionEnum;
+use App\Enums\GateAccessEnum;
 use App\Enums\SocietyGroupEnum;
 use App\Models\Society;
+use App\Services\ActivityLogService;
+use App\Services\ExportService;
+use App\Services\SocietyService;
+use App\Traits\WithFileImport;
 use App\Traits\WithRecordEditor;
+use Flux\Flux;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Societies. Each society's roll and executive are on its own members screen,
@@ -17,7 +24,11 @@ use Livewire\Component;
  */
 new class extends Component
 {
-    use WithRecordEditor;
+    // Both traits carry WithFormResponseMessage; the editor's field names are
+    // the ones this page's form needs.
+    use WithFileImport, WithRecordEditor {
+        WithRecordEditor::validationAttributes insteadof WithFileImport;
+    }
 
     public function mount(): void
     {
@@ -51,34 +62,69 @@ new class extends Component
 
     protected function editorRules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:190'],
-            'society_group' => ['required', Rule::enum(SocietyGroupEnum::class)],
-            'summary' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:5000'],
-            'meeting_schedule' => ['nullable', 'string', 'max:255'],
-            'public_contact' => ['nullable', 'string', 'max:500'],
-            'image' => ['nullable', 'string', 'max:500'],
-            'flow_order' => ['required', 'integer', 'min:0'],
-            'status' => ['boolean'],
-        ];
+        return app(SocietyService::class)->formRules();
     }
 
     protected function editorBeforeSave(Model $record, bool $creating): void
     {
-        $record->slug = $record->slug ?: kSlug($record->name).'-'.substr(md5(uniqid()), 0, 4);
+        $record->slug = app(SocietyService::class)->slugFor($record);
     }
 
     protected function afterEditorChange(): void
     {
         unset($this->societies);
     }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // SPREADSHEET
+
+    /**
+     * The directory as a CSV. Public details and a roll count only - see
+     * SocietyService::spreadsheetRows() for why the roll itself stays put.
+     */
+    public function export(): ?Response
+    {
+        $this->checkGate(GateAccessEnum::VIEW, 'You do not have access to export societies.');
+
+        $service = app(SocietyService::class);
+        $rows = $service->spreadsheetRows();
+
+        app(ActivityLogService::class)->logActivity(ActivityActionEnum::EXPORT, ' '.number_format($rows->count()).' societies as CSV');
+
+        return app(ExportService::class)->download('societies', $service->spreadsheetHeaders(), $rows);
+    }
+
+    protected function importColumns(): array
+    {
+        return ['name'];
+    }
+
+    protected function importSubject(): string
+    {
+        return 'societies';
+    }
+
+    protected function importRow(array $row, int $line): bool
+    {
+        return app(SocietyService::class)->importRow($row);
+    }
+
+    protected function afterImport(): void
+    {
+        unset($this->societies);
+
+        if ($this->importSkipped === []) {
+            Flux::modal('importModal')->close();
+        }
+    }
 };
 ?>
 
 <div class="space-y-6">
     <flux:card class="space-y-4">
-        <div class="flex justify-end">
+        <div class="flex justify-end gap-2">
+            <flux:button icon="arrow-down-tray" wire:click="export">{{ __('Export') }}</flux:button>
+            <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="filled" icon="arrow-up-tray" wire:click="startImport">{{ __('Import') }}</x-dashboard.gate.button>
             <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="primary" icon="plus" wire:click="create">{{ __('Add society') }}</x-dashboard.gate.button>
         </div>
         <flux:table>
@@ -113,6 +159,10 @@ new class extends Component
             </flux:table.rows>
         </flux:table>
     </flux:card>
+
+    <x-dashboard.import-modal :heading="__('Import societies')" :skipped="$importSkipped">
+        {{ __('Columns headed name, and optionally category, summary, description, meeting schedule, public contact, order and status (Active or Inactive). A society already in the directory is matched by name and takes only the cells you filled in. Members and officers are never imported - they are kept on each society’s own screen.') }}
+    </x-dashboard.import-modal>
 
     <flux:modal name="recordModal" class="md:w-2xl">
         <form wire:submit="save" class="space-y-4">

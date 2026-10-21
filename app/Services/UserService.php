@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ActivityActionEnum;
 use App\Enums\SocialHandleEnum;
 use App\Enums\UserTypeEnum;
+use App\Models\Image;
 use App\Models\NotificationType;
 use App\Models\Policy;
 use App\Models\User;
@@ -92,6 +93,43 @@ class UserService
      *
      * @param  array<string, string|null>  $socials  Keyed by SocialHandleEnum value.
      */
+    /**
+     * Point the account's profile photo at one of its own library images, or
+     * take it away with null.
+     *
+     * The photo is a library image rather than a file of its own, so it counts
+     * against the same quota and is held by the same delete guard: the library
+     * refuses to delete an image while it is somebody's photo. Only the account's
+     * own upload qualifies - a picture from the parish library on somebody's
+     * profile is wearing somebody else's face. Answers an error sentence, or null.
+     */
+    public function updateAvatar(User $user, ?Image $image): ?string
+    {
+        if ($image && $image->user_id !== $user->id) {
+            return 'Choose a photo you uploaded yourself.';
+        }
+
+        $path = $image?->file_path;
+
+        if ($user->avatar === $path) {
+            return null;
+        }
+
+        $user->avatar = $path;
+        $user->save();
+
+        app(ImageLibraryService::class)->syncSingle($image, $user, 'avatar');
+
+        app(ActivityLogService::class)->logActivity(
+            ActivityActionEnum::SETTINGS_UPDATE,
+            $image ? "Changed the profile photo for {$user->name}." : "Removed the profile photo for {$user->name}.",
+            model: $user,
+            prefixDescription: false,
+        );
+
+        return null;
+    }
+
     public function updateAuthorProfile(User $user, ?string $bio, array $socials, ?string $work = null): bool
     {
         $profile = UserProfile::query()->firstOrNew(['user_id' => $user->id]);

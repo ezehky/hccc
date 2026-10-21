@@ -198,6 +198,13 @@ class AccountDeletionService
     public function anonymize(User $user): void
     {
         DB::transaction(function () use ($user) {
+            // A profile photo is a library image: its row and its usage go with
+            // the file, or the library keeps pointing at a picture that is gone.
+            if ($user->avatar) {
+                app(ImageLibraryService::class)->detach($user, 'avatar');
+                $user->images()->where('file_path', $user->avatar)->delete();
+            }
+
             kDeleteFile($user->avatar);
 
             $user->forceFill([

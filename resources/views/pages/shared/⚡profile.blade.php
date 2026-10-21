@@ -2,6 +2,7 @@
 
 use App\Enums\ActivityActionEnum;
 use App\Enums\SocialHandleEnum;
+use App\Models\Image;
 use App\Models\User;
 use App\Services\AccountOtpService;
 use App\Services\ActivityLogService;
@@ -11,6 +12,7 @@ use App\Services\ImpersonationService;
 use App\Traits\WithFormResponseMessage;
 use App\Traits\WithPasswordTools;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 new class extends Component
@@ -79,6 +81,68 @@ new class extends Component
     public function socialPlatforms(): array
     {
         return SocialHandleEnum::profiles();
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // PROFILE PHOTO
+
+    /**
+     * Open the image library for the photo. Its upload tab files a new picture
+     * into this account's own library, so a photo taken today and one uploaded
+     * last year are chosen the same way.
+     */
+    public function changePhoto(): void
+    {
+        $this->refuseWhileImpersonating();
+
+        $this->dispatch('open-image-picker', slot: 'avatar', multiple: false, max: 1, selected: []);
+    }
+
+    /**
+     * The picker's answer. It speaks to every listener, so only the slot this
+     * screen opened is acted on.
+     *
+     * @param  array<int, int>  $ids
+     */
+    #[On('imagesSelected')]
+    public function photoPicked(array $ids, array $urls = [], ?string $slot = null): ?bool
+    {
+        if ($slot !== 'avatar') {
+            return null;
+        }
+
+        $this->refuseWhileImpersonating();
+
+        $image = Image::query()->find($ids[0] ?? null);
+
+        $this->respondError('That image is no longer in the library.', if: ! $image);
+
+        $error = app(UserService::class)->updateAvatar($this->user, $image);
+
+        $this->respondError((string) $error, if: $error !== null);
+
+        return $this->respondSuccess('Your profile photo has been changed.');
+    }
+
+    public function removePhoto(): bool
+    {
+        $this->refuseWhileImpersonating();
+
+        app(UserService::class)->updateAvatar($this->user, null);
+
+        return $this->respondSuccess('Your profile photo has been removed.');
+    }
+
+    /**
+     * A photo is the account holder's to choose. An administrator viewing the
+     * site as a member sees it and cannot change it, as with the password.
+     */
+    private function refuseWhileImpersonating(): void
+    {
+        $this->respondError(
+            'You cannot change a profile photo while viewing the site as somebody else.',
+            if: app(ImpersonationService::class)->isImpersonating(),
+        );
     }
 
     public function saveAuthorProfile(): bool
@@ -224,10 +288,16 @@ new class extends Component
     <flux:card class="space-y-6">
         <div class="flex items-center gap-4">
             <div class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-slate-100 ring-2 ring-white dark:bg-slate-800 dark:ring-slate-700">
-                <img src="{{ kSafeImage($user->avatar, 'user') }}" alt="{{ $user->name }}" class="size-full object-cover" />
+                <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="size-full object-cover" />
             </div>
             <div>
                 <flux:heading size="lg">{{ $user->name }}</flux:heading>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    <flux:button size="sm" icon="camera" wire:click="changePhoto">{{ $user->avatar ? __('Change photo') : __('Add a photo') }}</flux:button>
+                    @if ($user->avatar)
+                        <flux:button size="sm" variant="ghost" wire:click="removePhoto" wire:confirm="{{ __('Remove your profile photo? It stays in your image library.') }}">{{ __('Remove') }}</flux:button>
+                    @endif
+                </div>
                 <div class="mt-1 flex flex-wrap gap-1.5">
                     <flux:badge size="sm" :color="$user->user_type->isAdmin() ? 'lime' : 'sky'">
                         {{ $user->user_type->label() }}
@@ -353,4 +423,6 @@ new class extends Component
         <livewire:livewire.account.two-factor />
         <livewire:livewire.account.passkeys />
     @endunless
+
+    <livewire:livewire.library.image-picker />
 </div>

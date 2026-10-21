@@ -154,7 +154,7 @@ Use `<x-form.file-field>` for non-image uploads.
 | Content | `path:` | Named? |
 | --- | --- | --- |
 | Site config (logo, favicon) | `site-config` | yes — `site-logo`, `site-favicon` |
-| User avatars | `avatars` | no — random name |
+| User avatars | no upload of its own — a library image under `library/{user id}`. The profile screen opens the image picker (whose upload tab files into the account's library) and `UserService::updateAvatar()` stores the image's `file_path` in `users.avatar` and records an `avatar` usage, so the library will not delete a photo in use. Only the account's own image qualifies. Show it with `$user->avatarUrl()`, which also handles a social sign-in's full URL | n/a |
 | Transaction evidence | `evidence` | no |
 | Curriculum imports | temp, deleted after processing | n/a |
 

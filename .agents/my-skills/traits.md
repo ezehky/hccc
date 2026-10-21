@@ -29,6 +29,20 @@ need the same state and the same handful of methods — a shared modal, a
 shared editor, a shared set of guards. Name it `With{Capability}` and follow the rules
 below.
 
+`WithFileImport` beside `WithRecordEditor` (the societies and zones screens): both
+bring `WithFormResponseMessage`, and the editor overrides `validationAttributes()`, so
+PHP refuses the pair until the page says which wins. The editor's does:
+
+```php
+use WithFileImport, WithRecordEditor {
+    WithRecordEditor::validationAttributes insteadof WithFileImport;
+}
+```
+
+The import's per-row write belongs to the record's service (`SocietyService::importRow()`,
+`ZoneService::importRow()`), with the export's columns beside it, so a file goes out and
+back in through one definition. The page's `importRow()` is one line.
+
 ### Composition order at the `use` line
 
 Project traits, alphabetical-ish, with Livewire traits first where both appear:

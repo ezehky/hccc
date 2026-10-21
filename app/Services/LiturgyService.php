@@ -8,6 +8,10 @@ use App\Enums\LiturgySourceEnum;
 use App\Models\LiturgicalDay;
 use App\Traits\WithRichTextSanitizer;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 /**
@@ -96,5 +100,212 @@ class LiturgyService
         }
 
         $day->content_source = LiturgySourceEnum::MANUAL;
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // THE READINGS FEED
+
+    /**
+     * The feed's pieces for one day: the column each fills, and the reader's
+     * type and content codes. Evangelizo answers each piece on its own request.
+     */
+    private const FEED_PARTS = [
+        'title' => ['liturgic_t', null],
+        'saint_name' => ['saint', null],
+        'reflection' => ['comment', null],
+        'reflection_author' => ['comment_a', null],
+        'first_reading' => ['reading_st', 'FR'],
+        'first_reading_text' => ['reading', 'FR'],
+        'psalm' => ['reading_st', 'PS'],
+        'psalm_text' => ['reading', 'PS'],
+        'second_reading' => ['reading_st', 'SR'],
+        'second_reading_text' => ['reading', 'SR'],
+        'gospel' => ['reading_st', 'GSP'],
+        'gospel_text' => ['reading', 'GSP'],
+    ];
+
+    /**
+     * Fill one date from the Evangelizo feed.
+     *
+     * A day the parish entered, or saved by hand after a fetch, is never touched:
+     * the feed only ever writes a missing day, or - with $refresh - a day it wrote
+     * itself. Nothing is saved unless every piece came back, so a timeout halfway
+     * through cannot leave a day with a Gospel and no title.
+     *
+     * Answers what happened, for the command to report: fetched, refreshed, kept
+     * (the day was already there), empty (the feed has nothing for the date) or
+     * failed.
+     */
+    public function fetchFromFeed(string $date, bool $refresh = false): string
+    {
+        $existing = LiturgicalDay::query()->onDate($date)->first();
+
+        if ($existing && (! $existing->content_source->isFetched() || ! $refresh)) {
+            return 'kept';
+        }
+
+        $pieces = $this->requestFeed($date);
+
+        if ($pieces === null) {
+            return 'failed';
+        }
+
+        if (blank($pieces['title'])) {
+            return 'empty';
+        }
+
+        $day = $existing ?? new LiturgicalDay([
+            'liturgical_date' => $date,
+            'status' => (bool) config('parish.liturgy_feed.publish', true),
+        ]);
+
+        $day->fill([
+            'title' => mb_substr($this->feedText($pieces['title']), 0, 190),
+            // The feed names the celebration but carries neither its rank nor its
+            // colour. Both are read off the title and the season, which is right
+            // for the ordinary run of days; a feast in a different colour is
+            // corrected by saving the day by hand, which makes it the parish's own.
+            'day_rank' => $this->rankFromTitle($pieces['title']),
+            'liturgical_colour' => $this->colourFromTitle($pieces['title']),
+            'saint_name' => $this->saintsFrom($pieces['saint_name']),
+            'reflection' => $this->feedHtml($pieces['reflection']),
+            'reflection_author' => mb_substr($this->feedText($pieces['reflection_author']), 0, 190) ?: null,
+            'content_source' => LiturgySourceEnum::EVANGELIZO,
+        ]);
+
+        foreach (['first_reading', 'psalm', 'second_reading', 'gospel'] as $reading) {
+            $day->{$reading} = mb_substr($this->feedText($pieces[$reading]), 0, 120) ?: null;
+            $day->{$reading.'_text'} = $this->feedHtml($pieces[$reading.'_text']);
+        }
+
+        $day->save();
+
+        return $existing ? 'refreshed' : 'fetched';
+    }
+
+    /**
+     * Every piece of one day, keyed by the column it fills, or null when any
+     * request failed. The pieces go out together rather than one after another.
+     *
+     * @return array<string, string>|null
+     */
+    private function requestFeed(string $date): ?array
+    {
+        $url = (string) config('parish.liturgy_feed.url');
+        $lang = (string) config('parish.liturgy_feed.lang', 'AM');
+        $feedDate = str_replace('-', '', $date);
+
+        $responses = Http::pool(fn (Pool $pool) => collect(self::FEED_PARTS)
+            ->map(fn (array $part, string $column) => $pool->as($column)->timeout(15)->get($url, array_filter([
+                'date' => $feedDate,
+                'type' => $part[0],
+                'lang' => $lang,
+                'content' => $part[1],
+            ])))
+            ->all());
+
+        $pieces = [];
+
+        foreach (array_keys(self::FEED_PARTS) as $column) {
+            $response = $responses[$column] ?? null;
+
+            if (! $response instanceof Response || ! $response->successful()) {
+                Log::channel('ezeh')->warning('Readings feed request failed', [
+                    'date' => $date,
+                    'piece' => $column,
+                    'error' => $response instanceof \Throwable ? $response->getMessage() : $response?->status(),
+                ]);
+
+                return null;
+            }
+
+            $pieces[$column] = trim($response->body());
+        }
+
+        return $pieces;
+    }
+
+    /**
+     * A one-line piece - a title, a citation, an author - as plain text.
+     */
+    private function feedText(string $piece): string
+    {
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($piece), ENT_QUOTES | ENT_HTML5)));
+    }
+
+    /**
+     * A reading or the commentary, as stored rich text. The feed sends plain text
+     * with line breaks, sometimes with a link or a <br> of its own; either way it
+     * goes through the same sanitiser as anything an editor types. The copyright
+     * line the feed appends to each reading is kept: it is the attribution. The
+     * "subscribe here" line after it is the feed's advert, not ours, and goes.
+     */
+    private function feedHtml(string $piece): ?string
+    {
+        $piece = preg_replace('/(<br\s*\/?>\s*)*To receive the Gospel every morning.*$/is', '', $piece);
+        $piece = preg_replace('/(<br\s*\/?>\s*){2,}(Copyright)/i', '<br />$2', $piece);
+
+        // A reading the day does not have - the second reading on a weekday -
+        // still comes back carrying the copyright line, and nothing else.
+        $words = trim(html_entity_decode(strip_tags(preg_replace('/Copyright\s*©.*$/is', '', $piece)), ENT_QUOTES | ENT_HTML5));
+
+        if ($words === '') {
+            return null;
+        }
+
+        $html = preg_match('/<(br|p)\b/i', $piece)
+            ? $piece
+            : '<p>'.nl2br(trim($piece)).'</p>';
+
+        return $this->sanitize($html);
+    }
+
+    /**
+     * The saints of the day. The feed sends each as a link to its own page, with
+     * any saint it has no page for as bare text after them; the names are kept and
+     * the links are not.
+     */
+    private function saintsFrom(string $piece): ?string
+    {
+        preg_match_all('/<a\b[^>]*>(.*?)<\/a>/is', $piece, $links);
+
+        $names = collect($links[1])
+            ->push(preg_replace('/<a\b[^>]*>.*?<\/a>/is', '', $piece))
+            ->map(fn (string $name) => $this->feedText($name))
+            ->filter()
+            ->implode('; ');
+
+        return $names === '' ? null : mb_substr($names, 0, 190);
+    }
+
+    /**
+     * Whole words only: "Lent" must not match a St Valentine.
+     */
+    private function titleSays(string $title, string $words): bool
+    {
+        return (bool) preg_match('/\b('.$words.')\b/iu', $title);
+    }
+
+    private function rankFromTitle(string $title): LiturgicalRankEnum
+    {
+        return match (true) {
+            $this->titleSays($title, 'solemnity') => LiturgicalRankEnum::SOLEMNITY,
+            $this->titleSays($title, 'sunday') => LiturgicalRankEnum::SUNDAY,
+            $this->titleSays($title, 'feast') => LiturgicalRankEnum::FEAST,
+            $this->titleSays($title, 'optional memorial') => LiturgicalRankEnum::OPTIONAL_MEMORIAL,
+            $this->titleSays($title, 'memorial') => LiturgicalRankEnum::MEMORIAL,
+            default => LiturgicalRankEnum::WEEKDAY,
+        };
+    }
+
+    private function colourFromTitle(string $title): LiturgicalColourEnum
+    {
+        return match (true) {
+            $this->titleSays($title, 'palm sunday|good friday|pentecost') => LiturgicalColourEnum::RED,
+            $this->titleSays($title, 'gaudete|laetare') => LiturgicalColourEnum::ROSE,
+            $this->titleSays($title, 'advent|lent|ash wednesday') => LiturgicalColourEnum::VIOLET,
+            $this->titleSays($title, 'easter|christmas|octave') => LiturgicalColourEnum::WHITE,
+            default => LiturgicalColourEnum::GREEN,
+        };
     }
 }

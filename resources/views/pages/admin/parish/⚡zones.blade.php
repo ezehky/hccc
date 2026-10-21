@@ -1,11 +1,19 @@
 <?php
 
+use App\Enums\ActivityActionEnum;
+use App\Enums\GateAccessEnum;
 use App\Models\Zone;
+use App\Services\ActivityLogService;
+use App\Services\ExportService;
+use App\Services\ZoneService;
+use App\Traits\WithFileImport;
 use App\Traits\WithRecordEditor;
+use Flux\Flux;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Parish zones. Renaming one does not rewrite history - every payment kept the
@@ -13,7 +21,11 @@ use Livewire\Component;
  */
 new class extends Component
 {
-    use WithRecordEditor;
+    // Both traits carry WithFormResponseMessage; the editor's field names are
+    // the ones this page's form needs.
+    use WithFileImport, WithRecordEditor {
+        WithRecordEditor::validationAttributes insteadof WithFileImport;
+    }
 
     public function mount(): void
     {
@@ -44,28 +56,69 @@ new class extends Component
 
     protected function editorRules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:255'],
-            'status' => ['boolean'],
-        ];
+        return app(ZoneService::class)->formRules();
     }
 
     protected function editorBeforeSave(Model $record, bool $creating): void
     {
-        $record->slug = $record->slug ?: kSlug($record->name).'-'.substr(md5(uniqid()), 0, 4);
+        $record->slug = app(ZoneService::class)->slugFor($record);
     }
 
     protected function afterEditorChange(): void
     {
         unset($this->zones);
     }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // SPREADSHEET
+
+    /**
+     * The zone list as a CSV - names, descriptions, status and how many members
+     * each holds. Never the members themselves.
+     */
+    public function export(): ?Response
+    {
+        $this->checkGate(GateAccessEnum::VIEW, 'You do not have access to export zones.');
+
+        $service = app(ZoneService::class);
+        $rows = $service->spreadsheetRows();
+
+        app(ActivityLogService::class)->logActivity(ActivityActionEnum::EXPORT, ' '.number_format($rows->count()).' zones as CSV');
+
+        return app(ExportService::class)->download('zones', $service->spreadsheetHeaders(), $rows);
+    }
+
+    protected function importColumns(): array
+    {
+        return ['name'];
+    }
+
+    protected function importSubject(): string
+    {
+        return 'zones';
+    }
+
+    protected function importRow(array $row, int $line): bool
+    {
+        return app(ZoneService::class)->importRow($row);
+    }
+
+    protected function afterImport(): void
+    {
+        unset($this->zones);
+
+        if ($this->importSkipped === []) {
+            Flux::modal('importModal')->close();
+        }
+    }
 };
 ?>
 
 <div class="space-y-6">
     <flux:card class="space-y-4">
-        <div class="flex justify-end">
+        <div class="flex justify-end gap-2">
+            <flux:button icon="arrow-down-tray" wire:click="export">{{ __('Export') }}</flux:button>
+            <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="filled" icon="arrow-up-tray" wire:click="startImport">{{ __('Import') }}</x-dashboard.gate.button>
             <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="primary" icon="plus" wire:click="create">{{ __('Add zone') }}</x-dashboard.gate.button>
         </div>
         <flux:table>
@@ -97,6 +150,10 @@ new class extends Component
             </flux:table.rows>
         </flux:table>
     </flux:card>
+
+    <x-dashboard.import-modal :heading="__('Import zones')" :skipped="$importSkipped">
+        {{ __('Columns headed name, and optionally description and status (Active or Inactive). A zone already on the list is matched by name and takes only the cells you filled in, so an exported file can be corrected and sent back up.') }}
+    </x-dashboard.import-modal>
 
     <flux:modal name="recordModal" class="modal-md">
         <form wire:submit="save" class="space-y-4">

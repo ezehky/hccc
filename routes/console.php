@@ -140,3 +140,19 @@ Schedule::command('mass:release-stale')
     ->hourly()
     ->withoutOverlapping()
     ->runInBackground();
+
+/*
+|--------------------------------------------------------------------------
+| Readings feed
+|--------------------------------------------------------------------------
+|
+| Once a day, early, for the days ahead: each run fills the days the parish
+| has not entered, and a day that failed yesterday is simply one of today's
+| days ahead again. A day saved by hand is never fetched over.
+|
+*/
+
+Schedule::command('liturgy:fetch')
+    ->dailyAt('02:30')
+    ->withoutOverlapping()
+    ->runInBackground();

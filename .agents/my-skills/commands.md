@@ -35,6 +35,7 @@ class SendClassReminderCommand extends Command
 | `ProcessAccountDeletionsCommand` | `account:process-deletions` | Anonymize or remove accounts whose grace period has run out |
 | `PublishScheduledPostsCommand` | `blog:publish-scheduled` | Publish posts whose scheduled date has arrived, and tell subscribers |
 | `PruneActivityLogsCommand` | `activity:prune-logs` | Delete audit entries past the configured retention window. Does nothing until a window is set |
+| `FetchLiturgyReadingsCommand` | `liturgy:fetch` | Fill the coming days' readings, saint and commentary from Evangelizo (`config('parish.liturgy_feed')`) through `LiturgyService::fetchFromFeed()`. Never writes over a day the parish entered or saved; `--refresh` re-fetches only days the feed wrote |
 
 ### Conventions
 

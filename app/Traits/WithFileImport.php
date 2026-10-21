@@ -6,6 +6,7 @@ use App\Enums\ActivityActionEnum;
 use App\Enums\GateAccessEnum;
 use App\Services\ActivityLogService;
 use App\Services\SpreadsheetService;
+use Flux\Flux;
 use Illuminate\Validation\ValidationException;
 use Livewire\WithFileUploads;
 
@@ -56,6 +57,20 @@ trait WithFileImport
     public array $importSkipped = [];
 
     public int $importedCount = 0;
+
+    /**
+     * Open <x-dashboard.import-modal> with nothing left over from the last run.
+     * A page with a differently named modal of its own overrides this.
+     */
+    public function startImport(): void
+    {
+        $this->checkGate(GateAccessEnum::CREATE, 'You do not have access to import into this area.');
+
+        $this->reset('importFile', 'importSkipped', 'importedCount');
+        $this->resetValidation();
+
+        Flux::modal('importModal')->show();
+    }
 
     public function import(): bool
     {

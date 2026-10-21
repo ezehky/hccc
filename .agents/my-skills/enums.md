@@ -37,7 +37,12 @@ $case->boolValue();      // (bool) $this->value
 $case->color();          // 'green'|'red'|'amber'|'blue'|'zinc', from config('_setups.status-color-map')
 Enum::values();          // array of backing values
 Enum::forSelect();       // [value => label] for <option> loops
+Enum::fromCell($cell);  // the case a spreadsheet cell names, by value or label, any case; null if none
 ```
+
+An export writes `->label()`, and an import reads the cell back with `fromCell()`, so
+an exported file goes back up unchanged. A filled cell that comes back null is a row
+to refuse with a sentence, not a default to fall back to silently.
 
 `color()` reads `config('_setups.status-color-map')` keyed by `kSlug($case->name)`.
 **When you add a new status case, add its colour to `config/_setups.php`** under

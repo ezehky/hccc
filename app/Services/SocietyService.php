@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Enums\ActivityActionEnum;
 use App\Enums\GateAccessEnum;
+use App\Enums\SocietyGroupEnum;
 use App\Enums\SocietyOfficerEnum;
+use App\Enums\StatusDefault;
 use App\Enums\StatusMembership;
 use App\Models\Society;
 use App\Models\SocietyMember;
@@ -14,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
  * Who may act for which society, and every change to its roll and executive.
@@ -384,6 +387,152 @@ class SocietyService
 
             return null;
         });
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // THE DIRECTORY AS A SPREADSHEET
+
+    /**
+     * What the society form accepts. The admin editor and an imported row are
+     * held to the same rules, so a file cannot carry what the form would refuse.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    public function formRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:190'],
+            'society_group' => ['required', Rule::enum(SocietyGroupEnum::class)],
+            'summary' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'meeting_schedule' => ['nullable', 'string', 'max:255'],
+            'public_contact' => ['nullable', 'string', 'max:500'],
+            'image' => ['nullable', 'string', 'max:500'],
+            'flow_order' => ['required', 'integer', 'min:0'],
+            'status' => ['boolean'],
+        ];
+    }
+
+    /**
+     * A society's slug, made once: renaming a society keeps the slug, so its
+     * public page does not move.
+     */
+    public function slugFor(Society $society): string
+    {
+        return $society->slug ?: kSlug($society->name).'-'.substr(md5(uniqid()), 0, 4);
+    }
+
+    /**
+     * The export's columns. Every one but the roll count comes back in on
+     * import, so a file exported, corrected and sent back up round-trips.
+     *
+     * @return array<string, string>
+     */
+    public function spreadsheetHeaders(): array
+    {
+        return [
+            'name' => 'Name',
+            'category' => 'Category',
+            'summary' => 'Summary',
+            'description' => 'Description',
+            'meeting_schedule' => 'Meeting schedule',
+            'public_contact' => 'Public contact',
+            'order' => 'Order',
+            'status' => 'Status',
+            'members_on_roll' => 'Members on roll',
+        ];
+    }
+
+    /**
+     * Every society as an export row - the directory and its public details,
+     * never the roll itself. A membership list does not leave in a file that
+     * anybody with the societies screen could download.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function spreadsheetRows(): Collection
+    {
+        return Society::query()
+            ->withCount(['members as roll_count' => fn ($query) => $query->onRoll()])
+            ->inFlowOrder()
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Society $society) => [
+                'name' => $society->name,
+                'category' => $society->society_group->label(),
+                'summary' => $society->summary,
+                'description' => $society->description,
+                'meeting_schedule' => $society->meeting_schedule,
+                'public_contact' => $society->public_contact,
+                'order' => $society->flow_order,
+                'status' => $society->status->label(),
+                'members_on_roll' => $society->roll_count,
+            ]);
+    }
+
+    /**
+     * One imported row. A society is matched by name, ignoring case: a name the
+     * directory already has is updated from the cells the file filled in, and a
+     * blank cell leaves that detail as it was - so a file carrying only names and
+     * meeting times does not wipe every description. A new name becomes a new
+     * society. Answers whether anything changed.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    public function importRow(array $row): bool
+    {
+        $name = trim((string) ($row['name'] ?? ''));
+
+        if ($name === '') {
+            throw new \RuntimeException('The name is blank.');
+        }
+
+        $groupCell = $row['category'] ?? $row['society_group'] ?? null;
+        $group = SocietyGroupEnum::fromCell($groupCell);
+        if (filled($groupCell) && ! $group) {
+            throw new \RuntimeException('"'.trim((string) $groupCell).'" is not a society category.');
+        }
+
+        $status = StatusDefault::fromCell($row['status'] ?? null);
+        if (filled($row['status'] ?? null) && ! $status) {
+            throw new \RuntimeException('The status must be Active or Inactive.');
+        }
+
+        $society = Society::query()->whereRaw('lower(name) = ?', [mb_strtolower($name)])->first()
+            ?? new Society([
+                'name' => $name,
+                'society_group' => SocietyGroupEnum::SOCIETY,
+                'flow_order' => (int) Society::query()->max('flow_order') + 1,
+                'status' => StatusDefault::ACTIVE,
+            ]);
+
+        $society->fill(collect([
+            'society_group' => $group,
+            'summary' => $row['summary'] ?? null,
+            'description' => $row['description'] ?? null,
+            'meeting_schedule' => $row['meeting_schedule'] ?? null,
+            'public_contact' => $row['public_contact'] ?? null,
+            'flow_order' => $row['order'] ?? $row['flow_order'] ?? null,
+            'status' => $status,
+        ])
+            ->filter(fn ($value) => filled($value))
+            ->map(fn ($value) => \is_string($value) ? trim($value) : $value)
+            ->all());
+
+        validator([
+            ...$society->only(array_keys($this->formRules())),
+            'society_group' => $society->society_group?->value,
+            'status' => $society->status?->isActive(),
+        ], $this->formRules())->validate();
+
+        if ($society->exists && $society->isClean()) {
+            return false;
+        }
+
+        $society->slug = $this->slugFor($society);
+        $society->save();
+
+        return true;
     }
 
     protected function log(ActivityActionEnum $action, string $what, mixed $model): void
