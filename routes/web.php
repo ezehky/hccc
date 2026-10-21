@@ -38,67 +38,73 @@ Route::livewire('/unsubscribe/{user:email}', 'pages::site.unsubscribe')
 // News, reflections and homilies are the kit's blog under the parish's own
 // words. The show page refuses anything that is not live, so drafts and
 // scheduled posts are not reachable by guessing a slug.
-Route::livewire('/news', 'pages::site.blog.index')->name('blog.index');
-Route::livewire('/news/{post:slug}', 'pages::site.blog.show')->name('blog.show');
+Route::get('/news', [Site\BlogController::class, 'index'])->name('blog.index');
+Route::get('/news/{post:slug}', [Site\BlogController::class, 'show'])->name('blog.show');
 Route::redirect('/blog', '/news', 301);
 Route::get('/mass-liturgy/reflections', fn () => redirect()->route('blog.index', ['category' => 'reflections']))->name('mass.reflections');
 
 // ||||||||||||||||||||||||||||||||||||||||||||||||
 // PARISH — public pages. Every list reads published records only; a draft, a
 // submitted society notice or an unapproved bann is a 404 by direct URL too.
+//
+// A page a visitor only reads is a controller in App\Http\Controllers\Site and
+// a Blade view under resources/views/site/: crawlable, cacheable, and no
+// component round trip for a filter that is just a query string. A page the
+// visitor fills in or steps through — booking a Mass, giving, the harvest levy,
+// an appointment, the unsubscribe preferences — stays a Livewire page.
 
-Route::livewire('/about', 'pages::site.about.index')->name('about');
-Route::livewire('/about/history', 'pages::site.about.history')->name('about.history');
-Route::livewire('/about/clergy', 'pages::site.about.clergy')->defaults('group', 'current')->name('about.clergy');
-Route::livewire('/about/leadership-history', 'pages::site.about.clergy')->defaults('group', 'past')->name('about.leadership-history');
+Route::get('/about', [Site\AboutController::class, 'index'])->name('about');
+Route::get('/about/history', [Site\AboutController::class, 'history'])->name('about.history');
+Route::get('/about/clergy', [Site\AboutController::class, 'clergy'])->defaults('group', 'current')->name('about.clergy');
+Route::get('/about/leadership-history', [Site\AboutController::class, 'clergy'])->defaults('group', 'past')->name('about.leadership-history');
 
-Route::livewire('/mass-liturgy', 'pages::site.mass.index')->name('mass');
-Route::livewire('/mass-liturgy/times', 'pages::site.mass.times')->name('mass.times');
-Route::livewire('/mass-liturgy/readings', 'pages::site.mass.resource')->defaults('topic', 'readings')->name('mass.readings');
-Route::livewire('/mass-liturgy/saints', 'pages::site.mass.resource')->defaults('topic', 'saints')->name('mass.saints');
-Route::livewire('/mass-liturgy/calendar', 'pages::site.mass.resource')->defaults('topic', 'calendar')->name('mass.calendar');
+Route::get('/mass-liturgy', [Site\MassController::class, 'index'])->name('mass');
+Route::get('/mass-liturgy/times', [Site\MassController::class, 'times'])->name('mass.times');
+Route::get('/mass-liturgy/readings', [Site\MassController::class, 'resource'])->defaults('topic', 'readings')->name('mass.readings');
+Route::get('/mass-liturgy/saints', [Site\MassController::class, 'resource'])->defaults('topic', 'saints')->name('mass.saints');
+Route::get('/mass-liturgy/calendar', [Site\MassController::class, 'resource'])->defaults('topic', 'calendar')->name('mass.calendar');
 
 // Booking needs an account: the draft survives sign-in in the session, and
 // a booking can then only ever be read back by the person who made it.
 Route::livewire('/mass-intentions/book', 'pages::site.mass.book')->name('mass.book');
 
-Route::livewire('/sacraments', 'pages::site.sacraments.index')->name('sacraments');
-Route::livewire('/sacraments/{sacrament}', 'pages::site.sacraments.show')->name('sacraments.show');
-Route::livewire('/marriage-banns', 'pages::site.banns')->name('banns');
+Route::get('/sacraments', [Site\SacramentController::class, 'index'])->name('sacraments');
+Route::get('/sacraments/{sacrament}', [Site\SacramentController::class, 'show'])->name('sacraments.show');
+Route::get('/marriage-banns', [Site\SacramentController::class, 'banns'])->name('banns');
 
-Route::livewire('/parish-life', 'pages::site.parish-life')->name('parish-life');
-Route::livewire('/announcements', 'pages::site.notices.index')->name('notices');
-Route::livewire('/announcements/{slug}', 'pages::site.notices.show')->name('notices.show');
-Route::livewire('/events', 'pages::site.events.index')->name('events');
-Route::livewire('/events/{event:slug}', 'pages::site.events.show')->name('events.show');
-Route::livewire('/calendar', 'pages::site.calendar')->name('calendar');
-Route::livewire('/vacancies', 'pages::site.vacancies.index')->name('vacancies');
-Route::livewire('/vacancies/{vacancy:slug}', 'pages::site.vacancies.show')->name('vacancies.show');
+Route::get('/parish-life', [Site\ParishLifeController::class, 'index'])->name('parish-life');
+Route::get('/announcements', [Site\NoticeController::class, 'index'])->name('notices');
+Route::get('/announcements/{slug}', [Site\NoticeController::class, 'show'])->name('notices.show');
+Route::get('/events', [Site\EventController::class, 'index'])->name('events');
+Route::get('/events/{event:slug}', [Site\EventController::class, 'show'])->name('events.show');
+Route::get('/calendar', [Site\ParishLifeController::class, 'calendar'])->name('calendar');
+Route::get('/vacancies', [Site\VacancyController::class, 'index'])->name('vacancies');
+Route::get('/vacancies/{vacancy:slug}', [Site\VacancyController::class, 'show'])->name('vacancies.show');
 
-Route::livewire('/societies', 'pages::site.societies.index')->name('societies');
-Route::livewire('/societies/{society:slug}', 'pages::site.societies.show')->name('societies.show');
+Route::get('/societies', [Site\SocietyController::class, 'index'])->name('societies');
+Route::get('/societies/{society:slug}', [Site\SocietyController::class, 'show'])->name('societies.show');
 
-Route::livewire('/harvest', 'pages::site.harvest.year')->name('harvest');
-Route::livewire('/harvest/archive', 'pages::site.harvest.archive')->name('harvest.archive');
-Route::livewire('/harvest/{harvestYear}', 'pages::site.harvest.year')->name('harvest.year')->whereNumber('harvestYear');
-Route::livewire('/harvest/{harvestYear}/activities/{slug}', 'pages::site.harvest.activity')->name('harvest.activity')->whereNumber('harvestYear');
+Route::get('/harvest', [Site\HarvestController::class, 'year'])->name('harvest');
+Route::get('/harvest/archive', [Site\HarvestController::class, 'archive'])->name('harvest.archive');
+Route::get('/harvest/{harvestYear}', [Site\HarvestController::class, 'year'])->name('harvest.year')->whereNumber('harvestYear');
+Route::get('/harvest/{harvestYear}/activities/{slug}', [Site\HarvestController::class, 'activity'])->name('harvest.activity')->whereNumber('harvestYear');
 Route::livewire('/harvest/{harvestYear}/levy', 'pages::site.harvest.levy')->name('harvest.levy')->whereNumber('harvestYear');
 
-Route::livewire('/projects', 'pages::site.projects.index')->name('projects');
-Route::livewire('/projects/{project:slug}', 'pages::site.projects.show')->name('projects.show');
+Route::get('/projects', [Site\ProjectController::class, 'index'])->name('projects');
+Route::get('/projects/{project:slug}', [Site\ProjectController::class, 'show'])->name('projects.show');
 Route::livewire('/give', 'pages::site.give')->name('give');
 
-Route::livewire('/catechist-office', 'pages::site.offices.catechist')->name('catechist-office');
-Route::livewire('/parish-office', 'pages::site.offices.parish')->name('parish-office');
+Route::get('/catechist-office', [Site\OfficeController::class, 'catechist'])->name('catechist-office');
+Route::get('/parish-office', [Site\OfficeController::class, 'parish'])->name('parish-office');
 Route::livewire('/appointments/book', 'pages::site.offices.book')->name('appointments.book');
 
-Route::livewire('/gallery', 'pages::site.gallery.index')->name('gallery');
-Route::livewire('/gallery/{folder}', 'pages::site.gallery.show')->name('gallery.show');
-Route::livewire('/videos', 'pages::site.videos')->name('videos');
+Route::get('/gallery', [Site\GalleryController::class, 'index'])->name('gallery');
+Route::get('/gallery/{folder}', [Site\GalleryController::class, 'show'])->name('gallery.show');
+Route::get('/videos', [Site\GalleryController::class, 'videos'])->name('videos');
 
-Route::livewire('/contact', 'pages::site.contact')->name('contact');
-Route::livewire('/faq', 'pages::site.faq')->name('faq');
-Route::livewire('/search', 'pages::site.search')->name('search');
+Route::get('/contact', [Site\PageController::class, 'contact'])->name('contact');
+Route::get('/faq', [Site\PageController::class, 'faq'])->name('faq');
+Route::get('/search', [Site\PageController::class, 'search'])->name('search');
 
 // Authentication Routes
 Route::middleware('guest')->group(function (): void {

@@ -85,12 +85,17 @@ test('the readings page steps by day and lists a week', function () {
     rosaryDay();
     rosaryDay(['liturgical_date' => '2026-10-08', 'title' => 'Wednesday of the Twenty-Seventh Week', 'gospel' => 'Luke 11:1-4', 'saint_name' => null]);
 
-    Livewire::test('pages::site.mass.resource', ['topic' => 'readings'])
+    $this->get(route('mass.readings'))
+        ->assertOk()
         ->assertSee('Luke 10:38-42')
-        ->call('shift', 1)
-        ->assertSet('date', '2026-10-08')
-        ->assertSee('Luke 11:1-4')
-        ->call('show', 'week')
+        ->assertSee(route('mass.readings', ['date' => '2026-10-08', 'view' => 'day']));
+
+    $this->get(route('mass.readings', ['date' => '2026-10-08', 'view' => 'day']))
+        ->assertOk()
+        ->assertSee('Luke 11:1-4');
+
+    $this->get(route('mass.readings', ['date' => '2026-10-08', 'view' => 'week']))
+        ->assertOk()
         ->assertSee('Luke 10:38-42')
         ->assertSee('Luke 11:1-4');
 });
@@ -98,10 +103,11 @@ test('the readings page steps by day and lists a week', function () {
 test('saints can be searched by name', function () {
     rosaryDay();
 
-    Livewire::test('pages::site.mass.resource', ['topic' => 'saints'])
-        ->call('show', 'search')
-        ->set('q', 'Rosary')
-        ->assertSee('Our Lady of the Rosary')
-        ->set('q', 'Ignatius')
+    $this->get(route('mass.saints', ['view' => 'search', 'q' => 'Rosary']))
+        ->assertOk()
+        ->assertSee('Our Lady of the Rosary');
+
+    $this->get(route('mass.saints', ['view' => 'search', 'q' => 'Ignatius']))
+        ->assertOk()
         ->assertDontSee('Our Lady of the Rosary');
 });
