@@ -93,7 +93,12 @@ If a line does not apply, it is ✓ by default — but read it first.
 - [ ] ✓ No query, service call or `kSiteFlag()` decision in Blade — not in the page's
       view half, not in a component. The page's `#[Computed]` reads it (logic in a
       service) and passes it down as a prop
-- [ ] ✓ A public page is a `pages/site/` SFC on `layouts::site`, never `Route::view()`
+- [ ] ✓ A read-only public page is a `Site\{Section}Controller` method and a `site/` view on
+      `<x-layouts.site>`; only a page the visitor fills in (Mass booking, give, harvest
+      levy, appointments, unsubscribe) is a `pages/site/` SFC on `layouts::site`. Never
+      `Route::view()`
+- [ ] ✓ A public filter, tab or stepper is a query string — links and GET forms, the
+      controller normalising each value — and a paginator carries `->withQueryString()`
 - [ ] ✓ Computed caches are invalidated with `unset($this->name)` after writes
 - [ ] ✓ Validation is `protected function rules(): array`
 - [ ] ✓ Save path: `validate()` → fill → `respondPrimary(if: $model->isClean())` →

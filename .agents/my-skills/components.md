@@ -12,13 +12,12 @@ with `@props([...])`.
 A component is presentation. Everything it shows arrives as a prop, already
 fetched, filtered and ordered by the page that renders it. No `Model::query()`, no
 `app(SomeService::class)`, no `kSiteFlag()` switch deciding what appears: the page
-reads those in a `#[Computed]`, the logic behind the read lives in a service, and
-the component is handed the answer.
+reads those in a `#[Computed]` — or, on a read-only public page, its controller —
+the logic behind the read lives in a service, and the component is handed the answer.
 
 ```blade
-{{-- pages/site/⚡home.blade.php --}}
-<x-site.stats :stats="$this->stats" />      {{-- stats(): SiteStatsService::frontPage() --}}
-<x-site.latest-posts :posts="$this->latestPosts" />
+{{-- site/contact.blade.php, rendered by Site\PageController::contact() --}}
+<x-site.contact :locations="$locations" />   {{-- SiteConfigurationService::contactLocations() --}}
 ```
 
 What a component *may* work out for itself is how to draw what it was given — a
@@ -37,7 +36,7 @@ by the data, not by a query inside the component.
 | `site/` | Public marketing sections | `hero`, `features`, `trainings`, `cohorts`, `trainers`, `testimonials`, `faq`, `cta`, `contact`, `footer`, `navbar`, `brand`, `reveal`, `section-heading`, `empty-state`, `legal-page`, `training-card`, `cohort-card` |
 | `training/` | Cohort/class domain widgets | `cohort-card`, `cohort-status`, `cohort-actions`, `cohort-completion`, `cohort-locked-callout`, `class-session-form`, `banner-badge`, `refund-destination`, `trainer-drop-links` |
 | `finance/` | Money widgets | `withdraw-button-card`, `withdraw-modal` |
-| `layouts/` | Page shells | `base`, `email`, `site-master`, `email/theme`, `email/label-value` |
+| `layouts/` | Page shells | `base`, `email`, `site`, `email/theme`, `email/label-value` |
 | `lv/` | Embedded **Livewire** SFCs | `⚡notifications`, `⚡newsletter-form` |
 | `util/` | Small standalone widgets | `e-badge` (`<x-util.e-badge :enum="…" />`), `countdown`, `floating-actions` |
 
