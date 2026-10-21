@@ -20,6 +20,9 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->string('description')->nullable();
+
+            // Zone 2 before Zone 10: names do not sort the way the parish counts.
+            $table->unsignedInteger('flow_order')->default(0);
             $table->boolean('status')->default(StatusDefault::ACTIVE)->index();
 
             $table->timestamp('created_at')->useCurrent();

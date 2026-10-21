@@ -11,6 +11,7 @@ use App\Enums\TransactionGroupEnum;
 use App\Enums\TransactionTypeEnum;
 use App\Enums\TransactionViaEnum;
 use App\Enums\TransactionWalletEnum;
+use App\Models\BankAccount;
 use App\Models\IntentionType;
 use App\Models\MassBooking;
 use App\Models\MassOccurrence;
@@ -521,9 +522,18 @@ class MassBookingService
             ->get();
     }
 
+    /**
+     * The account a Mass offering is transferred into: the parish's account set
+     * aside for offerings, else its general one. Kept by the catechist's office.
+     */
+    public function transferAccount(): ?BankAccount
+    {
+        return app(BankAccountService::class)->forPayment(TransactionGroupEnum::MASS_OFFERING);
+    }
+
     public function transfersEnabled(): bool
     {
-        return filled(kParish('bank.account_number')) && filled(kParish('bank.bank_name'));
+        return $this->transferAccount() !== null;
     }
 
     // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||

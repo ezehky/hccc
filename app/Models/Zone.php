@@ -34,9 +34,13 @@ class Zone extends Model
 
     // Relationships
 
+    /**
+     * The parishioners who live in this zone. The zone is on the person, not on
+     * a society membership, so somebody in three societies is counted once.
+     */
     public function members(): HasMany
     {
-        return $this->hasMany(SocietyMember::class);
+        return $this->hasMany(User::class);
     }
 
     // Scopes
@@ -45,5 +49,14 @@ class Zone extends Model
     protected function active(Builder $query): void
     {
         $query->where('status', StatusDefault::ACTIVE);
+    }
+
+    /**
+     * In the parish's own order - Zone 2 before Zone 10.
+     */
+    #[Scope]
+    protected function inFlowOrder(Builder $query): void
+    {
+        $query->orderBy('flow_order')->orderBy('name');
     }
 }

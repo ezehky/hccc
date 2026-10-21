@@ -18,6 +18,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Member numbers
+    |--------------------------------------------------------------------------
+    |
+    | The prefix on every parishioner's card number: HCC-000124. Changing it
+    | after cards are printed starts a second series rather than renumbering.
+    |
+    */
+
+    'member_prefix' => env('PARISH_MEMBER_PREFIX', 'HCC'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Mass booking
     |--------------------------------------------------------------------------
     |

@@ -56,7 +56,7 @@ test('a society notice is not editable from the parish editor', function () {
 test('a society officer drafts an announcement on its own page', function () {
     $officer = userOfType(UserTypeEnum::USER, ['email_verified_at' => now()]);
     $society = Society::query()->create(['name' => 'CYON', 'slug' => 'cyon']);
-    SocietyOfficer::query()->create(['society_id' => $society->id, 'user_id' => $officer->id, 'officer_role' => SocietyOfficerEnum::SECRETARY]);
+    SocietyOfficer::query()->create(['society_id' => $society->id, 'user_id' => $officer->id, 'officer_role' => SocietyOfficerEnum::SECRETARY, 'starts_on' => now()->toDateString()]);
 
     $this->actingAs($officer);
 
@@ -76,7 +76,7 @@ test('an officer cannot reach another society\'s notice by id', function () {
     $officer = userOfType(UserTypeEnum::USER, ['email_verified_at' => now()]);
     $mine = Society::query()->create(['name' => 'CYON', 'slug' => 'cyon']);
     $theirs = Society::query()->create(['name' => 'CMO', 'slug' => 'cmo']);
-    SocietyOfficer::query()->create(['society_id' => $mine->id, 'user_id' => $officer->id, 'officer_role' => SocietyOfficerEnum::PRESIDENT]);
+    SocietyOfficer::query()->create(['society_id' => $mine->id, 'user_id' => $officer->id, 'officer_role' => SocietyOfficerEnum::PRESIDENT, 'starts_on' => now()->toDateString()]);
 
     $notice = Notice::query()->create(['society_id' => $theirs->id, 'title' => 'Theirs', 'slug' => 'theirs', 'body' => 'x']);
 

@@ -37,7 +37,7 @@ new #[Layout('layouts::site')] class extends Component
     #[Computed]
     public function committee(): Collection
     {
-        return $this->harvest?->committee()->active()->inFlowOrder()->get() ?? collect();
+        return $this->harvest?->committee()->active()->with('user:id,name')->inFlowOrder()->get() ?? collect();
     }
 
     #[Computed]
@@ -139,7 +139,7 @@ new #[Layout('layouts::site')] class extends Component
                         <p class="font-heading font-bold text-ink dark:text-white">{{ __('Harvest committee') }}</p>
                         <ul class="mt-2 space-y-1">
                             @foreach ($this->committee as $member)
-                                <li class="flex justify-between gap-3"><span>{{ $member->full_name }}</span><span class="text-right text-slate-500">{{ $member->committee_role }}</span></li>
+                                <li class="flex justify-between gap-3"><span>{{ $member->user?->name }}</span><span class="text-right text-slate-500">{{ $member->committee_role->label() }}</span></li>
                             @endforeach
                         </ul>
                     </div>

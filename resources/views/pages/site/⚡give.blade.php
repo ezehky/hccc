@@ -2,6 +2,7 @@
 
 use App\Enums\PaymentVendorEnum;
 use App\Enums\TransactionGroupEnum;
+use App\Models\BankAccount;
 use App\Models\Project;
 use App\Models\Transaction;
 use App\Services\ParishContentService;
@@ -62,9 +63,12 @@ new #[Layout('layouts::site')] class extends Component
     }
 
     #[Computed]
-    public function transfersEnabled(): bool
+    public function transferAccount(): ?BankAccount
     {
-        return filled(kParish('bank.account_number'));
+        $group = TransactionGroupEnum::tryFrom($this->purpose) ?? TransactionGroupEnum::DONATION;
+        $project = $group->isProject() ? $this->projects->firstWhere('id', $this->project_id) : null;
+
+        return app(ParishPaymentService::class)->transferAccountFor($group, [['allocatable' => $project]]);
     }
 
     protected function rules(): array
@@ -152,7 +156,7 @@ new #[Layout('layouts::site')] class extends Component
 
             <flux:input type="number" step="0.01" wire:model.live.debounce.400ms="amount" :label="__('Amount')" class="max-w-xs" badge="required" />
 
-            <x-parish.payment-fields :vendors="$this->vendors" :transfers="$this->transfersEnabled" :amount="(float) $amount" :method="$method" />
+            <x-parish.payment-fields :vendors="$this->vendors" :account="$this->transferAccount" :amount="(float) $amount" :method="$method" />
 
             <div class="flex justify-end border-t border-slate-100 pt-5 dark:border-white/5">
                 <flux:button type="submit" variant="primary" icon="heart" wire:loading.attr="disabled" wire:target="give, evidence">

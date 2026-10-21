@@ -6,6 +6,7 @@ use App\Enums\StatusMassBooking;
 use App\Enums\StatusTransaction;
 use App\Enums\TransactionViaEnum;
 use App\Enums\UserTypeEnum;
+use App\Models\BankAccount;
 use App\Models\IntentionType;
 use App\Models\MassBooking;
 use App\Models\MassOccurrence;
@@ -107,7 +108,7 @@ test('a finite capacity cannot be exceeded and nothing is partly booked', functi
 });
 
 test('a transfer booking waits for review and confirms only when the slip is approved', function () {
-    parishConfig(['bank' => ['bank_name' => 'Test Bank', 'account_number' => '0000000000']]);
+    BankAccount::query()->create(['bank_name' => 'Test Bank', 'account_name' => 'Holy Cross Parish', 'account_number' => '0000000000']);
 
     $mondays = $this->schedule->inRange('2026-10-12', '2026-10-26', [1], ['06:00']);
 

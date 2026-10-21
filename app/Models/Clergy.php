@@ -9,9 +9,14 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A priest or ordinary, current or historical.
+ *
+ * Linked to the priest's own account where he has one, and then his name, form
+ * of address and photograph are read from it. Only the clergy-specific facts -
+ * position, tenure, biography - live here.
  */
 #[Unguarded]
 class Clergy extends Model
@@ -30,9 +35,32 @@ class Clergy extends Model
 
     // Getters
 
+    /**
+     * "Rev. Fr. John Okafor". A title typed here wins over the one the account's
+     * vocation suggests, so a Monsignor or a bishop is addressed as one.
+     */
     public function displayName(): string
     {
-        return trim(($this->title ? $this->title.' ' : '').$this->full_name);
+        $title = $this->title ?: $this->user?->vocation->title();
+
+        return trim(($title ? $title.' ' : '').$this->personName());
+    }
+
+    public function personName(): string
+    {
+        return (string) ($this->user?->name ?? $this->full_name);
+    }
+
+    /**
+     * The profile photograph, else the account's avatar, else nothing.
+     */
+    public function photoUrl(): ?string
+    {
+        if ($this->image) {
+            return $this->imageUrl();
+        }
+
+        return $this->user?->avatar ? $this->user->avatarUrl() : null;
     }
 
     public function tenure(): ?string
@@ -47,6 +75,13 @@ class Clergy extends Model
     public function label(): string
     {
         return $this->displayName();
+    }
+
+    // Relationships
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     // Scopes

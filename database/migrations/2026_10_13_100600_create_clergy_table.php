@@ -16,7 +16,13 @@ return new class extends Migration
         Schema::create('clergy', function (Blueprint $table) {
             $table->id();
 
-            $table->string('full_name', 190);
+            // The priest's own account, where he has one. His name, form of address
+            // and photograph are then read from it, so the parish never keeps a
+            // second copy. A priest of the parish's past usually has no account,
+            // and is entered by name instead.
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+
+            $table->string('full_name', 190)->nullable();
             $table->string('title', 60)->nullable(); // Rev. Fr., Most Rev.
             $table->string('position', 120)->nullable(); // Parish Priest, Archbishop of Abuja
             $table->string('clergy_group', 20)->default(ClergyGroupEnum::CURRENT)->index();

@@ -90,6 +90,7 @@ class ParishContentService
     {
         return Clergy::query()
             ->active()
+            ->with('user:id,name,vocation,avatar')
             ->whereIn('clergy_group', $groups)
             ->inFlowOrder()
             ->get();

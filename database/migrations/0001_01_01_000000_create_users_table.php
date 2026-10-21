@@ -2,6 +2,7 @@
 
 use App\Enums\StatusUser;
 use App\Enums\UserTypeEnum;
+use App\Enums\VocationEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -16,7 +17,15 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('email', 50)->unique();
+
+            // The number on the parish card, and one of the three things a person
+            // signs in with. Every real account has one, made by MemberService;
+            // a newsletter-only row has none until it is claimed.
+            $table->string('member_number', 20)->nullable()->unique();
+
+            // Nullable: a child is a parishioner with no address of their own,
+            // and signs in with the member number or a phone instead.
+            $table->string('email', 50)->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
 
             // When the "verify or lose it" warning went out. The sweep counts its
@@ -34,6 +43,21 @@ return new class extends Migration
             $table->string('phone_number', 20)->nullable();
             $table->string('phone_dial_code', 8)->nullable();
             $table->string('phone_iso2', 2)->nullable();
+
+            // A state of life, not a workspace and not a role: whether somebody
+            // is a priest says nothing about what they may open. See VocationEnum.
+            $table->string('vocation', 20)->default(VocationEnum::LAITY)->index();
+
+            // Where the person lives in the parish. On the person rather than on a
+            // society membership, because somebody in three societies lives in
+            // one zone.
+            $table->foreignId('zone_id')->nullable()->constrained()->nullOnDelete();
+
+            // A seminarian (or any member) sent forth from the parish - to a
+            // seminary, a mission, another diocese. The account stays; the parish
+            // stops counting them as resident.
+            $table->timestamp('sent_forth_at')->nullable();
+            $table->string('sent_forth_to', 190)->nullable();
 
             $table->string('avatar')->nullable();
 
@@ -83,6 +107,10 @@ return new class extends Migration
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
             $table->softDeletes();
+
+            // One phone, one person: the phone is a sign-in identifier, so two
+            // accounts on the same number could not both be found by it.
+            $table->unique(['phone_dial_code', 'phone_number']);
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

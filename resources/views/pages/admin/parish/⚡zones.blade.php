@@ -24,7 +24,7 @@ new class extends Component
     #[Computed]
     public function zones(): Collection
     {
-        return Zone::query()->withCount('members')->orderBy('name')->get();
+        return Zone::query()->withCount('members')->inFlowOrder()->get();
     }
 
     protected function editorModel(): string

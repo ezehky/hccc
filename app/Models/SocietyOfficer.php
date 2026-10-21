@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\SocietyOfficerEnum;
-use App\Enums\StatusDefault;
 use App\Traits\WithDynamicModelFormatting;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -12,8 +11,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * The scoped grant behind a society dashboard. Read through SocietyService,
- * which is the only place that decides what an officer may touch.
+ * One term of one office in a society - the scoped grant behind a society
+ * dashboard. Read through SocietyService, which is the only place that decides
+ * what an officer may touch.
  */
 #[Unguarded]
 class SocietyOfficer extends Model
@@ -24,8 +24,39 @@ class SocietyOfficer extends Model
     {
         return [
             'officer_role' => SocietyOfficerEnum::class,
-            'status' => StatusDefault::class,
+            'starts_on' => 'immutable_date',
+            'ends_on' => 'immutable_date',
+            'can_manage_members' => 'boolean',
         ];
+    }
+
+    // Getters
+
+    public function label(): string
+    {
+        return $this->officer_role->label().' - '.($this->user?->name ?? '');
+    }
+
+    public function isCurrent(): bool
+    {
+        $today = kParishNow()->toDateString();
+
+        return $this->starts_on->toDateString() <= $today
+            && ($this->ends_on === null || $this->ends_on->toDateString() >= $today);
+    }
+
+    /**
+     * The roster's contact details and the add-member button. Carried by the
+     * president and the secretary; granted to anybody else by the president.
+     */
+    public function managesMembers(): bool
+    {
+        return $this->officer_role->carriesSociety() || $this->can_manage_members;
+    }
+
+    public function termLabel(): string
+    {
+        return $this->starts_on->format('M Y').' – '.($this->ends_on?->format('M Y') ?? __('present'));
     }
 
     // Relationships
@@ -40,11 +71,31 @@ class SocietyOfficer extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function appointedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'appointed_by');
+    }
+
     // Scopes
 
+    /**
+     * Terms running today, on the parish clock.
+     */
     #[Scope]
-    protected function active(Builder $query): void
+    protected function current(Builder $query): void
     {
-        $query->where('status', StatusDefault::ACTIVE);
+        $today = kParishNow()->toDateString();
+
+        $query->whereDate('starts_on', '<=', $today)
+            ->where(fn ($query) => $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', $today));
+    }
+
+    /**
+     * Terms that have ended.
+     */
+    #[Scope]
+    protected function past(Builder $query): void
+    {
+        $query->whereNotNull('ends_on')->whereDate('ends_on', '<', kParishNow()->toDateString());
     }
 }

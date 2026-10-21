@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\StatusDefault;
+use App\Enums\StatusMembership;
 use App\Traits\WithDynamicModelFormatting;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One row of a society's private roster.
+ * A person's place in one society's private roster. The person's own details
+ * live on their account; this row is only their standing here.
  */
 #[Unguarded]
 class SocietyMember extends Model
@@ -21,9 +22,17 @@ class SocietyMember extends Model
     protected function casts(): array
     {
         return [
-            'joined_on' => 'date',
-            'status' => StatusDefault::class,
+            'membership_status' => StatusMembership::class,
+            'joined_on' => 'immutable_date',
+            'left_on' => 'immutable_date',
         ];
+    }
+
+    // Getters
+
+    public function label(): string
+    {
+        return ($this->user?->name ?? '').' - '.($this->society?->name ?? '');
     }
 
     // Relationships
@@ -38,9 +47,9 @@ class SocietyMember extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function zone(): BelongsTo
+    public function movedTo(): BelongsTo
     {
-        return $this->belongsTo(Zone::class);
+        return $this->belongsTo(Society::class, 'moved_to_society_id');
     }
 
     public function addedBy(): BelongsTo
@@ -50,9 +59,12 @@ class SocietyMember extends Model
 
     // Scopes
 
+    /**
+     * Still on the roll: active or suspended.
+     */
     #[Scope]
-    protected function active(Builder $query): void
+    protected function onRoll(Builder $query): void
     {
-        $query->where('status', StatusDefault::ACTIVE);
+        $query->whereIn('membership_status', [StatusMembership::ACTIVE, StatusMembership::SUSPENDED]);
     }
 }

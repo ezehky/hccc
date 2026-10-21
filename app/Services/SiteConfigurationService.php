@@ -217,7 +217,6 @@ class SiteConfigurationService
                 'confession_times' => '',
                 'sick_call' => '',
                 'livestream_url' => '',
-                'bank' => ['bank_name' => '', 'account_name' => '', 'account_number' => ''],
                 'liturgy' => [
                     'readings' => ['label' => '', 'url' => '', 'note' => ''],
                     'saints' => ['label' => '', 'url' => '', 'note' => ''],

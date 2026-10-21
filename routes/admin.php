@@ -56,6 +56,7 @@ Route::prefix('mass')->name('mass.')->group(function () {
 Route::prefix('finance')->name('finance.')->group(function () {
     Route::livewire('/ledger', 'pages::admin.parish.ledger')->name('ledger');
     Route::livewire('/transfers', 'pages::admin.parish.transfers')->name('transfers');
+    Route::livewire('/bank-accounts', 'pages::admin.parish.bank-accounts')->name('bank-accounts');
     Route::livewire('/receipts/{receipt}', 'pages::user.receipt')->name('receipt');
 });
 
@@ -77,6 +78,8 @@ Route::prefix('parish')->name('parish.')->group(function () {
     Route::livewire('/projects/new', 'pages::admin.parish.project-edit')->name('projects.create');
     Route::livewire('/projects/{project}/edit', 'pages::admin.parish.project-edit')->name('projects.edit');
     Route::livewire('/clergy', 'pages::admin.parish.clergy')->name('clergy');
+    Route::livewire('/clergy/new', 'pages::admin.parish.clergy-edit')->name('clergy.create');
+    Route::livewire('/clergy/{clergy}/edit', 'pages::admin.parish.clergy-edit')->name('clergy.edit');
     Route::livewire('/history', 'pages::admin.parish.history')->name('history');
     Route::livewire('/history/new', 'pages::admin.parish.history-edit')->name('history.create');
     Route::livewire('/history/{milestone}/edit', 'pages::admin.parish.history-edit')->name('history.edit');
@@ -86,6 +89,7 @@ Route::prefix('parish')->name('parish.')->group(function () {
     Route::livewire('/vacancies/new', 'pages::admin.parish.vacancy-edit')->name('vacancies.create');
     Route::livewire('/vacancies/{vacancy}/edit', 'pages::admin.parish.vacancy-edit')->name('vacancies.edit');
     Route::livewire('/societies', 'pages::admin.parish.societies')->name('societies');
+    Route::livewire('/societies/{record}/members', 'pages::shared.society')->name('societies.members');
     Route::livewire('/zones', 'pages::admin.parish.zones')->name('zones');
     Route::livewire('/office', 'pages::admin.parish.office')->name('office');
     Route::livewire('/appointments', 'pages::admin.parish.appointments')->name('appointments');

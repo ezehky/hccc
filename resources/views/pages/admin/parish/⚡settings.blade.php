@@ -13,7 +13,8 @@ use Livewire\Component;
 
 /**
  * Parish settings: identity, liturgy sources and the pastoral notes the public
- * pages show. Everything starts as SiteConfigurationService::initials() has it,
+ * pages show. Bank accounts are kept under Finance › Bank accounts, one per
+ * purpose if the parish wants, rather than as one account here. Everything starts as SiteConfigurationService::initials() has it,
  * and every public page shows an honest empty state - or hides the dependent
  * action, as bank transfer does - until it is filled in here.
  *
@@ -79,16 +80,13 @@ new class extends Component
             'parish.liturgy.*.label' => ['nullable', 'string', 'max:120'],
             'parish.liturgy.*.url' => ['nullable', 'url', 'starts_with:https://'],
             'parish.liturgy.*.note' => ['nullable', 'string', 'max:255'],
-            'parish.bank.bank_name' => ['nullable', 'string', 'max:120'],
-            'parish.bank.account_name' => ['nullable', 'string', 'max:190'],
-            'parish.bank.account_number' => ['nullable', 'regex:/^[0-9]{6,20}$/'],
             ...$this->imagePickerRules(),
         ];
     }
 
     protected function validationAttributes(): array
     {
-        return ['parish.bank.account_number' => 'account number', 'parish.livestream_url' => 'livestream link'];
+        return ['parish.livestream_url' => 'livestream link'];
     }
 
     public function save(): bool
@@ -158,16 +156,6 @@ new class extends Component
         <div class="grid gap-4 sm:grid-cols-2">
             <flux:input wire:model="parish.accessibility_contact" :label="__('Accessibility contact')" :placeholder="__('Name and phone of the contact person')" />
             <flux:textarea wire:model="parish.catechist_contact" :label="__('Catechist office contact')" :placeholder="__('Name, phone and office hours')" rows="2" />
-        </div>
-    </flux:card>
-
-    <flux:card class="space-y-4">
-        <flux:heading size="lg" class="font-heading font-bold">{{ __('Bank transfer') }}</flux:heading>
-        <flux:text>{{ __('Bank transfer is offered on booking and giving pages only once a bank and account number are entered. Use the verified parish beneficiary account.') }}</flux:text>
-        <div class="grid gap-4 sm:grid-cols-3">
-            <flux:input wire:model="parish.bank.bank_name" :label="__('Bank')" :placeholder="__('e.g. First Bank')" />
-            <flux:input wire:model="parish.bank.account_name" :label="__('Account name')" :placeholder="__('As it appears on the account')" />
-            <flux:input wire:model="parish.bank.account_number" :label="__('Account number')" :placeholder="__('10-digit account number')" />
         </div>
     </flux:card>
 

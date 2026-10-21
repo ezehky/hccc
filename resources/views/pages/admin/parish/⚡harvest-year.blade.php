@@ -2,15 +2,16 @@
 
 use App\Enums\ActivityActionEnum;
 use App\Enums\GateAccessEnum;
+use App\Enums\HarvestCommitteeRoleEnum;
 use App\Enums\HarvestStageEnum;
 use App\Enums\StatusActivity;
-use App\Enums\StatusDefault;
 use App\Models\HarvestActivity;
 use App\Models\HarvestCommitteeMember;
 use App\Models\HarvestYear;
 use App\Models\ImageFolder;
 use App\Models\LevyAssessment;
 use App\Models\Society;
+use App\Models\User;
 use App\Models\Video;
 use App\Models\Zone;
 use App\Services\ActivityLogService;
@@ -20,6 +21,7 @@ use Flux\Flux;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -44,9 +46,9 @@ new class extends Component
 
     public ?int $activityId = null;
 
-    public string $memberName = '';
+    public ?int $memberId = null;
 
-    public string $memberRole = '';
+    public string $memberRole = 'member';
 
     public string $assessSubject = 'society';
 
@@ -73,7 +75,7 @@ new class extends Component
     #[Computed]
     public function committee(): Collection
     {
-        return $this->harvest->committee()->inFlowOrder()->get();
+        return $this->harvest->committee()->with('user:id,name,member_number')->inFlowOrder()->get();
     }
 
     #[Computed]
@@ -87,7 +89,7 @@ new class extends Component
     {
         return [
             'societies' => Society::query()->orderBy('name')->get(['id', 'name']),
-            'zones' => Zone::query()->orderBy('name')->get(['id', 'name']),
+            'zones' => Zone::query()->inFlowOrder()->get(['id', 'name']),
             'albums' => ImageFolder::query()->whereNull('user_id')->orderBy('name')->get(['id', 'name']),
             'videos' => Video::query()->latest('id')->limit(100)->get(['id', 'title']),
         ];
@@ -164,36 +166,49 @@ new class extends Component
     // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
     // COMMITTEE
 
+    #[On('personPicked')]
+    public function whenPersonPicked(int $id, string $slot): void
+    {
+        if ($slot === 'committee') {
+            $this->memberId = $id;
+        }
+    }
+
+    #[On('personCleared')]
+    public function whenPersonCleared(string $slot): void
+    {
+        if ($slot === 'committee') {
+            $this->memberId = null;
+        }
+    }
+
+    /**
+     * Seat somebody on this year's committee. Whoever holds harvest access may
+     * do it; the person is found on the register, or added to it, first.
+     */
     public function addMember(): bool
     {
         $this->checkGate(GateAccessEnum::CREATE);
 
-        $this->validate(['memberName' => ['required', 'string', 'max:190'], 'memberRole' => ['required', 'string', 'max:120']], [], ['memberName' => 'name', 'memberRole' => 'role']);
+        $this->validate([
+            'memberId' => ['required', 'integer', 'exists:users,id'],
+            'memberRole' => ['required', Rule::enum(HarvestCommitteeRoleEnum::class)],
+        ], ['memberId.required' => __('Find the person first, or add them to the register.')], ['memberRole' => 'seat']);
 
-        $member = $this->harvest->committee()->create([
-            'full_name' => $this->memberName,
-            'committee_role' => $this->memberRole,
-            'flow_order' => (int) $this->committee->max('flow_order') + 1,
-            'status' => StatusDefault::ACTIVE,
-        ]);
+        $result = app(HarvestService::class)->addCommitteeMember($this->harvest, User::query()->findOrFail($this->memberId), HarvestCommitteeRoleEnum::from($this->memberRole), auth()->user());
+        $this->respondError(\is_string($result) ? __($result) : '', \is_string($result));
 
-        app(ActivityLogService::class)->logActivity(ActivityActionEnum::CREATE, " harvest {$this->harvest->year} committee: {$member->full_name}", model: $member);
-
-        $this->reset('memberName', 'memberRole');
+        $this->reset('memberId', 'memberRole');
         unset($this->committee);
 
-        return $this->respondSuccess(__('Committee member added.'));
+        return $this->respondSuccess(__(':name added to the committee.', ['name' => $result->user->name]));
     }
 
     public function removeMember(int $id): bool
     {
         $this->checkGate(GateAccessEnum::FULL);
 
-        $member = $this->harvest->committee()->findOrFail($id);
-        $description = " harvest {$this->harvest->year} committee: {$member->full_name}";
-        $member->delete();
-
-        app(ActivityLogService::class)->logActivity(ActivityActionEnum::DELETE, $description);
+        app(HarvestService::class)->removeCommitteeMember($this->harvest->committee()->findOrFail($id));
         unset($this->committee);
 
         return $this->respondSuccess(__('Removed.'));
@@ -243,6 +258,7 @@ new class extends Component
         <flux:radio value="programme" :label="__('Programme')" />
         <flux:radio value="committee" :label="__('Committee')" />
         <flux:radio value="levies" :label="__('Levies')" />
+        <flux:radio value="accounts" :label="__('Accounts')" />
     </flux:radio.group>
 
     @if ($tab === 'programme')
@@ -277,18 +293,31 @@ new class extends Component
         </flux:card>
     @elseif ($tab === 'committee')
         <flux:card class="space-y-4">
-            <form wire:submit="addMember" class="grid gap-3 sm:grid-cols-3">
-                <flux:input wire:model="memberName" :placeholder="__('Name')" />
-                <flux:input wire:model="memberRole" :placeholder="__('Role, e.g. Chairman')" />
-                <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" type="submit" icon="plus">{{ __('Add') }}</x-dashboard.gate.button>
+            <form wire:submit="addMember" class="space-y-3">
+                <livewire:livewire.person-picker slot="committee" wire:key="committee-picker-{{ $harvest->id }}-{{ $this->committee->count() }}" />
+                <flux:error name="memberId" />
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <flux:select wire:model="memberRole" :label="__('Seat')" class="sm:max-w-xs">
+                        @foreach (HarvestCommitteeRoleEnum::cases() as $case)
+                            <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                    <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" type="submit" icon="plus">{{ __('Add to committee') }}</x-dashboard.gate.button>
+                </div>
             </form>
             <ul class="divide-y divide-slate-100 dark:divide-white/5">
                 @forelse ($this->committee as $member)
-                    <li class="flex items-center justify-between py-2 text-sm"><span>{{ $member->full_name }} <span class="text-slate-500">· {{ $member->committee_role }}</span></span><x-dashboard.gate.button :gate="$pageGate" :level="$gateFull" size="sm" variant="ghost" icon="x-mark" wire:click="removeMember({{ $member->id }})" /></li>
+                    <li class="flex items-center justify-between py-2 text-sm" wire:key="committee-{{ $member->id }}"><span>{{ $member->user?->name }} <span class="text-slate-500">· {{ $member->committee_role->label() }}</span></span><x-dashboard.gate.button :gate="$pageGate" :level="$gateFull" size="sm" variant="ghost" icon="x-mark" wire:click="removeMember({{ $member->id }})" /></li>
                 @empty
                     <li class="py-2 text-sm text-slate-500">{{ __('No committee members yet.') }}</li>
                 @endforelse
             </ul>
+        </flux:card>
+    @elseif ($tab === 'accounts')
+        <flux:card class="space-y-4">
+            <flux:heading size="lg">{{ __('Harvest bank accounts') }}</flux:heading>
+            <flux:text>{{ __('Levies and harvest donations are paid into these. With none, payers are shown the parish account.') }}</flux:text>
+            <livewire:livewire.bank-accounts :owner-type="$harvest->getMorphClass()" :owner-id="$harvest->id" wire:key="harvest-accounts-{{ $harvest->id }}" />
         </flux:card>
     @else
         <flux:card class="space-y-4">

@@ -5,6 +5,7 @@ use App\Enums\SocietyOfficerEnum;
 use App\Enums\StatusDefault;
 use App\Enums\UserTypeEnum;
 use App\Models\Appointment;
+use App\Models\BankAccount;
 use App\Models\IntentionType;
 use App\Models\OfficeHour;
 use App\Models\OfficeService;
@@ -25,7 +26,7 @@ beforeEach(function () {
 });
 
 test('one member cannot open another member\'s booking or transfer slip', function () {
-    parishConfig(['bank' => ['bank_name' => 'Test Bank', 'account_number' => '0000000000']]);
+    BankAccount::query()->create(['bank_name' => 'Test Bank', 'account_name' => 'Holy Cross Parish', 'account_number' => '0000000000']);
     app(MassScheduleService::class)->seedStandardRules();
     app(MassScheduleService::class)->generate(30);
 
@@ -45,14 +46,14 @@ test('one member cannot open another member\'s booking or transfer slip', functi
 test('a society officer only reaches their own society', function () {
     $mine = Society::query()->create(['name' => 'CWO', 'slug' => 'cwo']);
     $theirs = Society::query()->create(['name' => 'CMO', 'slug' => 'cmo']);
-    SocietyOfficer::query()->create(['society_id' => $mine->id, 'user_id' => $this->alice->id, 'officer_role' => SocietyOfficerEnum::SECRETARY]);
-    $theirs->members()->create(['full_name' => 'Hidden Member']);
+    SocietyOfficer::query()->create(['society_id' => $mine->id, 'user_id' => $this->alice->id, 'officer_role' => SocietyOfficerEnum::SECRETARY, 'starts_on' => now()->toDateString()]);
+    $theirs->members()->create(['user_id' => $this->bob->id]);
 
     Livewire::actingAs($this->alice)
-        ->test('pages::user.society', ['society' => $theirs->id])
+        ->test('pages::shared.society', ['society' => $theirs->id])
         ->assertSet('society', $mine->id)
-        ->assertDontSee('Hidden Member')
-        ->call('editMember', $theirs->members()->first()->id)
+        ->assertDontSee($this->bob->name)
+        ->call('startStanding', $theirs->members()->first()->id)
         ->assertNotFound();
 });
 

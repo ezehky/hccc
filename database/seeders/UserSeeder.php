@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\UserTypeEnum;
 use App\Models\User;
+use App\Services\MemberService;
 use App\Services\RoleService;
 use Illuminate\Database\Seeder;
 
@@ -39,6 +40,13 @@ class UserSeeder extends Seeder
                 ['email' => $userData['email']],
                 $userData
             );
+
+            // Given here rather than left to the model's saving hook, because
+            // DatabaseSeeder runs without model events.
+            if (blank($user->member_number)) {
+                $user->member_number = app(MemberService::class)->nextMemberNumber();
+                $user->save();
+            }
 
             // Attached rather than synced: seeding an install that has been running
             // for a while must not strip roles somebody added to this account.

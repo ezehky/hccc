@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\PaymentVendorEnum;
+use App\Models\BankAccount;
 use App\Models\IntentionType;
 use App\Models\MassOccurrence;
 use App\Services\MassBookingService;
@@ -174,9 +175,9 @@ new #[Layout('layouts::site')] class extends Component
     }
 
     #[Computed]
-    public function transfersEnabled(): bool
+    public function transferAccount(): ?BankAccount
     {
-        return app(MassBookingService::class)->transfersEnabled();
+        return app(MassBookingService::class)->transferAccount();
     }
 
     // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
@@ -561,7 +562,7 @@ new #[Layout('layouts::site')] class extends Component
                                                 <flux:icon.credit-card class="size-6 text-navy-700" />
                                             </label>
                                         @endforeach
-                                        @if ($this->transfersEnabled)
+                                        @if ($this->transferAccount)
                                             <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-lime-300 has-checked:border-lime-500 has-checked:bg-lime-50/70">
                                                 <input type="radio" wire:model.live="method" value="transfer" class="mt-1 size-4 accent-navy-900">
                                                 <span class="flex-1">
@@ -575,16 +576,16 @@ new #[Layout('layouts::site')] class extends Component
                                     <flux:error name="method" class="mt-2" />
                                 </fieldset>
 
-                                @if (! $this->vendors && ! $this->transfersEnabled)
+                                @if (! $this->vendors && ! $this->transferAccount)
                                     <flux:callout variant="warning" icon="exclamation-triangle">{{ __('Online payment is not available yet. Please book and pay at the catechist office.') }}</flux:callout>
                                 @endif
 
                                 @if ($method === 'transfer')
                                     <div class="space-y-4 rounded-xl bg-cream p-4">
                                         <dl class="grid gap-2 text-sm sm:grid-cols-2">
-                                            <div><dt class="text-slate-500">{{ __('Bank') }}</dt><dd class="font-medium text-navy-900">{{ data_get($_configs, 'parish.bank.bank_name') }}</dd></div>
-                                            <div><dt class="text-slate-500">{{ __('Account name') }}</dt><dd class="font-medium text-navy-900">{{ data_get($_configs, 'parish.bank.account_name') }}</dd></div>
-                                            <div><dt class="text-slate-500">{{ __('Account number') }}</dt><dd class="font-medium text-navy-900 tabular-nums">{{ data_get($_configs, 'parish.bank.account_number') }}</dd></div>
+                                            <div><dt class="text-slate-500">{{ __('Bank') }}</dt><dd class="font-medium text-navy-900">{{ $this->transferAccount?->bank_name }}</dd></div>
+                                            <div><dt class="text-slate-500">{{ __('Account name') }}</dt><dd class="font-medium text-navy-900">{{ $this->transferAccount?->account_name }}</dd></div>
+                                            <div><dt class="text-slate-500">{{ __('Account number') }}</dt><dd class="font-medium text-navy-900 tabular-nums">{{ $this->transferAccount?->account_number }}</dd></div>
                                             <div><dt class="text-slate-500">{{ __('Amount') }}</dt><dd class="font-medium text-navy-900">{!! kMoneyFormat($this->quote['amount'], convert: false) !!}</dd></div>
                                         </dl>
                                         <x-form.file-field wire:model="evidence" :label="__('Transfer slip')" formats="JPG, PNG or PDF" maxSize="5 MB" accept=".jpg,.jpeg,.png,.pdf" />

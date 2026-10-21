@@ -126,6 +126,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'Transfer review',
                         'link' => route('admin.finance.transfers'),
                     ],
+                    'bank-accounts' => [
+                        'label' => 'Bank accounts',
+                        'link' => route('admin.finance.bank-accounts'),
+                    ],
                     'transactions' => [
                         'label' => 'All transactions',
                         'link' => route('admin.transactions'),
@@ -327,7 +331,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                 'label' => 'My society',
                 'link' => route('user.society'),
                 'icon' => 'user-group',
-                'check' => auth()->check() && auth()->user()->societyOffices()->exists(),
+                'check' => auth()->check() && auth()->user()->societyOffices()->current()->exists(),
             ],
             'profile' => [
                 'label' => 'Profile',

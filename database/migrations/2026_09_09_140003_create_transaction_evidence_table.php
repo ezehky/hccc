@@ -30,6 +30,10 @@ return new class extends Migration
             $table->date('transfer_date')->nullable();
             $table->string('bank_reference', 190)->nullable();
 
+            // The account the payer was shown, and so says they paid into - what
+            // finance checks the statement of.
+            $table->foreignId('bank_account_id')->nullable()->constrained()->nullOnDelete();
+
             // A rejected slip stays on file beside its replacement, so the history
             // of a disputed transfer can be read back in order.
             $table->tinyInteger('review_status')->default(0)->index(); // StatusTransferReview

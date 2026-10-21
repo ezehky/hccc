@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  * A parish society, confraternity or apostolate.
@@ -40,6 +41,14 @@ class Society extends Model
     }
 
     // Relationships
+
+    /**
+     * The accounts its members are told to transfer into.
+     */
+    public function bankAccounts(): MorphMany
+    {
+        return $this->morphMany(BankAccount::class, 'owner');
+    }
 
     public function officers(): HasMany
     {

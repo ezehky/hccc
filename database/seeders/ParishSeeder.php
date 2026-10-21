@@ -3,10 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\GateAccessEnum;
-use App\Enums\SacramentEnum;
-use App\Enums\StatusDefault;
 use App\Models\Role;
-use App\Models\Sacrament;
 use App\Services\MassScheduleService;
 use App\Services\RoleService;
 use Illuminate\Database\Seeder;
@@ -15,10 +12,12 @@ use Illuminate\Database\Seeder;
  * What the parish system cannot start without - and nothing it should not.
  *
  * The standard Mass week is the one schedule the parish supplied, so it is
- * seeded and its occurrences generated. The sacraments get a row each, empty
- * and unpublished: requirements are the parish office's to write, never ours to
- * guess. The staff roles are created with sensible gates the first time only;
- * re-seeding never hands back access an administrator took away.
+ * seeded and its occurrences generated. The fourteen zones and the usual
+ * Nigerian parish societies are seeded unpublished, and each sacrament gets a
+ * draft of the usual requirements - unpublished too, because the parish office
+ * checks every line against what this parish asks before it goes live. The
+ * staff roles are created with sensible gates the first time only; re-seeding
+ * never hands back access an administrator took away.
  *
  * No clergy, contacts, bank details, offering amounts or harvest figures are
  * seeded. Those stay empty until the parish supplies them.
@@ -83,12 +82,11 @@ class ParishSeeder extends Seeder
             $role->save();
         }
 
-        foreach (SacramentEnum::cases() as $sacrament) {
-            Sacrament::query()->firstOrCreate(
-                ['sacrament' => $sacrament],
-                ['status' => StatusDefault::INACTIVE],
-            );
-        }
+        $this->call([
+            ZoneSeeder::class,
+            SocietySeeder::class,
+            SacramentSeeder::class,
+        ]);
 
         $schedule = app(MassScheduleService::class);
         $schedule->seedStandardRules();

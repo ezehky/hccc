@@ -98,7 +98,7 @@ new class extends Component
     {
         return [
             'societies' => Society::query()->orderBy('name')->get(['id', 'name']),
-            'zones' => Zone::query()->orderBy('name')->get(['id', 'name']),
+            'zones' => Zone::query()->inFlowOrder()->get(['id', 'name']),
             'years' => HarvestYear::query()->orderByDesc('year')->get(['id', 'year']),
             'projects' => Project::query()->orderBy('title')->get(['id', 'title']),
         ];

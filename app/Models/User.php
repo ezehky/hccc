@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\StatusDefault;
 use App\Enums\StatusUser;
 use App\Enums\UserTypeEnum;
+use App\Enums\VocationEnum;
+use App\Services\MemberService;
 use App\Services\PolicyContentService;
 use App\Services\RoleService;
 use App\Traits\WithDynamicModelFormatting;
@@ -45,7 +47,23 @@ class User extends Authenticatable implements HasLocalePreference, HasPasskeys
      */
     protected $attributes = [
         'user_type' => UserTypeEnum::USER->value,
+        'vocation' => VocationEnum::LAITY->value,
     ];
+
+    /**
+     * Every real account carries a member number, whichever screen made it.
+     *
+     * On saving rather than creating: a newsletter-only row is created without
+     * one and claimed into an account later, and the claim is a save.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (User $user) {
+            if (blank($user->member_number) && $user->status !== StatusUser::NEWSLETTER_SUBSCRIBER) {
+                $user->member_number = app(MemberService::class)->nextMemberNumber();
+            }
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -64,6 +82,8 @@ class User extends Authenticatable implements HasLocalePreference, HasPasskeys
             'deletion_scheduled_at' => 'datetime',
             'status' => StatusUser::class,
             'user_type' => UserTypeEnum::class,
+            'vocation' => VocationEnum::class,
+            'sent_forth_at' => 'datetime',
             'gates' => AsArrayObject::class,
         ];
     }
@@ -319,11 +339,25 @@ class User extends Authenticatable implements HasLocalePreference, HasPasskeys
     }
 
     /**
-     * The society offices this account holds - the only grant of society access.
+     * Every term of every society office this account has held - the only grant
+     * of society access, and only while a term is current.
      */
     public function societyOffices(): HasMany
     {
         return $this->hasMany(SocietyOfficer::class);
+    }
+
+    /**
+     * This person's place in each society they belong or belonged to.
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(SocietyMember::class);
+    }
+
+    public function zone(): BelongsTo
+    {
+        return $this->belongsTo(Zone::class);
     }
 
     public function posts(): HasMany

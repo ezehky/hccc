@@ -11,6 +11,7 @@ use App\Enums\TransactionTypeEnum;
 use App\Enums\TransactionViaEnum;
 use App\Enums\TransactionWalletEnum;
 use App\Events\PaymentSucceeded;
+use App\Models\BankAccount;
 use App\Models\PaymentAllocation;
 use App\Models\Society;
 use App\Models\Transaction;
@@ -191,7 +192,7 @@ class ParishPaymentService
         $description ??= $group->label();
 
         if ($method === 'transfer') {
-            if (! filled(kParish('bank.account_number'))) {
+            if (! $this->transferAccountFor($group, $allocations)) {
                 return 'Bank transfer is not available right now.';
             }
 
@@ -257,6 +258,10 @@ class ParishPaymentService
         }
 
         $group = $allocations[0]['group'];
+
+        // The account the payer was shown, worked out the same way the page did,
+        // so the slip records what finance should look for on which statement.
+        $claim['bank_account_id'] ??= $this->transferAccountFor($group, $allocations)?->id;
 
         return DB::transaction(function () use ($user, $amount, $allocations, $file, $claim, $against, $description, $group) {
             $transaction = app(TransactionService::class)->record(
@@ -389,8 +394,24 @@ class ParishPaymentService
             'claimed_amount' => $claim['amount'] ?? $transaction->amount,
             'transfer_date' => $claim['date'] ?? null,
             'bank_reference' => $claim['reference'] ?? null,
+            'bank_account_id' => $claim['bank_account_id'] ?? null,
             'review_status' => StatusTransferReview::PENDING,
         ]);
+    }
+
+    /**
+     * The account a transfer for this purpose is paid into. The holder is the
+     * first allocation's subject when it keeps accounts of its own - a harvest
+     * year, a society - and otherwise the parish.
+     *
+     * @param  array<int, array<string, mixed>>  $allocations
+     */
+    public function transferAccountFor(TransactionGroupEnum $group, array $allocations = []): ?BankAccount
+    {
+        $holder = $allocations[0]['allocatable'] ?? null;
+        $holder = $holder instanceof Model && method_exists($holder, 'bankAccounts') ? $holder : null;
+
+        return app(BankAccountService::class)->forPayment($group, $holder);
     }
 
     // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  * One annual harvest and bazaar programme.
@@ -57,6 +58,14 @@ class HarvestYear extends Model
     }
 
     // Relationships
+
+    /**
+     * The accounts its members are told to transfer into.
+     */
+    public function bankAccounts(): MorphMany
+    {
+        return $this->morphMany(BankAccount::class, 'owner');
+    }
 
     public function committee(): HasMany
     {

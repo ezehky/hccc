@@ -2,14 +2,19 @@
 
 namespace App\Services;
 
+use App\Enums\ActivityActionEnum;
+use App\Enums\HarvestCommitteeRoleEnum;
 use App\Enums\StatusActivity;
+use App\Enums\StatusDefault;
 use App\Enums\StatusTransaction;
 use App\Enums\StatusYes;
 use App\Enums\TransactionGroupEnum;
 use App\Models\HarvestActivity;
+use App\Models\HarvestCommitteeMember;
 use App\Models\HarvestYear;
 use App\Models\LevyAssessment;
 use App\Models\PaymentAllocation;
+use App\Models\User;
 use App\Models\Zone;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
@@ -109,5 +114,46 @@ class HarvestService
             ->where('harvest_year_id', $year->id)
             ->whereHas('transaction', fn ($query) => $query->where('status', StatusTransaction::CONFIRMED))
             ->sum('amount') / 100;
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // THE COMMITTEE
+    //
+    // Set up afresh each year by whoever holds harvest access - there is no
+    // handover from one chairman to the next as there is in a society.
+
+    /**
+     * Seat a person on the year's committee. A single seat already held is
+     * refused rather than taken over, so the screen says who holds it.
+     */
+    public function addCommitteeMember(HarvestYear $year, User $person, HarvestCommitteeRoleEnum $role, User $by): HarvestCommitteeMember|string
+    {
+        if ($year->committee()->where('user_id', $person->id)->exists()) {
+            return "{$person->name} is already on the {$year->year} committee.";
+        }
+
+        if ($role->isSingleSeat() && $holder = $year->committee()->where('committee_role', $role)->with('user:id,name')->first()) {
+            return "{$holder->user?->name} is already {$role->label()}. Remove them first.";
+        }
+
+        $member = $year->committee()->create([
+            'user_id' => $person->id,
+            'committee_role' => $role,
+            'flow_order' => (int) $year->committee()->max('flow_order') + 1,
+            'status' => StatusDefault::ACTIVE,
+            'added_by' => $by->id,
+        ]);
+
+        app(ActivityLogService::class)->logActivity(ActivityActionEnum::CREATE, " harvest {$year->year} committee: {$person->name} as {$role->label()}", model: $member);
+
+        return $member;
+    }
+
+    public function removeCommitteeMember(HarvestCommitteeMember $member): void
+    {
+        $description = " harvest {$member->harvestYear?->year} committee: {$member->user?->name} ({$member->committee_role->label()})";
+        $member->delete();
+
+        app(ActivityLogService::class)->logActivity(ActivityActionEnum::DELETE, $description);
     }
 }

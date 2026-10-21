@@ -25,7 +25,9 @@ Route::livewire('/mass-bookings/{booking}', 'pages::user.mass-booking')->name('m
 Route::livewire('/appointments', 'pages::user.appointments')->name('appointments');
 
 // Only for an account holding an office in a society; everybody else gets a 404.
-Route::livewire('/society', 'pages::user.society')->name('society');
+// The society's roll and executive. The same screen the parish opens from the
+// societies list; SocietyService decides what each account may do on it.
+Route::livewire('/society', 'pages::shared.society')->name('society');
 Route::livewire('/society/{society}/notices/new', 'pages::user.society-notice')->name('society.notice.create');
 Route::livewire('/society/{society}/notices/{notice}/edit', 'pages::user.society-notice')->name('society.notice.edit')->whereNumber('notice');
 

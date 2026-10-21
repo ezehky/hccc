@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\StatusDefault;
+use App\Enums\StatusMembership;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -12,28 +12,30 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // A society's private roster. Never rendered on a public page.
+        // A person's place in one society. The person is always an account -
+        // name, phone and zone live on users once, however many societies they
+        // belong to - so there are no copies here to drift apart.
         Schema::create('society_members', function (Blueprint $table) {
             $table->id();
 
             $table->foreignId('society_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
 
-            // Optional: most members are added by an officer and never sign in.
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->tinyInteger('membership_status')->default(StatusMembership::ACTIVE)->index();
 
-            $table->string('full_name', 190);
-            $table->string('phone', 40)->nullable();
-            $table->string('email', 190)->nullable();
-            $table->foreignId('zone_id')->nullable()->constrained()->nullOnDelete();
+            // Where a member who is no longer one went - CYON to CMO or CWO.
+            $table->foreignId('moved_to_society_id')->nullable()->constrained('societies')->nullOnDelete();
+
             $table->date('joined_on')->nullable();
-            $table->boolean('status')->default(StatusDefault::ACTIVE)->index();
+            $table->date('left_on')->nullable();
+            $table->string('status_note')->nullable();
 
             $table->foreignId('added_by')->nullable()->constrained('users')->nullOnDelete();
 
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
-            $table->index(['society_id', 'full_name']);
+            $table->unique(['society_id', 'user_id']);
         });
     }
 

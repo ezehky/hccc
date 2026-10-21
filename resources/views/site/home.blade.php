@@ -361,8 +361,8 @@
 
             @if ($priest)
                 <div class="flex overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_rgba(19,41,74,0.06)] dark:border-white/10 dark:bg-navy-900">
-                    @if ($priest->image)
-                        <img src="{{ $priest->imageUrl() }}" alt="{{ $priest->full_name }}" class="hidden w-2/5 object-cover sm:block">
+                    @if ($priest->photoUrl())
+                        <img src="{{ $priest->photoUrl() }}" alt="{{ $priest->personName() }}" class="hidden w-2/5 object-cover sm:block">
                     @endif
                     <div class="flex-1 p-6">
                         <h2 class="font-heading text-2xl font-semibold text-navy-900 dark:text-white">
