@@ -38,6 +38,11 @@ class Notice extends Model
         return $this->title;
     }
 
+    public function getDateDiff(): string
+    {
+        return kDatetimeConverter($this->publish_at ?? $this->created_at, diffForHumans: true);
+    }
+
     // Relationships
 
     public function society(): BelongsTo

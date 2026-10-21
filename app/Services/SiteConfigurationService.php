@@ -201,26 +201,20 @@ class SiteConfigurationService
                 'welcome' => 'A vibrant Catholic community, rooted in Christ, committed to faith, service and a brighter tomorrow.',
                 'about_intro' => 'Holy Cross Catholic Church is a parish community in Gwarinpa, Abuja.',
                 'mission' => '',
-                'archdiocese' => '',
-                'address' => '',
+                'archdiocese' => 'Archdiocese of Abuja',
                 'directions' => '',
-                'phone' => '',
-                'email' => '',
-                'accessibility_contact' => '',
-                'catechist_contact' => '',
-                'catechist_note' => '',
                 'office_services' => '',
                 'confession_times' => '',
                 'sick_call' => '',
                 'livestream_url' => '',
-                'hero_image' => '',
-                'bank' => ['bank_name' => '', 'account_name' => '', 'account_number' => ''],
-                'socials' => ['facebook' => '', 'instagram' => '', 'youtube' => ''],
                 'liturgy' => [
                     'readings' => ['label' => '', 'url' => '', 'note' => ''],
                     'saints' => ['label' => '', 'url' => '', 'note' => ''],
                     'calendar' => ['label' => '', 'url' => '', 'note' => ''],
                 ],
+            ],
+            'site-images' => [
+                'hero' => '',
             ],
         ];
     }
@@ -312,6 +306,12 @@ class SiteConfigurationService
             data_set($data, $key, $this->normalizeSupportUrl(data_get($data, $key), $isWhatsApp));
         }
 
+        // Site Images
+        foreach (data_get($data, 'site-images', []) as $key => $value) {
+            $realKey = "site-images.{$key}";
+            data_set($data, $realKey, $this->getUploadFile($realKey, data_get($data, $realKey), $data));
+        }
+
         return $data;
     }
 
@@ -371,7 +371,7 @@ class SiteConfigurationService
             if (Arr::exists($siteConfig, $key)) {
                 // CHECK KEYS
                 $output = $keys ?
-                    data_get($siteConfig, $key.'.'.collect($keys)->implode('.')) :
+                    data_get($siteConfig, "{$key}.".collect($keys)->implode('.')) :
                     data_get($siteConfig, $key);
             } elseif ($found = data_get($siteConfig, $key)) {
                 $output = $found;
@@ -382,8 +382,10 @@ class SiteConfigurationService
             }
         } elseif ($keys && \is_array($keys)) {
             $store = [];
-            foreach ($keys as $value) {
-                $store[$value] = data_get($siteConfig, $value);
+            foreach ($keys as $index => $value) {
+                $key = \is_int($index) ? $value : $index;
+
+                $store[$value] = data_get($siteConfig, $key);
             }
             $output = $store;
         } else {

@@ -4,6 +4,7 @@ use App\Enums\PolicyTypeEnum;
 use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\PolicyPageController;
+use App\Http\Controllers\Site;
 use App\Http\Controllers\SocialAuthController;
 use App\Models\TransactionEvidence;
 use App\Models\User;
@@ -14,7 +15,7 @@ use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::livewire('/', 'pages::site.home')->name('home');
+Route::get('/', Site\HomeController::class)->name('home');
 
 // Legal pages. One route per policy type, named after the case, so /terms is
 // route('terms') and adding a case to the enum publishes a page without anything

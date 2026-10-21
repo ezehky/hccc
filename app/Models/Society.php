@@ -34,6 +34,11 @@ class Society extends Model
         return $this->name;
     }
 
+    public function initials(): string
+    {
+        return str($this->name)->explode(' ')->map(fn ($w) => mb_substr($w, 0, 1))->take(3)->implode('');
+    }
+
     // Relationships
 
     public function officers(): HasMany
