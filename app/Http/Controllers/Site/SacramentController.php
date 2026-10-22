@@ -49,7 +49,7 @@ class SacramentController extends Controller
      */
     public function banns(): View
     {
-        kSetSiteTitle('sacraments', 'marriage-banns');
+        kSetSiteTitle('sacraments', 'banns-and-knighthood');
 
         $service = app(ParishContentService::class);
 

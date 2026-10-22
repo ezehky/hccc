@@ -70,7 +70,7 @@ Route::livewire('/mass-intentions/book', 'pages::site.mass.book')->name('mass.bo
 
 Route::get('/sacraments', [Site\SacramentController::class, 'index'])->name('sacraments');
 Route::get('/sacraments/{sacrament}', [Site\SacramentController::class, 'show'])->name('sacraments.show');
-Route::get('/marriage-banns', [Site\SacramentController::class, 'banns'])->name('banns');
+Route::get('/banns-marriage-and-knighthood', [Site\SacramentController::class, 'banns'])->name('banns');
 
 Route::get('/parish-life', [Site\ParishLifeController::class, 'index'])->name('parish-life');
 Route::get('/announcements', [Site\NoticeController::class, 'index'])->name('notices');

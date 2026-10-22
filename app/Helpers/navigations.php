@@ -396,7 +396,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                 ]],
                 'sacraments' => ['label' => 'Sacraments', 'children' => [
                     'sacraments' => ['label' => 'The sacraments', 'link' => route('sacraments')],
-                    'banns' => ['label' => 'Banns', 'link' => route('banns')],
+                    'banns-and-knighthood' => ['label' => 'Banns & Knighthood', 'link' => route('banns')],
                     'parish-office' => ['label' => 'Parish office', 'link' => route('parish-office')],
                 ]],
                 'mass' => ['label' => 'Mass & Liturgy', 'children' => [
