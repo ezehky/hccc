@@ -46,6 +46,7 @@ class LiturgyService
             'day_rank' => LiturgicalRankEnum::WEEKDAY->value, 'liturgical_colour' => LiturgicalColourEnum::GREEN->value,
             'first_reading' => '', 'first_reading_text' => '', 'psalm' => '', 'psalm_text' => '',
             'second_reading' => '', 'second_reading_text' => '', 'gospel' => '', 'gospel_text' => '',
+            'gospel_theme' => '',
             'saint_name' => '', 'saint_summary' => '', 'saint_image' => null, 'saint_prayer' => '',
             'reflection' => '', 'reflection_author' => '',
             'status' => false,
@@ -85,6 +86,7 @@ class LiturgyService
             'saint_prayer' => ['nullable', 'string', 'max:5000'],
             'reflection' => ['nullable', 'string', 'max:20000'],
             'reflection_author' => ['nullable', 'string', 'max:190'],
+            'gospel_theme' => ['nullable', 'string', 'max:255'],
             'status' => ['boolean'],
         ];
     }
@@ -122,6 +124,7 @@ class LiturgyService
         'second_reading_text' => ['reading', 'SR'],
         'gospel' => ['reading_st', 'GSP'],
         'gospel_text' => ['reading', 'GSP'],
+        'gospel_theme' => ['comment_t', null],
     ];
 
     /**
@@ -170,6 +173,7 @@ class LiturgyService
             'saint_name' => $this->saintsFrom($pieces['saint_name']),
             'reflection' => $this->feedHtml($pieces['reflection']),
             'reflection_author' => mb_substr($this->feedText($pieces['reflection_author']), 0, 190) ?: null,
+            'gospel_theme' => mb_substr($this->feedText($pieces['gospel_theme']), 0, 255) ?: null,
             'content_source' => LiturgySourceEnum::EVANGELIZO,
         ]);
 

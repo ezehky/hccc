@@ -41,7 +41,10 @@ new class extends Component
     protected function editorDefaults(): array
     {
         return [
-            'groom_name' => '', 'groom_parish' => '', 'bride_name' => '', 'bride_parish' => '',
+            'groom_name' => '',
+            'groom_parish' => 'Holy Cross Parish Gwarinpa II',
+            'bride_name' => '',
+            'bride_parish' => 'Holy Cross Parish Gwarinpa II',
             'publish_from' => kParishNow()->toDateString(), 'publish_until' => kParishNow()->addWeeks(3)->toDateString(),
             'rounds' => 3, 'status' => false,
         ];

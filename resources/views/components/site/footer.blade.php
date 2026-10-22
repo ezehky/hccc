@@ -89,7 +89,11 @@
 
     <div class="border-t border-white/10">
         <div class="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p>&copy; {{ now()->year }} {{ $_configs['name'] }}. {{ __('All rights reserved.') }}</p>
+            <p>
+                &copy; {{ now()->year }} {{ $_configs['name'] }}. {{ __('All rights reserved.') }}
+                <span class="text-slate-500">&middot; {{ __('Developed by') }}
+                    <a href="https://hellomoint.com" rel="noopener" target="_blank" class="text-slate-300 hover:text-lime-300">Moint Solution</a></span>
+            </p>
 
             <nav aria-label="Legal" class="flex flex-wrap items-center gap-x-3 gap-y-2">
                 @foreach ($policies as $policy)

@@ -6,8 +6,8 @@ use App\Models\IntentionType;
 use App\Models\MassOccurrence;
 use App\Models\User;
 use App\Services\MassBookingService;
-use App\Services\MassScheduleService;
 use App\Traits\WithGateProps;
+use App\Traits\WithMassPicker;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
@@ -25,7 +25,7 @@ use Livewire\Component;
  */
 new class extends Component
 {
-    use WithGateProps;
+    use WithGateProps, WithMassPicker;
 
     public ?int $payerId = null;
 
@@ -34,8 +34,6 @@ new class extends Component
 
     /** @var array<int, string> */
     public array $entryOccurrences = [];
-
-    public string $entryDate = '';
 
     public function mount(): void
     {
@@ -47,7 +45,7 @@ new class extends Component
             'intention' => '', 'private_note' => '', 'method' => TransactionViaEnum::CASH->value, 'received' => null,
             'received_at' => kParishNow()->toDateString(), 'reference' => '', 'verify' => $this->canVerify,
         ];
-        $this->entryDate = kParishNow()->toDateString();
+        $this->initMassPicker(kParishNow()->toDateString());
     }
 
     #[Computed]
@@ -56,10 +54,15 @@ new class extends Component
         return IntentionType::query()->inFlowOrder()->get();
     }
 
+    /**
+     * The scheduled Masses the search finds that are not in the booking yet.
+     */
     #[Computed]
-    public function dayMasses(): Collection
+    public function foundMasses(): Collection
     {
-        return $this->entryDate ? app(MassScheduleService::class)->forDate($this->entryDate)->filter(fn ($mass) => $mass->status->isScheduled()) : collect();
+        return $this->matchingMasses()
+            ->filter(fn (MassOccurrence $mass) => $mass->status->isScheduled() && ! \in_array((string) $mass->id, $this->entryOccurrences, true))
+            ->values();
     }
 
     #[Computed]
@@ -111,13 +114,31 @@ new class extends Component
     public function addOccurrence(int $id): void
     {
         $this->entryOccurrences = array_values(array_unique([...$this->entryOccurrences, (string) $id]));
-        unset($this->chosenOccurrences);
+        unset($this->chosenOccurrences, $this->foundMasses);
+    }
+
+    /**
+     * Every Mass the search found, in one click. Ones already added stay once.
+     */
+    public function addFound(): void
+    {
+        $this->entryOccurrences = array_values(array_unique([
+            ...$this->entryOccurrences,
+            ...$this->foundMasses->map(fn (MassOccurrence $mass) => (string) $mass->id)->all(),
+        ]));
+        unset($this->chosenOccurrences, $this->foundMasses);
+    }
+
+    public function clearOccurrences(): void
+    {
+        $this->entryOccurrences = [];
+        unset($this->chosenOccurrences, $this->foundMasses);
     }
 
     public function removeOccurrence(int $id): void
     {
         $this->entryOccurrences = array_values(array_diff($this->entryOccurrences, [(string) $id]));
-        unset($this->chosenOccurrences);
+        unset($this->chosenOccurrences, $this->foundMasses);
     }
 
     public function save()
@@ -200,21 +221,42 @@ new class extends Component
 
         <flux:card class="space-y-3">
             <flux:heading size="lg">{{ __('The Masses') }}</flux:heading>
-            <div class="flex flex-wrap items-end gap-3">
-                <flux:input type="date" wire:model.live="entryDate" :min="kParishNow()->toDateString()" :label="__('Add Masses on')" class="max-w-xs" />
+            @include('components.parish._mass-picker')
+
+            <div>
+                <div class="mb-2 flex items-center justify-between gap-3">
+                    <flux:text class="font-medium">{{ __('Masses found') }}</flux:text>
+                    @if ($this->foundMasses->isNotEmpty())
+                        <flux:button size="sm" type="button" icon="plus" wire:click="addFound">{{ trans_choice('Add :count Mass|Add all :count Masses', $this->foundMasses->count()) }}</flux:button>
+                    @endif
+                </div>
+                <div wire:loading.delay wire:target="mode, single_date, range_from, range_until, weekdays, times, time_mode, pickDays" class="text-sm text-slate-500">{{ __('Finding Masses…') }}</div>
                 <div class="flex flex-wrap gap-2">
-                    @forelse ($this->dayMasses as $mass)
-                        <flux:button size="sm" type="button" icon="plus" wire:click="addOccurrence({{ $mass->id }})">{{ $mass->timeLabel() }}</flux:button>
+                    @forelse ($this->foundMasses as $mass)
+                        <flux:button size="sm" type="button" icon="plus" wire:key="found-{{ $mass->id }}" wire:click="addOccurrence({{ $mass->id }})">
+                            {{ $mode === 'single' ? $mass->timeLabel() : $mass->mass_date->format('D j M').' · '.$mass->timeLabel() }}
+                        </flux:button>
                     @empty
-                        <span class="text-sm text-slate-500">{{ __('No Mass that day.') }}</span>
+                        <span class="text-sm text-slate-500">
+                            {{ $mode !== 'single' && ! $weekdays ? __('Choose at least one day of the week.') : __('No other scheduled Mass matches.') }}
+                        </span>
                     @endforelse
                 </div>
             </div>
-            <ul class="space-y-1 text-sm">
-                @foreach ($this->chosenOccurrences as $occurrence)
-                    <li class="flex items-center justify-between" wire:key="chosen-{{ $occurrence->id }}">{{ $occurrence->label() }} <flux:button size="xs" variant="ghost" icon="x-mark" type="button" wire:click="removeOccurrence({{ $occurrence->id }})" :aria-label="__('Remove')" /></li>
-                @endforeach
-            </ul>
+
+            @if ($this->chosenOccurrences->isNotEmpty())
+                <div class="border-t border-slate-200 pt-3 dark:border-white/10">
+                    <div class="mb-1 flex items-center justify-between gap-3">
+                        <flux:text class="font-medium">{{ trans_choice(':count Mass in this booking|:count Masses in this booking', $this->chosenOccurrences->count()) }}</flux:text>
+                        <flux:button size="xs" variant="ghost" type="button" wire:click="clearOccurrences">{{ __('Remove all') }}</flux:button>
+                    </div>
+                    <ul class="space-y-1 text-sm">
+                        @foreach ($this->chosenOccurrences as $occurrence)
+                            <li class="flex items-center justify-between" wire:key="chosen-{{ $occurrence->id }}">{{ $occurrence->label() }} <flux:button size="xs" variant="ghost" icon="x-mark" type="button" wire:click="removeOccurrence({{ $occurrence->id }})" :aria-label="__('Remove')" /></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             <flux:error name="entryOccurrences" />
         </flux:card>
 

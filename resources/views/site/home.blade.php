@@ -35,8 +35,20 @@
                 </div>
             </div>
 
+            {{-- Today's Gospel in one line, falling back to a standing prayer on a day
+                 nobody has entered or the feed has not filled. --}}
             <blockquote class="hidden max-w-xs justify-self-end lg:block">
-                <p class="font-heading text-2xl leading-snug text-white/95 italic">“{{ __('We adore You, O Christ, and we praise You, because by Your Holy Cross You have redeemed the world.') }}”</p>
+                @if (filled($liturgy?->gospel_theme))
+                    <p class="text-xs font-medium tracking-[0.3em] text-lime-300 uppercase">{{ __('Gospel of the Day') }}</p>
+                    <p class="mt-3 font-heading text-2xl leading-snug text-white/95 italic">{{ $liturgy->gospel_theme }}</p>
+                    @if (filled($liturgy->gospel))
+                        <a href="{{ route('mass.readings') }}" class="mt-3 inline-flex items-center gap-1.5 text-sm text-white/80 hover:text-white">
+                            {{ $liturgy->gospel }} <flux:icon.arrow-right variant="micro" />
+                        </a>
+                    @endif
+                @else
+                    <p class="font-heading text-2xl leading-snug text-white/95 italic">“{{ __('We adore You, O Christ, and we praise You, because by Your Holy Cross You have redeemed the world.') }}”</p>
+                @endif
             </blockquote>
         </div>
     </section>

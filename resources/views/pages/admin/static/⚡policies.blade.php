@@ -43,7 +43,7 @@ new class extends Component
 
     public function mount(): void
     {
-        kSetSiteTitle('static', 'policies');
+        kSetSiteTitle('statics', 'policies');
         $this->setPageGate('static.policies');
     }
 

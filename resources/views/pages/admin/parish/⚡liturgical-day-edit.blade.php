@@ -134,6 +134,7 @@ new class extends Component
                         <x-form.rich-text wire:model="form.{{ $key }}_text" name="form.{{ $key }}_text" :label="__(':reading text (optional)', ['reading' => $label])" :placeholder="__('The text of the reading…')" />
                     </div>
                 @endforeach
+                <flux:input wire:model="form.gospel_theme" :label="__('Gospel theme')" :description="__('One line shown on the homepage. Left empty, the homepage shows a standing prayer instead.')" :placeholder="__('e.g. “Peace I leave with you; my peace I give to you” (Jn 14:27)')" />
             </flux:card>
 
             <flux:card class="space-y-4">

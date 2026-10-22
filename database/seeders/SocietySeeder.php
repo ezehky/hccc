@@ -58,7 +58,14 @@ class SocietySeeder extends Seeder
         foreach (self::SOCIETIES as $order => [$name, $slug, $group, $summary]) {
             Society::query()->firstOrCreate(
                 ['slug' => $slug],
-                ['name' => $name, 'society_group' => $group, 'summary' => $summary, 'flow_order' => $order + 1, 'status' => StatusDefault::INACTIVE],
+                [
+                    'name' => $name,
+                    'slug' => $slug,
+                    'society_group' => $group,
+                    'summary' => $summary,
+                    'flow_order' => $order + 1,
+                    'status' => StatusDefault::ACTIVE,
+                ],
             );
         }
     }

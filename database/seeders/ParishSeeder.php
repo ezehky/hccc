@@ -87,6 +87,7 @@ class ParishSeeder extends Seeder
             ZoneSeeder::class,
             SocietySeeder::class,
             SacramentSeeder::class,
+            IntentionTypeSeeder::class,
         ]);
 
         $schedule = app(MassScheduleService::class);

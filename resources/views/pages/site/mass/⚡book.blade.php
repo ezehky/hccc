@@ -7,6 +7,7 @@ use App\Models\MassOccurrence;
 use App\Services\MassBookingService;
 use App\Services\MassScheduleService;
 use App\Traits\WithFormResponseMessage;
+use App\Traits\WithMassPicker;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -31,7 +32,7 @@ use Livewire\WithFileUploads;
  */
 new #[Layout('layouts::site')] class extends Component
 {
-    use WithFileUploads, WithFormResponseMessage;
+    use WithFileUploads, WithFormResponseMessage, WithMassPicker;
 
     protected const DRAFT_KEY = 'mass-booking-draft';
 
@@ -44,20 +45,6 @@ new #[Layout('layouts::site')] class extends Component
     public string $private_note = '';
 
     public bool $publish_consent = false;
-
-    public string $mode = 'single';
-
-    public string $single_date = '';
-
-    public string $range_from = '';
-
-    public string $range_until = '';
-
-    /** @var array<int, string> */
-    public array $weekdays = [];
-
-    /** @var array<int, string> */
-    public array $times = [];
 
     /** @var array<int, string> Occurrence ids the person has ticked. */
     public array $selected = [];
@@ -89,9 +76,7 @@ new #[Layout('layouts::site')] class extends Component
         }
 
         $this->submissionKey = $this->submissionKey ?: (string) Str::uuid();
-        $this->single_date = $this->single_date ?: kParishNow()->addDay()->toDateString();
-        $this->range_from = $this->range_from ?: kParishNow()->addDay()->toDateString();
-        $this->range_until = $this->range_until ?: kParishNow()->addDays(28)->toDateString();
+        $this->initMassPicker(kParishNow()->addDay()->toDateString());
     }
 
     // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
@@ -110,17 +95,6 @@ new #[Layout('layouts::site')] class extends Component
     }
 
     /**
-     * The usual times across the week, for the range filter.
-     *
-     * @return array<int, string>
-     */
-    #[Computed]
-    public function usualTimes(): array
-    {
-        return app(MassScheduleService::class)->weeklyTemplate()->flatten()->pluck('start_time')->unique()->sort()->values()->all();
-    }
-
-    /**
      * The real occurrences matching the current choice, each with whether it
      * can be booked.
      *
@@ -131,11 +105,7 @@ new #[Layout('layouts::site')] class extends Component
     {
         $schedule = app(MassScheduleService::class);
 
-        $occurrences = $this->mode === 'single'
-            ? ($this->single_date ? $schedule->forDate($this->single_date) : collect())
-            : ($this->validRange() ? $schedule->inRange($this->range_from, $this->range_until, array_map('intval', $this->weekdays), $this->times) : collect());
-
-        return $occurrences->map(fn (MassOccurrence $occurrence) => [
+        return $this->matchingMasses()->map(fn (MassOccurrence $occurrence) => [
             'occurrence' => $occurrence,
             'reason' => $schedule->unavailableReason($occurrence),
         ]);
@@ -207,13 +177,7 @@ new #[Layout('layouts::site')] class extends Component
                 'private_note' => ['nullable', 'string', 'max:1000'],
                 'publish_consent' => ['boolean'],
             ],
-            2 => $this->mode === 'single'
-                ? ['single_date' => ['required', 'date']]
-                : [
-                    'range_from' => ['required', 'date'],
-                    'range_until' => ['required', 'date', 'after_or_equal:range_from'],
-                    'weekdays' => ['required', 'array', 'min:1'],
-                ],
+            2 => $this->massPickerRules(),
             default => [
                 'method' => [Rule::requiredIf(fn () => \is_array($this->quote) && $this->quote['amount'] > 0)],
                 'voluntary_amount' => [Rule::requiredIf(fn () => $this->type?->pricing_mode->isVoluntary()), 'nullable', 'numeric', 'min:0'],
@@ -274,14 +238,18 @@ new #[Layout('layouts::site')] class extends Component
             ->values()->all();
     }
 
+    /**
+     * Changing what is being searched for invalidates the ticks that came from
+     * the old search; carrying them over would book Masses no longer on screen.
+     */
+    protected function massPickerChanged(): void
+    {
+        $this->selected = [];
+        $this->keepDraft();
+    }
+
     public function updated(string $property): void
     {
-        // Changing what is being searched for invalidates the ticks that came from
-        // the old search; carrying them over would book Masses no longer on screen.
-        if (\in_array($property, ['mode', 'single_date', 'range_from', 'range_until'], true) || str_starts_with($property, 'weekdays') || str_starts_with($property, 'times')) {
-            $this->selected = [];
-        }
-
         if (! \in_array($property, ['evidence', 'confirmed'], true)) {
             $this->keepDraft();
         }
@@ -340,22 +308,10 @@ new #[Layout('layouts::site')] class extends Component
         return $this->redirectRoute('user.mass-booking', $result['booking'], navigate: true);
     }
 
-    protected function validRange(): bool
-    {
-        try {
-            $from = \Carbon\CarbonImmutable::parse($this->range_from);
-            $until = \Carbon\CarbonImmutable::parse($this->range_until);
-        } catch (\Throwable) {
-            return false;
-        }
-
-        return $until->gte($from) && $from->diffInDays($until) <= 366;
-    }
-
     protected function keepDraft(): void
     {
         session()->put(self::DRAFT_KEY, collect(get_object_vars($this))
-            ->only(['step', 'intention_type_id', 'intention', 'private_note', 'publish_consent', 'mode', 'single_date', 'range_from', 'range_until', 'weekdays', 'times', 'selected', 'voluntary_amount', 'method', 'transfer_date', 'transfer_reference', 'submissionKey'])
+            ->only(['step', 'intention_type_id', 'intention', 'private_note', 'publish_consent', 'mode', 'single_date', 'range_from', 'range_until', 'weekdays', 'times', 'time_mode', 'selected', 'voluntary_amount', 'method', 'transfer_date', 'transfer_reference', 'submissionKey'])
             ->all());
     }
 };
@@ -458,31 +414,7 @@ new #[Layout('layouts::site')] class extends Component
 
                         {{-- 2. Date & time --}}
                         @if ($step === 2)
-                            <flux:radio.group wire:model.live="mode" :label="__('How many Masses?')" variant="segmented">
-                                <flux:radio value="single" :label="__('One date')" />
-                                <flux:radio value="range" :label="__('Several dates')" />
-                            </flux:radio.group>
-
-                            @if ($mode === 'single')
-                                <flux:input type="date" wire:model.live="single_date" :label="__('Date')" :min="kParishNow()->toDateString()" class="max-w-xs" />
-                            @else
-                                <div class="grid gap-4 sm:grid-cols-2">
-                                    <flux:input type="date" wire:model.live="range_from" :label="__('From (inclusive)')" />
-                                    <flux:input type="date" wire:model.live="range_until" :label="__('Until (inclusive)')" />
-                                </div>
-                                <flux:checkbox.group wire:model.live="weekdays" :label="__('On these days')" variant="buttons" class="flex flex-wrap gap-2">
-                                    @foreach ([1, 2, 3, 4, 5, 6, 0] as $weekday)
-                                        <flux:checkbox :value="(string) $weekday" :label="kWeekdayName($weekday, short: true)" />
-                                    @endforeach
-                                </flux:checkbox.group>
-                                @if ($this->usualTimes)
-                                    <flux:checkbox.group wire:model.live="times" :label="__('At these usual times (leave empty for any)')" variant="buttons" class="flex flex-wrap gap-2">
-                                        @foreach ($this->usualTimes as $time)
-                                            <flux:checkbox :value="$time" :label="kParishTime($time)" />
-                                        @endforeach
-                                    </flux:checkbox.group>
-                                @endif
-                            @endif
+                            @include('components.parish._mass-picker')
 
                             <div>
                                 <div class="mb-2 flex items-center justify-between">
@@ -492,13 +424,13 @@ new #[Layout('layouts::site')] class extends Component
                                     @endif
                                 </div>
 
-                                <div wire:loading.delay wire:target="mode, single_date, range_from, range_until, weekdays, times" class="text-sm text-slate-500">{{ __('Finding Masses…') }}</div>
+                                <div wire:loading.delay wire:target="mode, single_date, range_from, range_until, weekdays, times, time_mode, pickDays" class="text-sm text-slate-500">{{ __('Finding Masses…') }}</div>
 
                                 <flux:error name="selected" />
 
                                 @if ($this->candidates->isEmpty())
                                     <p class="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-500">
-                                        {{ $mode === 'range' && ! $weekdays ? __('Choose at least one day of the week.') : __('No Masses match. The schedule may not be published that far ahead.') }}
+                                        {{ $mode !== 'single' && ! $weekdays ? __('Choose at least one day of the week.') : __('No Masses match. The schedule may not be published that far ahead.') }}
                                     </p>
                                 @else
                                     <ul class="grid gap-2 sm:grid-cols-2">

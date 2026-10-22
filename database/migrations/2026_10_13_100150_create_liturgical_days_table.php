@@ -36,6 +36,10 @@ return new class extends Migration
             $table->string('gospel', 120)->nullable();
             $table->text('gospel_text')->nullable();
 
+            // The day's Gospel in one line, for the homepage hero. The feed sends
+            // it as the title of its commentary; the parish can write its own.
+            $table->string('gospel_theme')->nullable();
+
             $table->string('saint_name', 190)->nullable();
             $table->text('saint_summary')->nullable();
             $table->string('saint_image')->nullable();
