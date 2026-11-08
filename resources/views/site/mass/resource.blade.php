@@ -192,6 +192,9 @@
                                             <div class="rich-prose mt-2 font-heading text-lg leading-relaxed text-navy-900 italic">{!! $day->saint_prayer !!}</div>
                                         </div>
                                     @endif
+                                    @if ($day->content_source->isFetched() && ($day->saint_summary || $day->saint_image))
+                                        <p class="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500">{{ __('Saint of the day courtesy of :source.', ['source' => $day->content_source->label()]) }}</p>
+                                    @endif
                                 </div>
                             </article>
                         @else

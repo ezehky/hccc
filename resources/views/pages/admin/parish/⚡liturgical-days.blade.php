@@ -95,7 +95,7 @@ new class extends Component
                 <flux:table.column>{{ __('Day') }}</flux:table.column>
                 <flux:table.column>{{ __('Rank') }}</flux:table.column>
                 <flux:table.column>{{ __('Gospel') }}</flux:table.column>
-                <flux:table.column>{{ __('Saint') }}</flux:table.column>
+                {{-- <flux:table.column>{{ __('Saint') }}</flux:table.column> --}}
                 <flux:table.column>{{ __('Status') }}</flux:table.column>
                 <flux:table.column></flux:table.column>
             </flux:table.columns>
@@ -106,7 +106,7 @@ new class extends Component
                         <flux:table.cell class="font-medium">{{ $day->title }}@if ($day->content_source->isFetched())<flux:badge size="sm" :color="$day->content_source->color()" class="ml-2">{{ $day->content_source->label() }}</flux:badge>@endif</flux:table.cell>
                         <flux:table.cell><x-parish.status :enum="$day->day_rank" /></flux:table.cell>
                         <flux:table.cell>{{ $day->gospel ?? '—' }}</flux:table.cell>
-                        <flux:table.cell>{{ $day->saint_name ?? '—' }}</flux:table.cell>
+                        {{-- <flux:table.cell>{{ $day->saint_name ?? '—' }}</flux:table.cell> --}}
                         <flux:table.cell><x-parish.status :enum="$day->status" /></flux:table.cell>
                         <flux:table.cell class="text-right">
                             <flux:dropdown position="bottom" align="end">

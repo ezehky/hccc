@@ -18,7 +18,7 @@
             <img
                 src="{{ $_configs['logo'] }}"
                 alt="{{ $_configs['name'] }} Logo"
-                class="max-w-16 shrink-0 object-contain"
+                class="h-12 shrink-0 object-contain"
                 onerror="this.hidden = true; this.nextElementSibling.hidden = false"
             >
         </a>

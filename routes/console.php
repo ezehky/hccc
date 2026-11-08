@@ -148,11 +148,18 @@ Schedule::command('mass:release-stale')
 |
 | Once a day, early, for the days ahead: each run fills the days the parish
 | has not entered, and a day that failed yesterday is simply one of today's
-| days ahead again. A day saved by hand is never fetched over.
+| days ahead again. A day saved by hand is never fetched over. Fetched days
+| past the retention window (parish.liturgy_feed.keep_days, 60) are pruned
+| after; a day saved by hand is never pruned.
 |
 */
 
 Schedule::command('liturgy:fetch')
     ->dailyAt('02:30')
+    ->withoutOverlapping()
+    ->runInBackground();
+
+Schedule::command('liturgy:prune')
+    ->dailyAt('02:50')
     ->withoutOverlapping()
     ->runInBackground();

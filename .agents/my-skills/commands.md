@@ -36,6 +36,7 @@ class SendClassReminderCommand extends Command
 | `PublishScheduledPostsCommand` | `blog:publish-scheduled` | Publish posts whose scheduled date has arrived, and tell subscribers |
 | `PruneActivityLogsCommand` | `activity:prune-logs` | Delete audit entries past the configured retention window. Does nothing until a window is set |
 | `FetchLiturgyReadingsCommand` | `liturgy:fetch` | Fill the coming days' readings, saint and commentary from Evangelizo (`config('parish.liturgy_feed')`) through `LiturgyService::fetchFromFeed()`. Never writes over a day the parish entered or saved; `--refresh` re-fetches only days the feed wrote |
+| `PruneLiturgyDaysCommand` | `liturgy:prune` | Delete fetched days older than `parish.liturgy_feed.keep_days` (60; 0 keeps all). Days the parish entered or saved are never pruned. `--days`, `--dry-run` |
 
 ### Conventions
 

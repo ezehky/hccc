@@ -72,6 +72,10 @@ return [
     | "publish" puts a fetched day live straight away; off, it waits as a draft
     | for somebody to read and publish it.
     |
+    | "keep_days" is how long a fetched day stays once its date has passed; the
+    | nightly liturgy:prune deletes older ones. 0 keeps them all. Days the parish
+    | entered or saved by hand are never pruned.
+    |
     */
 
     'liturgy_feed' => [
@@ -80,6 +84,7 @@ return [
         'lang' => env('PARISH_LITURGY_FEED_LANG', 'AM'),
         'days_ahead' => (int) env('PARISH_LITURGY_FEED_DAYS', 7),
         'publish' => (bool) env('PARISH_LITURGY_FEED_PUBLISH', true),
+        'keep_days' => (int) env('PARISH_LITURGY_FEED_KEEP_DAYS', 60),
     ],
 
     /*
