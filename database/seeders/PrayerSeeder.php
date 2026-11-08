@@ -1,0 +1,1288 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\PrayerCategoryEnum;
+use App\Enums\StatusDefault;
+use App\Models\Prayer;
+use App\Services\BlogService;
+use Illuminate\Database\Seeder;
+
+/**
+ * The parish prayer book: the everyday prayers, the Order of Mass, the Rosary
+ * with its mysteries for each day, Benediction, the Stations of the Cross,
+ * confession and the Act of Contrition, the Marian prayers and a few
+ * devotions.
+ *
+ * Seeded published, unlike the sacrament drafts: these are the Church's texts,
+ * not the parish's requirements, so there is nothing local to check first. A
+ * prayer the parish has already edited is never overwritten - each row is
+ * found by its fixed slug and left alone once it exists, so a re-seed only
+ * fills in what is missing.
+ *
+ * The texts are the traditional English ones. The Order of Mass gives the
+ * structure and the people's responses; the Gloria, the Creed and the
+ * Confiteor are named by their opening line, for the parish to complete from
+ * the Missal it uses.
+ *
+ * Text format below: a blank line starts a paragraph, a single line break
+ * stays a line break, and a line opening with "## " is a heading.
+ */
+class PrayerSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $sanitizer = app(BlogService::class);
+
+        foreach ($this->book() as $categoryValue => $prayers) {
+            foreach (array_values($prayers) as $index => $prayer) {
+                $row = Prayer::query()->firstOrNew(['slug' => $prayer['slug']]);
+
+                if ($row->exists) {
+                    continue;
+                }
+
+                $row->fill([
+                    'prayer_category' => PrayerCategoryEnum::from($categoryValue),
+                    'title' => $prayer['title'],
+                    'summary' => $prayer['summary'] ?? null,
+                    'content' => $sanitizer->sanitize($this->html($prayer['content'])),
+                    'prayer_days' => $prayer['days'] ?? null,
+                    'flow_order' => ($index + 1) * 10,
+                    'status' => StatusDefault::ACTIVE,
+                ]);
+                $row->save();
+            }
+        }
+    }
+
+    /**
+     * The seeder's plain text as editor HTML.
+     */
+    protected function html(string $text): string
+    {
+        $blocks = preg_split('/\n\s*\n/', trim(str_replace("\r\n", "\n", $text)));
+
+        return collect($blocks)
+            ->map(function (string $block) {
+                $lines = explode("\n", trim($block));
+                $heading = '';
+
+                // A heading is its own line; anything under it in the same block
+                // is the paragraph that follows it.
+                if (str_starts_with($lines[0], '## ')) {
+                    $heading = '<h3>'.e(trim(substr(array_shift($lines), 3))).'</h3>';
+                }
+
+                if (! $lines) {
+                    return $heading;
+                }
+
+                return $heading.'<p>'.implode('<br>', array_map(fn (string $line) => $this->inline(trim($line)), $lines)).'</p>';
+            })
+            ->implode('');
+    }
+
+    /**
+     * Escape a line, then let "**bold**" and "_italic_" through - the
+     * responses are bold and the rubrics italic, as in a missalette.
+     */
+    protected function inline(string $line): string
+    {
+        $line = e($line);
+        $line = preg_replace('/\*\*(.+?)\*\*/', '<strong>$1</strong>', $line);
+
+        return preg_replace('/(?<![\w])_(.+?)_(?![\w])/', '<em>$1</em>', $line);
+    }
+
+    /**
+     * @return array<string, array<int, array{slug: string, title: string, summary?: string, content: string, days?: array<int, int>}>>
+     */
+    protected function book(): array
+    {
+        return [
+            PrayerCategoryEnum::ESSENTIAL->value => $this->essential(),
+            PrayerCategoryEnum::MASS->value => $this->mass(),
+            PrayerCategoryEnum::ROSARY->value => $this->rosary(),
+            PrayerCategoryEnum::BENEDICTION->value => $this->benediction(),
+            PrayerCategoryEnum::STATIONS->value => $this->stations(),
+            PrayerCategoryEnum::PENANCE->value => $this->penance(),
+            PrayerCategoryEnum::MARIAN->value => $this->marian(),
+            PrayerCategoryEnum::DEVOTION->value => $this->devotion(),
+        ];
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // EVERYDAY PRAYERS
+
+    protected function essential(): array
+    {
+        return [
+            [
+                'slug' => 'sign-of-the-cross',
+                'title' => 'The Sign of the Cross',
+                'summary' => 'How every prayer begins and ends.',
+                'content' => <<<'TXT'
+                In the name of the Father, and of the Son, and of the Holy Spirit. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'our-father',
+                'title' => 'Our Father',
+                'summary' => 'The Lord\'s Prayer, taught by Jesus himself.',
+                'content' => <<<'TXT'
+                Our Father, who art in heaven,
+                hallowed be thy name;
+                thy kingdom come,
+                thy will be done
+                on earth as it is in heaven.
+                Give us this day our daily bread,
+                and forgive us our trespasses,
+                as we forgive those who trespass against us;
+                and lead us not into temptation,
+                but deliver us from evil. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'hail-mary',
+                'title' => 'Hail Mary',
+                'summary' => 'The angel\'s greeting and the Church\'s plea.',
+                'content' => <<<'TXT'
+                Hail Mary, full of grace,
+                the Lord is with thee.
+                Blessed art thou among women,
+                and blessed is the fruit of thy womb, Jesus.
+
+                Holy Mary, Mother of God,
+                pray for us sinners,
+                now and at the hour of our death. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'glory-be',
+                'title' => 'Glory Be',
+                'summary' => 'The doxology, praising the Holy Trinity.',
+                'content' => <<<'TXT'
+                Glory be to the Father, and to the Son, and to the Holy Spirit.
+                As it was in the beginning, is now, and ever shall be,
+                world without end. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'apostles-creed',
+                'title' => 'The Apostles\' Creed',
+                'summary' => 'The faith of the Church in brief. Begins the Rosary, and may be said at Mass.',
+                'content' => <<<'TXT'
+                I believe in God,
+                the Father almighty,
+                Creator of heaven and earth,
+                and in Jesus Christ, his only Son, our Lord,
+                who was conceived by the Holy Spirit,
+                born of the Virgin Mary,
+                suffered under Pontius Pilate,
+                was crucified, died and was buried;
+                he descended into hell;
+                on the third day he rose again from the dead;
+                he ascended into heaven,
+                and is seated at the right hand of God the Father almighty;
+                from there he will come to judge the living and the dead.
+
+                I believe in the Holy Spirit,
+                the holy catholic Church,
+                the communion of saints,
+                the forgiveness of sins,
+                the resurrection of the body,
+                and life everlasting. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'morning-offering',
+                'title' => 'Morning Offering',
+                'summary' => 'Giving the whole day to God on waking.',
+                'content' => <<<'TXT'
+                O Jesus, through the Immaculate Heart of Mary,
+                I offer you my prayers, works, joys and sufferings of this day,
+                for all the intentions of your Sacred Heart,
+                in union with the Holy Sacrifice of the Mass throughout the world,
+                in reparation for my sins,
+                for the intentions of all our associates,
+                and in particular for the intentions of the Holy Father this month. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'prayer-to-guardian-angel',
+                'title' => 'Prayer to the Guardian Angel',
+                'summary' => 'Often the first prayer a child learns.',
+                'content' => <<<'TXT'
+                Angel of God, my guardian dear,
+                to whom God's love commits me here,
+                ever this day be at my side,
+                to light and guard, to rule and guide. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'come-holy-spirit',
+                'title' => 'Come, Holy Spirit',
+                'summary' => 'Before study, a meeting, or any work begun.',
+                'content' => <<<'TXT'
+                Come, Holy Spirit, fill the hearts of your faithful
+                and kindle in them the fire of your love.
+
+                **V.** Send forth your Spirit and they shall be created.
+                **R.** And you shall renew the face of the earth.
+
+                Let us pray.
+                O God, who by the light of the Holy Spirit
+                did instruct the hearts of the faithful,
+                grant that by the same Holy Spirit we may be truly wise
+                and ever enjoy his consolations.
+                Through Christ our Lord. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'grace-before-meals',
+                'title' => 'Grace Before Meals',
+                'content' => <<<'TXT'
+                Bless us, O Lord, and these thy gifts,
+                which we are about to receive from thy bounty,
+                through Christ our Lord. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'grace-after-meals',
+                'title' => 'Grace After Meals',
+                'content' => <<<'TXT'
+                We give thee thanks, almighty God,
+                for all thy benefits,
+                who livest and reignest for ever and ever. Amen.
+
+                May the souls of the faithful departed,
+                through the mercy of God, rest in peace. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'act-of-faith',
+                'title' => 'Act of Faith',
+                'content' => <<<'TXT'
+                O my God, I firmly believe that you are one God in three divine Persons,
+                Father, Son and Holy Spirit.
+                I believe that your divine Son became man and died for our sins,
+                and that he will come to judge the living and the dead.
+                I believe these and all the truths which the holy Catholic Church teaches,
+                because you have revealed them,
+                who can neither deceive nor be deceived. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'act-of-hope',
+                'title' => 'Act of Hope',
+                'content' => <<<'TXT'
+                O my God, relying on your almighty power and infinite mercy and promises,
+                I hope to obtain pardon of my sins,
+                the help of your grace, and life everlasting,
+                through the merits of Jesus Christ, my Lord and Redeemer. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'act-of-love',
+                'title' => 'Act of Love',
+                'content' => <<<'TXT'
+                O my God, I love you above all things,
+                with my whole heart and soul,
+                because you are all good and worthy of all love.
+                I love my neighbour as myself for the love of you.
+                I forgive all who have injured me,
+                and ask pardon of all whom I have injured. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'eternal-rest',
+                'title' => 'Eternal Rest',
+                'summary' => 'For the faithful departed.',
+                'content' => <<<'TXT'
+                Eternal rest grant unto them, O Lord,
+                and let perpetual light shine upon them.
+                May they rest in peace. Amen.
+
+                May their souls, and the souls of all the faithful departed,
+                through the mercy of God, rest in peace. Amen.
+                TXT,
+            ],
+        ];
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // THE ORDER OF MASS
+
+    protected function mass(): array
+    {
+        return [
+            [
+                'slug' => 'mass-introductory-rites',
+                'title' => 'Introductory Rites',
+                'summary' => 'The Entrance, the Greeting, the Penitential Act, the Gloria and the Collect.',
+                'content' => <<<'TXT'
+                ## Entrance
+                _The people stand as the priest and ministers process in. An entrance hymn or antiphon is sung._
+
+                ## Greeting
+                **Priest:** In the name of the Father, and of the Son, and of the Holy Spirit.
+                **All:** Amen.
+
+                **Priest:** The Lord be with you.
+                **All:** And with your spirit.
+
+                ## Penitential Act
+                _The priest invites all to call to mind their sins. The Confiteor follows, beginning:_
+                **All:** I confess to almighty God and to you, my brothers and sisters, that I have greatly sinned…
+
+                **Priest:** May almighty God have mercy on us, forgive us our sins, and bring us to everlasting life.
+                **All:** Amen.
+
+                ## Kyrie
+                Lord, have mercy. **Lord, have mercy.**
+                Christ, have mercy. **Christ, have mercy.**
+                Lord, have mercy. **Lord, have mercy.**
+
+                ## Gloria
+                _On Sundays outside Advent and Lent, and on solemnities and feasts, the Gloria is sung or said, beginning:_
+                Glory to God in the highest, and on earth peace to people of good will…
+
+                ## Collect
+                _The priest says the opening prayer of the day._
+                **All:** Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'mass-liturgy-of-the-word',
+                'title' => 'Liturgy of the Word',
+                'summary' => 'The readings, the Psalm, the Gospel, the Homily, the Creed and the Prayer of the Faithful.',
+                'content' => <<<'TXT'
+                _The people sit for the readings._
+
+                ## First Reading
+                _At the end:_
+                **Reader:** The word of the Lord.
+                **All:** Thanks be to God.
+
+                ## Responsorial Psalm
+                _The people repeat the response after each verse._
+
+                ## Second Reading
+                _On Sundays and solemnities._
+                **Reader:** The word of the Lord.
+                **All:** Thanks be to God.
+
+                ## Gospel Acclamation
+                _All stand. Alleluia is sung, or in Lent another acclamation such as "Praise to you, Lord Jesus Christ, King of endless glory!"_
+
+                ## Gospel
+                **Deacon or Priest:** The Lord be with you.
+                **All:** And with your spirit.
+                **Deacon or Priest:** A reading from the holy Gospel according to N.
+                **All:** Glory to you, O Lord.
+
+                _At the end:_
+                **Deacon or Priest:** The Gospel of the Lord.
+                **All:** Praise to you, Lord Jesus Christ.
+
+                ## Homily
+                _All sit._
+
+                ## Profession of Faith
+                _On Sundays and solemnities all stand and profess the faith in the Nicene Creed, which begins "I believe in one God", or in the Apostles' Creed._
+
+                ## Prayer of the Faithful
+                _After each intention:_
+                **Reader:** Lord, hear us.
+                **All:** Lord, graciously hear us.
+                TXT,
+            ],
+            [
+                'slug' => 'mass-liturgy-of-the-eucharist',
+                'title' => 'Liturgy of the Eucharist',
+                'summary' => 'The Preparation of the Gifts and the Eucharistic Prayer.',
+                'content' => <<<'TXT'
+                ## Preparation of the Gifts
+                _The offertory collection is taken and the gifts are brought forward. Where the prayers are said aloud:_
+                **All:** Blessed be God for ever.
+
+                **Priest:** Pray, brethren, that my sacrifice and yours may be acceptable to God, the almighty Father.
+                **All:** May the Lord accept the sacrifice at your hands for the praise and glory of his name, for our good and the good of all his holy Church.
+
+                ## Prayer over the Offerings
+                **All:** Amen.
+
+                ## Preface Dialogue
+                **Priest:** The Lord be with you.
+                **All:** And with your spirit.
+                **Priest:** Lift up your hearts.
+                **All:** We lift them up to the Lord.
+                **Priest:** Let us give thanks to the Lord our God.
+                **All:** It is right and just.
+
+                ## Holy, Holy, Holy
+                Holy, Holy, Holy Lord God of hosts.
+                Heaven and earth are full of your glory.
+                Hosanna in the highest.
+                Blessed is he who comes in the name of the Lord.
+                Hosanna in the highest.
+
+                ## Eucharistic Prayer
+                _All kneel. At the consecration the priest elevates the Host and the Chalice._
+
+                ## The Mystery of Faith
+                **Priest:** The mystery of faith.
+                **All:** We proclaim your Death, O Lord, and profess your Resurrection until you come again.
+                _or_ When we eat this Bread and drink this Cup, we proclaim your Death, O Lord, until you come again.
+                _or_ Save us, Saviour of the world, for by your Cross and Resurrection you have set us free.
+
+                ## Doxology and Great Amen
+                **Priest:** Through him, and with him, and in him, O God, almighty Father, in the unity of the Holy Spirit, all glory and honour is yours, for ever and ever.
+                **All:** Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'mass-communion-rite',
+                'title' => 'Communion Rite',
+                'summary' => 'The Lord\'s Prayer, the Sign of Peace, the Lamb of God and Holy Communion.',
+                'content' => <<<'TXT'
+                ## The Lord's Prayer
+                _All stand._
+                **All:** Our Father, who art in heaven…
+
+                _The priest prays that we be delivered from every evil. Then:_
+                **All:** For the kingdom, the power and the glory are yours now and for ever.
+
+                ## Sign of Peace
+                **Priest:** The peace of the Lord be with you always.
+                **All:** And with your spirit.
+                _The people offer one another a sign of peace._
+
+                ## Lamb of God
+                Lamb of God, you take away the sins of the world, have mercy on us.
+                Lamb of God, you take away the sins of the world, have mercy on us.
+                Lamb of God, you take away the sins of the world, grant us peace.
+
+                ## Invitation to Communion
+                _All kneel._
+                **Priest:** Behold the Lamb of God, behold him who takes away the sins of the world. Blessed are those called to the supper of the Lamb.
+                **All:** Lord, I am not worthy that you should enter under my roof, but only say the word and my soul shall be healed.
+
+                ## Holy Communion
+                **Minister:** The Body of Christ.
+                **Communicant:** Amen.
+
+                _Those not receiving Holy Communion may come forward with arms crossed for a blessing, or make a spiritual communion in their place._
+
+                ## Prayer after Communion
+                **All:** Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'mass-concluding-rites',
+                'title' => 'Concluding Rites',
+                'summary' => 'The announcements, the final Blessing and the Dismissal.',
+                'content' => <<<'TXT'
+                _Any parish announcements are made._
+
+                ## Blessing
+                **Priest:** The Lord be with you.
+                **All:** And with your spirit.
+                **Priest:** May almighty God bless you, the Father, and the Son, and the Holy Spirit.
+                **All:** Amen.
+
+                ## Dismissal
+                **Deacon or Priest:** Go forth, the Mass is ended.
+                _or_ Go and announce the Gospel of the Lord.
+                _or_ Go in peace, glorifying the Lord by your life.
+                _or_ Go in peace.
+                **All:** Thanks be to God.
+                TXT,
+            ],
+        ];
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // THE HOLY ROSARY
+
+    protected function rosary(): array
+    {
+        return [
+            [
+                'slug' => 'how-to-pray-the-rosary',
+                'title' => 'How to pray the Rosary',
+                'summary' => 'The prayers in order, from the Creed to the Hail Holy Queen.',
+                'content' => <<<'TXT'
+                ## On the crucifix
+                Make the Sign of the Cross and say the Apostles' Creed.
+
+                ## On the first bead
+                Say the Our Father.
+
+                ## On the next three beads
+                Say a Hail Mary on each, for an increase of faith, hope and charity, then the Glory Be.
+
+                ## Each decade
+                Announce the mystery, then say one Our Father, ten Hail Marys and one Glory Be, followed by the Fatima Prayer:
+
+                O my Jesus, forgive us our sins,
+                save us from the fires of hell;
+                lead all souls to heaven,
+                especially those most in need of thy mercy.
+
+                ## After the five decades
+                Say the Hail Holy Queen:
+
+                Hail, holy Queen, Mother of mercy,
+                our life, our sweetness and our hope.
+                To thee do we cry, poor banished children of Eve;
+                to thee do we send up our sighs,
+                mourning and weeping in this valley of tears.
+                Turn then, most gracious advocate,
+                thine eyes of mercy toward us;
+                and after this our exile,
+                show unto us the blessed fruit of thy womb, Jesus.
+                O clement, O loving, O sweet Virgin Mary.
+
+                **V.** Pray for us, O holy Mother of God.
+                **R.** That we may be made worthy of the promises of Christ.
+
+                ## Closing prayer
+                Let us pray.
+                O God, whose only-begotten Son,
+                by his life, death and resurrection,
+                has purchased for us the rewards of eternal life;
+                grant, we beseech thee,
+                that meditating upon these mysteries of the most holy Rosary of the Blessed Virgin Mary,
+                we may imitate what they contain and obtain what they promise,
+                through the same Christ our Lord. Amen.
+
+                ## Which mysteries today
+                Monday and Saturday: the Joyful Mysteries.
+                Tuesday and Friday: the Sorrowful Mysteries.
+                Wednesday and Sunday: the Glorious Mysteries.
+                Thursday: the Luminous Mysteries.
+
+                _Many keep the Joyful Mysteries on the Sundays of Advent and Christmastide, and the Sorrowful Mysteries on the Sundays of Lent._
+                TXT,
+            ],
+            [
+                'slug' => 'joyful-mysteries',
+                'title' => 'The Joyful Mysteries',
+                'summary' => 'The Incarnation and the childhood of Jesus.',
+                'days' => [1, 6],
+                'content' => <<<'TXT'
+                ## 1. The Annunciation
+                The angel Gabriel announces to Mary that she will be the Mother of God.
+                _Fruit of the mystery: humility._
+
+                ## 2. The Visitation
+                Mary visits her cousin Elizabeth.
+                _Fruit of the mystery: love of neighbour._
+
+                ## 3. The Nativity
+                Jesus is born in Bethlehem.
+                _Fruit of the mystery: poverty of spirit._
+
+                ## 4. The Presentation in the Temple
+                Mary and Joseph present the child Jesus in the Temple.
+                _Fruit of the mystery: obedience._
+
+                ## 5. The Finding of Jesus in the Temple
+                After three days, Jesus is found among the teachers in the Temple.
+                _Fruit of the mystery: joy in finding Jesus._
+                TXT,
+            ],
+            [
+                'slug' => 'sorrowful-mysteries',
+                'title' => 'The Sorrowful Mysteries',
+                'summary' => 'The Passion and Death of our Lord.',
+                'days' => [2, 5],
+                'content' => <<<'TXT'
+                ## 1. The Agony in the Garden
+                Jesus prays in Gethsemane on the night before he dies.
+                _Fruit of the mystery: sorrow for sin._
+
+                ## 2. The Scourging at the Pillar
+                Jesus is bound and scourged.
+                _Fruit of the mystery: purity._
+
+                ## 3. The Crowning with Thorns
+                Soldiers mock Jesus and crown him with thorns.
+                _Fruit of the mystery: courage._
+
+                ## 4. The Carrying of the Cross
+                Jesus carries his Cross to Calvary.
+                _Fruit of the mystery: patience._
+
+                ## 5. The Crucifixion
+                Jesus is nailed to the Cross and dies for our sins.
+                _Fruit of the mystery: perseverance._
+                TXT,
+            ],
+            [
+                'slug' => 'glorious-mysteries',
+                'title' => 'The Glorious Mysteries',
+                'summary' => 'The Resurrection and the glory to come.',
+                'days' => [3, 0],
+                'content' => <<<'TXT'
+                ## 1. The Resurrection
+                Jesus rises from the dead on the third day.
+                _Fruit of the mystery: faith._
+
+                ## 2. The Ascension
+                Jesus ascends into heaven forty days after Easter.
+                _Fruit of the mystery: hope._
+
+                ## 3. The Descent of the Holy Spirit
+                The Holy Spirit comes upon Mary and the Apostles at Pentecost.
+                _Fruit of the mystery: love of God._
+
+                ## 4. The Assumption
+                Mary is taken up body and soul into heaven.
+                _Fruit of the mystery: grace of a happy death._
+
+                ## 5. The Coronation of Mary
+                Mary is crowned Queen of heaven and earth.
+                _Fruit of the mystery: trust in Mary's intercession._
+                TXT,
+            ],
+            [
+                'slug' => 'luminous-mysteries',
+                'title' => 'The Luminous Mysteries',
+                'summary' => 'The public ministry of Jesus, the Mysteries of Light.',
+                'days' => [4],
+                'content' => <<<'TXT'
+                ## 1. The Baptism of Jesus in the Jordan
+                The Father's voice declares Jesus his beloved Son.
+                _Fruit of the mystery: openness to the Holy Spirit._
+
+                ## 2. The Wedding at Cana
+                At Mary's word, Jesus turns water into wine.
+                _Fruit of the mystery: to Jesus through Mary._
+
+                ## 3. The Proclamation of the Kingdom
+                Jesus calls all to repentance and faith.
+                _Fruit of the mystery: repentance and trust in God._
+
+                ## 4. The Transfiguration
+                Jesus is transfigured in glory on the mountain.
+                _Fruit of the mystery: desire for holiness._
+
+                ## 5. The Institution of the Eucharist
+                At the Last Supper Jesus gives us his Body and Blood.
+                _Fruit of the mystery: adoration._
+                TXT,
+            ],
+        ];
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // BENEDICTION
+
+    protected function benediction(): array
+    {
+        return [
+            [
+                'slug' => 'order-of-benediction',
+                'title' => 'Order of Benediction',
+                'summary' => 'Exposition, adoration and the blessing with the Most Blessed Sacrament.',
+                'content' => <<<'TXT'
+                ## Exposition
+                _The priest or deacon places the Blessed Sacrament in the monstrance on the altar. All kneel while O Salutaris Hostia or another Eucharistic hymn is sung, and the Sacrament is incensed._
+
+                ## Adoration
+                _A time of silent prayer, with readings, prayers or hymns as the parish keeps them._
+
+                ## Benediction
+                _Tantum Ergo is sung, and the Sacrament is incensed again. Then:_
+
+                **V.** You have given them bread from heaven.
+                **R.** Having within it all sweetness.
+
+                Let us pray.
+                O God, who in this wonderful Sacrament
+                left us a memorial of your Passion,
+                grant us, we pray, so to revere the sacred mysteries of your Body and Blood
+                that we may always experience in ourselves the fruits of your redemption.
+                Who live and reign for ever and ever.
+                **R.** Amen.
+
+                _The priest or deacon blesses the people with the Blessed Sacrament in silence._
+
+                ## Reposition
+                _The Divine Praises are said, and the Sacrament is returned to the tabernacle while a hymn such as "O Sacrament most holy" is sung:_
+
+                O Sacrament most holy, O Sacrament divine,
+                all praise and all thanksgiving be every moment thine.
+                TXT,
+            ],
+            [
+                'slug' => 'o-salutaris-hostia',
+                'title' => 'O Salutaris Hostia',
+                'summary' => 'Sung at the Exposition. Latin, with the English of Edward Caswall.',
+                'content' => <<<'TXT'
+                O salutaris Hostia,
+                Quae caeli pandis ostium:
+                Bella premunt hostilia,
+                Da robur, fer auxilium.
+
+                Uni trinoque Domino
+                Sit sempiterna gloria,
+                Qui vitam sine termino
+                Nobis donet in patria. Amen.
+
+                ## In English
+                O saving Victim, opening wide
+                the gate of heaven to man below;
+                our foes press on from every side;
+                thine aid supply, thy strength bestow.
+
+                To thy great name be endless praise,
+                immortal Godhead, One in Three;
+                O grant us endless length of days
+                in our true native land with thee. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'tantum-ergo',
+                'title' => 'Tantum Ergo',
+                'summary' => 'Sung before the blessing. St Thomas Aquinas, with the English of Edward Caswall.',
+                'content' => <<<'TXT'
+                Tantum ergo Sacramentum
+                Veneremur cernui:
+                Et antiquum documentum
+                Novo cedat ritui:
+                Praestet fides supplementum
+                Sensuum defectui.
+
+                Genitori, Genitoque
+                Laus et iubilatio,
+                Salus, honor, virtus quoque
+                Sit et benedictio:
+                Procedenti ab utroque
+                Compar sit laudatio. Amen.
+
+                ## In English
+                Down in adoration falling,
+                lo! the sacred Host we hail;
+                lo! o'er ancient forms departing,
+                newer rites of grace prevail;
+                faith for all defects supplying,
+                where the feeble senses fail.
+
+                To the everlasting Father,
+                and the Son who reigns on high,
+                with the Holy Ghost proceeding
+                forth from each eternally,
+                be salvation, honour, blessing,
+                might and endless majesty. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'divine-praises',
+                'title' => 'The Divine Praises',
+                'summary' => 'Said after the blessing, each line repeated by the people.',
+                'content' => <<<'TXT'
+                Blessed be God.
+                Blessed be his holy Name.
+                Blessed be Jesus Christ, true God and true Man.
+                Blessed be the Name of Jesus.
+                Blessed be his most Sacred Heart.
+                Blessed be his most Precious Blood.
+                Blessed be Jesus in the most holy Sacrament of the Altar.
+                Blessed be the Holy Spirit, the Paraclete.
+                Blessed be the great Mother of God, Mary most holy.
+                Blessed be her holy and Immaculate Conception.
+                Blessed be her glorious Assumption.
+                Blessed be the name of Mary, Virgin and Mother.
+                Blessed be Saint Joseph, her most chaste spouse.
+                Blessed be God in his Angels and in his Saints.
+                TXT,
+            ],
+        ];
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // STATIONS OF THE CROSS
+
+    /**
+     * An opening, fourteen stations built on the same pattern, and a closing.
+     * Each station is its own page so the Way can be followed one step at a time.
+     */
+    protected function stations(): array
+    {
+        $stations = [
+            1 => ['Jesus is condemned to death', 'Pilate washes his hands, and the innocent One is handed over. Jesus accepts the sentence in silence, for love of us.', 'Lord, when I am judged unfairly, give me your patience; and keep me from judging others.'],
+            2 => ['Jesus carries his Cross', 'The heavy beam is laid on shoulders torn by the scourging. Jesus embraces the Cross that will save the world.', 'Lord, help me to carry the crosses of my life without complaint, and to help others carry theirs.'],
+            3 => ['Jesus falls the first time', 'Weakened by suffering, Jesus falls beneath the weight. He rises and goes on.', 'Lord, when I fall into sin, lift me up and give me the strength to begin again.'],
+            4 => ['Jesus meets his Mother', 'Mary meets her Son on the way. Their eyes meet, and a sword pierces her heart.', 'Mother of Sorrows, stay with me in my suffering, and lead me always to your Son.'],
+            5 => ['Simon of Cyrene helps Jesus carry the Cross', 'A stranger coming in from the country is pressed into service, and shares the burden of the Lord.', 'Lord, open my eyes to those who need my help, and make me willing to give it.'],
+            6 => ['Veronica wipes the face of Jesus', 'A woman pushes through the crowd to wipe his face, and his image remains on her cloth.', 'Lord, imprint your face on my heart, and let me see you in the poor and the suffering.'],
+            7 => ['Jesus falls the second time', 'Jesus falls again, mocked by the crowd. Still he rises and goes on towards Calvary.', 'Lord, when I fall again into the same sins, do not let me lose hope in your mercy.'],
+            8 => ['Jesus meets the women of Jerusalem', 'The women weep for him, and Jesus, forgetting his own pain, tells them to weep for themselves and their children.', 'Lord, give me true sorrow for my sins, and a heart that cares for others even in my own trouble.'],
+            9 => ['Jesus falls the third time', 'Near the end of his strength, Jesus falls a third time, and rises to finish the work the Father gave him.', 'Lord, give me perseverance to the end, and never let me give up on the way to you.'],
+            10 => ['Jesus is stripped of his garments', 'His clothes are torn from him and divided among the soldiers. He who clothes the lilies is left with nothing.', 'Lord, free me from attachment to the things of this world, and clothe me in your grace.'],
+            11 => ['Jesus is nailed to the Cross', 'His hands and feet are pierced. He prays for those who crucify him: Father, forgive them.', 'Lord, nail my sins to your Cross, and teach me to forgive as you forgive.'],
+            12 => ['Jesus dies on the Cross', 'After three hours of agony Jesus commends his spirit to the Father and dies. The earth trembles.', '_Kneel for a moment in silence._ Lord, by your death you have given me life. Let me live and die for you.'],
+            13 => ['Jesus is taken down from the Cross', 'The body of Jesus is taken down and laid in the arms of his Mother.', 'Holy Mary, receive me as you received your Son, and keep me close to him.'],
+            14 => ['Jesus is laid in the tomb', 'Joseph of Arimathea and Nicodemus lay the body in a new tomb, and a stone is rolled across the entrance.', 'Lord, let me die to sin and be buried with you, so that I may rise with you to new life.'],
+        ];
+
+        $roman = [1 => 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV'];
+
+        $prayers = [[
+            'slug' => 'stations-of-the-cross-opening',
+            'title' => 'Stations of the Cross: Opening prayer',
+            'summary' => 'How the Way of the Cross is prayed, and the prayer to begin.',
+            'content' => <<<'TXT'
+            _The Stations are fourteen moments of the Passion, prayed station by station around the church - especially on the Fridays of Lent and on Good Friday. At each station the leader announces it and all genuflect at the versicle._
+
+            ## Opening prayer
+            My Lord Jesus Christ,
+            you have made this journey to die for me with unspeakable love,
+            and I have so many times ungratefully abandoned you.
+            But now I love you with my whole heart,
+            and because I love you, I repent sincerely for having ever offended you.
+            Pardon me, my God, and permit me to accompany you on this journey.
+            You go to die for love of me;
+            I wish also, my beloved Redeemer, to die for love of you. Amen.
+
+            ## Stabat Mater
+            _A verse may be sung between the stations:_
+            At the Cross her station keeping,
+            stood the mournful Mother weeping,
+            close to Jesus to the last.
+            TXT,
+        ]];
+
+        foreach ($stations as $number => [$title, $meditation, $prayer]) {
+            $prayers[] = [
+                'slug' => "station-{$number}",
+                'title' => "Station {$roman[$number]}: {$title}",
+                'content' => <<<TXT
+                **V.** We adore you, O Christ, and we praise you.
+                **R.** Because by your holy Cross you have redeemed the world.
+
+                {$meditation}
+
+                {$prayer}
+
+                _Our Father, Hail Mary, Glory Be._
+
+                **V.** Have mercy on us, O Lord.
+                **R.** Have mercy on us.
+                TXT,
+            ];
+        }
+
+        $prayers[] = [
+            'slug' => 'stations-of-the-cross-closing',
+            'title' => 'Stations of the Cross: Closing prayer',
+            'content' => <<<'TXT'
+            Lord Jesus Christ,
+            by your Passion and Death you have redeemed the world.
+            Grant that we who have followed you on the way of the Cross
+            may share in the glory of your Resurrection,
+            who live and reign for ever and ever. Amen.
+
+            _It is customary to close with an Our Father, a Hail Mary and a Glory Be for the intentions of the Holy Father._
+            TXT,
+        ];
+
+        return $prayers;
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // CONFESSION & CONTRITION
+
+    protected function penance(): array
+    {
+        return [
+            [
+                'slug' => 'act-of-contrition',
+                'title' => 'Act of Contrition',
+                'summary' => 'Said in confession before absolution, and every night before sleep.',
+                'content' => <<<'TXT'
+                O my God, I am heartily sorry for having offended thee,
+                and I detest all my sins
+                because I dread the loss of heaven and the pains of hell;
+                but most of all because they offend thee, my God,
+                who art all good and deserving of all my love.
+                I firmly resolve, with the help of thy grace,
+                to confess my sins, to do penance,
+                and to amend my life. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'act-of-contrition-short',
+                'title' => 'Act of Contrition (short form)',
+                'summary' => 'A shorter form, easy for children to learn.',
+                'content' => <<<'TXT'
+                O my God, because you are so good,
+                I am very sorry that I have sinned against you,
+                and by the help of your grace
+                I will try not to sin again. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'how-to-go-to-confession',
+                'title' => 'How to go to Confession',
+                'summary' => 'The Sacrament of Reconciliation, step by step.',
+                'content' => <<<'TXT'
+                ## Before
+                Pray to the Holy Spirit for light, and examine your conscience honestly.
+
+                ## In the confessional
+                Make the Sign of the Cross with the priest, and say:
+                "Bless me, Father, for I have sinned. It has been … since my last confession."
+
+                Confess your sins simply and honestly - all mortal sins by kind and number, and any venial sins you wish to confess.
+
+                Listen to the priest's counsel and accept the penance he gives.
+
+                Pray an Act of Contrition when the priest asks you to.
+
+                The priest gives absolution. Answer: **Amen.**
+
+                **Priest:** Give thanks to the Lord, for he is good.
+                **Penitent:** His mercy endures for ever.
+
+                ## After
+                Do your penance as soon as you can, and thank God for his mercy.
+                TXT,
+            ],
+            [
+                'slug' => 'examination-of-conscience',
+                'title' => 'Examination of Conscience',
+                'summary' => 'Questions on the Ten Commandments, to prepare for confession.',
+                'content' => <<<'TXT'
+                _Begin by asking the Holy Spirit to help you see your sins clearly and to be truly sorry for them._
+
+                ## 1. I am the Lord your God; you shall not have strange gods before me
+                Have I neglected prayer? Have I put money, work or pleasure before God? Have I consulted fortune-tellers, native doctors or charms, or doubted the faith?
+
+                ## 2. You shall not take the name of the Lord your God in vain
+                Have I used God's name carelessly or in anger? Have I sworn falsely or broken a promise made to God?
+
+                ## 3. Remember to keep holy the Lord's Day
+                Have I missed Mass on Sundays or holy days of obligation through my own fault? Have I come late or left early without reason?
+
+                ## 4. Honour your father and your mother
+                Have I disobeyed or disrespected my parents? Have I neglected my duties to my spouse, my children or the elderly in my care?
+
+                ## 5. You shall not kill
+                Have I harmed anyone in body or in spirit? Have I held hatred, refused to forgive, or encouraged abortion? Have I abused drink or drugs?
+
+                ## 6. You shall not commit adultery
+                Have I been unfaithful in thought, word or deed? Have I looked at impure material, or led others into sin?
+
+                ## 7. You shall not steal
+                Have I taken what is not mine, cheated, or failed to pay a just debt? Have I been dishonest in my work?
+
+                ## 8. You shall not bear false witness against your neighbour
+                Have I lied, gossiped, or damaged someone's good name? Have I judged others rashly?
+
+                ## 9. You shall not covet your neighbour's wife
+                Have I entertained impure desires for another person's spouse?
+
+                ## 10. You shall not covet your neighbour's goods
+                Have I been envious or greedy? Have I been content with what God has given me?
+
+                ## The precepts of the Church
+                Have I received Holy Communion at least once in the Easter season, confessed at least once a year, kept the days of fasting and abstinence, and helped to provide for the needs of the Church?
+                TXT,
+            ],
+        ];
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // PRAYERS TO OUR LADY
+
+    protected function marian(): array
+    {
+        return [
+            [
+                'slug' => 'the-angelus',
+                'title' => 'The Angelus',
+                'summary' => 'Prayed at 6 am, noon and 6 pm. Replaced by the Regina Caeli in Eastertide.',
+                'content' => <<<'TXT'
+                **V.** The Angel of the Lord declared unto Mary.
+                **R.** And she conceived of the Holy Spirit.
+                _Hail Mary…_
+
+                **V.** Behold the handmaid of the Lord.
+                **R.** Be it done unto me according to thy word.
+                _Hail Mary…_
+
+                **V.** And the Word was made flesh.
+                **R.** And dwelt among us.
+                _Hail Mary…_
+
+                **V.** Pray for us, O holy Mother of God.
+                **R.** That we may be made worthy of the promises of Christ.
+
+                Let us pray.
+                Pour forth, we beseech thee, O Lord, thy grace into our hearts;
+                that we, to whom the Incarnation of Christ thy Son
+                was made known by the message of an angel,
+                may by his Passion and Cross
+                be brought to the glory of his Resurrection.
+                Through the same Christ our Lord. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'regina-caeli',
+                'title' => 'Regina Caeli',
+                'summary' => 'In place of the Angelus from Easter Sunday to Pentecost.',
+                'content' => <<<'TXT'
+                **V.** Queen of heaven, rejoice, alleluia.
+                **R.** For he whom you did merit to bear, alleluia,
+                **V.** Has risen, as he said, alleluia.
+                **R.** Pray for us to God, alleluia.
+
+                **V.** Rejoice and be glad, O Virgin Mary, alleluia.
+                **R.** For the Lord has truly risen, alleluia.
+
+                Let us pray.
+                O God, who gave joy to the world
+                through the resurrection of thy Son, our Lord Jesus Christ,
+                grant, we beseech thee, that through the intercession of the Virgin Mary, his Mother,
+                we may obtain the joys of everlasting life.
+                Through the same Christ our Lord. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'hail-holy-queen',
+                'title' => 'Hail, Holy Queen',
+                'summary' => 'The Salve Regina, said at the end of the Rosary.',
+                'content' => <<<'TXT'
+                Hail, holy Queen, Mother of mercy,
+                our life, our sweetness and our hope.
+                To thee do we cry, poor banished children of Eve;
+                to thee do we send up our sighs,
+                mourning and weeping in this valley of tears.
+                Turn then, most gracious advocate,
+                thine eyes of mercy toward us;
+                and after this our exile,
+                show unto us the blessed fruit of thy womb, Jesus.
+                O clement, O loving, O sweet Virgin Mary.
+
+                **V.** Pray for us, O holy Mother of God.
+                **R.** That we may be made worthy of the promises of Christ.
+                TXT,
+            ],
+            [
+                'slug' => 'memorare',
+                'title' => 'The Memorare',
+                'summary' => 'Attributed to St Bernard of Clairvaux.',
+                'content' => <<<'TXT'
+                Remember, O most gracious Virgin Mary,
+                that never was it known
+                that anyone who fled to thy protection,
+                implored thy help, or sought thy intercession,
+                was left unaided.
+                Inspired by this confidence,
+                I fly unto thee, O Virgin of virgins, my Mother.
+                To thee do I come, before thee I stand, sinful and sorrowful.
+                O Mother of the Word Incarnate,
+                despise not my petitions,
+                but in thy mercy hear and answer me. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'sub-tuum-praesidium',
+                'title' => 'We Fly to Thy Protection',
+                'summary' => 'The Sub Tuum Praesidium, the oldest known prayer to Our Lady.',
+                'content' => <<<'TXT'
+                We fly to thy protection, O holy Mother of God.
+                Despise not our petitions in our necessities,
+                but deliver us always from all dangers,
+                O glorious and blessed Virgin. Amen.
+                TXT,
+            ],
+        ];
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // DEVOTIONS & LITANIES
+
+    protected function devotion(): array
+    {
+        return [
+            [
+                'slug' => 'prayer-to-st-michael',
+                'title' => 'Prayer to St Michael the Archangel',
+                'summary' => 'Composed by Pope Leo XIII, and said after Mass in many parishes.',
+                'content' => <<<'TXT'
+                Saint Michael the Archangel,
+                defend us in battle.
+                Be our protection against the wickedness and snares of the devil.
+                May God rebuke him, we humbly pray;
+                and do thou, O Prince of the heavenly host,
+                by the power of God,
+                thrust into hell Satan and all the evil spirits
+                who prowl about the world seeking the ruin of souls. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'divine-mercy-chaplet',
+                'title' => 'Chaplet of the Divine Mercy',
+                'summary' => 'Prayed on rosary beads, especially at three in the afternoon.',
+                'content' => <<<'TXT'
+                ## To begin
+                Make the Sign of the Cross, then say one Our Father, one Hail Mary and the Apostles' Creed.
+
+                ## On the large bead before each decade
+                Eternal Father, I offer you the Body and Blood, Soul and Divinity
+                of your dearly beloved Son, our Lord Jesus Christ,
+                in atonement for our sins and those of the whole world.
+
+                ## On the ten small beads of each decade
+                For the sake of his sorrowful Passion,
+                have mercy on us and on the whole world.
+
+                ## To conclude, three times
+                Holy God, Holy Mighty One, Holy Immortal One,
+                have mercy on us and on the whole world.
+
+                ## Closing
+                O Blood and Water, which gushed forth from the Heart of Jesus
+                as a fountain of mercy for us, I trust in you.
+                Jesus, I trust in you.
+                TXT,
+            ],
+            [
+                'slug' => 'anima-christi',
+                'title' => 'Anima Christi',
+                'summary' => 'A prayer of thanksgiving after Holy Communion.',
+                'content' => <<<'TXT'
+                Soul of Christ, sanctify me.
+                Body of Christ, save me.
+                Blood of Christ, inebriate me.
+                Water from the side of Christ, wash me.
+                Passion of Christ, strengthen me.
+                O good Jesus, hear me.
+                Within thy wounds hide me.
+                Suffer me not to be separated from thee.
+                From the malicious enemy defend me.
+                In the hour of my death call me,
+                and bid me come unto thee,
+                that with thy saints I may praise thee
+                for ever and ever. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'prayer-of-st-francis',
+                'title' => 'Prayer for Peace',
+                'summary' => 'Known as the Prayer of St Francis.',
+                'content' => <<<'TXT'
+                Lord, make me an instrument of your peace.
+                Where there is hatred, let me sow love;
+                where there is injury, pardon;
+                where there is doubt, faith;
+                where there is despair, hope;
+                where there is darkness, light;
+                and where there is sadness, joy.
+
+                O divine Master,
+                grant that I may not so much seek
+                to be consoled as to console;
+                to be understood as to understand;
+                to be loved as to love.
+                For it is in giving that we receive;
+                it is in pardoning that we are pardoned;
+                and it is in dying that we are born to eternal life. Amen.
+                TXT,
+            ],
+            [
+                'slug' => 'litany-of-loreto',
+                'title' => 'Litany of the Blessed Virgin Mary',
+                'summary' => 'The Litany of Loreto. The responses are in bold.',
+                'content' => <<<'TXT'
+                Lord, have mercy. **Lord, have mercy.**
+                Christ, have mercy. **Christ, have mercy.**
+                Lord, have mercy. **Lord, have mercy.**
+                Christ, hear us. **Christ, graciously hear us.**
+
+                God the Father of heaven, **have mercy on us.**
+                God the Son, Redeemer of the world, **have mercy on us.**
+                God the Holy Spirit, **have mercy on us.**
+                Holy Trinity, one God, **have mercy on us.**
+
+                _To each of the following, answer:_ **pray for us.**
+
+                Holy Mary,
+                Holy Mother of God,
+                Holy Virgin of virgins,
+                Mother of Christ,
+                Mother of the Church,
+                Mother of Mercy,
+                Mother of divine grace,
+                Mother of Hope,
+                Mother most pure,
+                Mother most chaste,
+                Mother inviolate,
+                Mother undefiled,
+                Mother most amiable,
+                Mother most admirable,
+                Mother of good counsel,
+                Mother of our Creator,
+                Mother of our Saviour,
+                Virgin most prudent,
+                Virgin most venerable,
+                Virgin most renowned,
+                Virgin most powerful,
+                Virgin most merciful,
+                Virgin most faithful,
+                Mirror of justice,
+                Seat of wisdom,
+                Cause of our joy,
+                Spiritual vessel,
+                Vessel of honour,
+                Singular vessel of devotion,
+                Mystical rose,
+                Tower of David,
+                Tower of ivory,
+                House of gold,
+                Ark of the covenant,
+                Gate of heaven,
+                Morning star,
+                Health of the sick,
+                Refuge of sinners,
+                Solace of migrants,
+                Comfort of the afflicted,
+                Help of Christians,
+                Queen of Angels,
+                Queen of Patriarchs,
+                Queen of Prophets,
+                Queen of Apostles,
+                Queen of Martyrs,
+                Queen of Confessors,
+                Queen of Virgins,
+                Queen of all Saints,
+                Queen conceived without original sin,
+                Queen assumed into heaven,
+                Queen of the most holy Rosary,
+                Queen of families,
+                Queen of peace.
+
+                Lamb of God, who takest away the sins of the world, **spare us, O Lord.**
+                Lamb of God, who takest away the sins of the world, **graciously hear us, O Lord.**
+                Lamb of God, who takest away the sins of the world, **have mercy on us.**
+
+                **V.** Pray for us, O holy Mother of God.
+                **R.** That we may be made worthy of the promises of Christ.
+
+                Let us pray.
+                Grant, we beseech thee, O Lord God,
+                that we thy servants may enjoy perpetual health of mind and body;
+                and by the glorious intercession of the Blessed Mary, ever Virgin,
+                be delivered from present sorrow and obtain eternal joy.
+                Through Christ our Lord. Amen.
+                TXT,
+            ],
+        ];
+    }
+}

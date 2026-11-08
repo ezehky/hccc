@@ -112,6 +112,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'Liturgical days',
                         'link' => route('admin.mass.liturgical-days'),
                     ],
+                    'prayers' => [
+                        'label' => 'Prayers & devotions',
+                        'link' => route('admin.mass.prayers'),
+                    ],
                 ],
                 'icon' => 'book-open',
             ],
@@ -404,6 +408,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     'times' => ['label' => 'Mass times', 'link' => route('mass.times')],
                     'reflections' => ['label' => 'Homilies & reflections', 'link' => route('mass.reflections')],
                     'readings' => ['label' => 'Daily readings', 'link' => route('mass.readings')],
+                    'prayers' => ['label' => 'Catholic prayers', 'link' => route('prayers')],
                     'catechist' => ['label' => 'Catechist office', 'link' => route('catechist-office')],
                 ]],
                 'societies' => ['label' => 'Societies', 'link' => route('societies')],

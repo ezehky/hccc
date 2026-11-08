@@ -51,6 +51,9 @@ Route::prefix('mass')->name('mass.')->group(function () {
     Route::livewire('/liturgical-days', 'pages::admin.parish.liturgical-days')->name('liturgical-days');
     Route::livewire('/liturgical-days/new', 'pages::admin.parish.liturgical-day-edit')->name('liturgical-days.create');
     Route::livewire('/liturgical-days/{liturgicalDay}/edit', 'pages::admin.parish.liturgical-day-edit')->name('liturgical-days.edit');
+    Route::livewire('/prayers', 'pages::admin.parish.prayers')->name('prayers');
+    Route::livewire('/prayers/new', 'pages::admin.parish.prayer-edit')->name('prayers.create');
+    Route::livewire('/prayers/{prayer}/edit', 'pages::admin.parish.prayer-edit')->name('prayers.edit');
 });
 
 // Parish — finance. One ledger; these are views onto it.

@@ -16,6 +16,7 @@ use Illuminate\Database\Seeder;
  * Nigerian parish societies are seeded unpublished, and each sacrament gets a
  * draft of the usual requirements - unpublished too, because the parish office
  * checks every line against what this parish asks before it goes live. The
+ * prayer book is seeded published: the texts are the Church's, not the parish's. The
  * staff roles are created with sensible gates the first time only; re-seeding
  * never hands back access an administrator took away.
  *
@@ -53,6 +54,7 @@ class ParishSeeder extends Seeder
                 'parish.clergy' => GateAccessEnum::FULL,
                 'parish.history' => GateAccessEnum::FULL,
                 'parish.vacancies' => GateAccessEnum::FULL,
+                'mass.prayers' => GateAccessEnum::FULL,
                 'parish.projects' => GateAccessEnum::MODIFY,
                 'content' => GateAccessEnum::FULL,
             ],
@@ -88,6 +90,7 @@ class ParishSeeder extends Seeder
             SocietySeeder::class,
             SacramentSeeder::class,
             IntentionTypeSeeder::class,
+            PrayerSeeder::class,
         ]);
 
         $schedule = app(MassScheduleService::class);

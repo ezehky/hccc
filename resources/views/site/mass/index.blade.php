@@ -74,12 +74,13 @@
             @endif
         </x-parish.section>
 
-        <x-parish.section :title="__('Readings & the liturgical year')">
-            <div class="grid gap-4 md:grid-cols-3">
+        <x-parish.section :title="__('Readings, prayers & the liturgical year')">
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ([
                     ['route' => 'mass.readings', 'icon' => 'book-open', 'title' => __('Daily readings')],
                     ['route' => 'mass.saints', 'icon' => 'star', 'title' => __('Saint of the day')],
                     ['route' => 'mass.calendar', 'icon' => 'calendar', 'title' => __('Liturgical calendar')],
+                    ['route' => 'prayers', 'icon' => 'hand-raised', 'title' => __('Catholic prayers')],
                 ] as $link)
                     <a href="{{ route($link['route']) }}" class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-5 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
                         <flux:icon :icon="$link['icon']" class="h-6 w-6 text-lime-700 dark:text-lime-300" />

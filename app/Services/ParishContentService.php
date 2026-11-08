@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ClergyGroupEnum;
 use App\Enums\MediaVisibilityEnum;
+use App\Enums\PrayerCategoryEnum;
 use App\Enums\StatusActivity;
 use App\Enums\StatusDefault;
 use App\Models\Clergy;
@@ -14,6 +15,7 @@ use App\Models\MarriageBann;
 use App\Models\Notice;
 use App\Models\ParishEvent;
 use App\Models\Post;
+use App\Models\Prayer;
 use App\Models\Project;
 use App\Models\Society;
 use App\Models\Vacancy;
@@ -132,6 +134,39 @@ class ParishContentService
     }
 
     /**
+     * The published prayer book, a list per section in the order the enum
+     * declares the sections. A section with nothing published is left out
+     * rather than shown as an empty heading.
+     *
+     * @return Collection<string, Collection<int, Prayer>>
+     */
+    public function prayerBook(): Collection
+    {
+        $prayers = Prayer::query()->active()->inFlowOrder()->get(['id', 'prayer_category', 'title', 'slug', 'summary', 'prayer_days'])
+            ->groupBy(fn (Prayer $prayer) => $prayer->prayer_category->value);
+
+        return collect(PrayerCategoryEnum::cases())
+            ->mapWithKeys(fn (PrayerCategoryEnum $category) => [$category->value => $prayers->get($category->value, collect())])
+            ->filter(fn (Collection $section) => $section->isNotEmpty());
+    }
+
+    /**
+     * The Rosary mysteries for one weekday in the parish clock - Joyful on a
+     * Monday, Sorrowful on a Tuesday - or null when none is published for it.
+     */
+    public function rosaryForDay(?int $weekday = null): ?Prayer
+    {
+        $weekday ??= kParishNow()->dayOfWeek;
+
+        return Prayer::query()->active()
+            ->where('prayer_category', PrayerCategoryEnum::ROSARY)
+            ->whereNotNull('prayer_days')
+            ->inFlowOrder()
+            ->get()
+            ->first(fn (Prayer $prayer) => $prayer->isForDay($weekday));
+    }
+
+    /**
      * System folders an administrator has made public - the parish albums. A
      * member's own folder, or a private one, never appears here.
      */
@@ -198,6 +233,9 @@ class ParishContentService
             __('Societies') => Society::query()->active()->where(fn ($query) => $query->where('name', 'like', $like)->orWhere('summary', 'like', $like))
                 ->limit(8)->get()
                 ->map(fn (Society $society) => ['title' => $society->name, 'url' => route('societies.show', $society), 'excerpt' => $society->summary]),
+            __('Prayers') => Prayer::query()->active()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('summary', 'like', $like))
+                ->limit(8)->get()
+                ->map(fn (Prayer $prayer) => ['title' => $prayer->title, 'url' => route('prayers.show', $prayer), 'excerpt' => $prayer->summary]),
             __('Projects') => Project::query()->active()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('summary', 'like', $like))
                 ->limit(8)->get()
                 ->map(fn (Project $project) => ['title' => $project->title, 'url' => route('projects.show', $project), 'excerpt' => $project->summary]),
