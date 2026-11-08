@@ -128,7 +128,7 @@ new class extends Component
                     <flux:heading size="lg">{{ __('Readings') }}</flux:heading>
                     <flux:text class="mt-1">{{ __('Citations always. Add the text only where the parish may reproduce it; otherwise the citation shows alone.') }}</flux:text>
                 </div>
-                @foreach (['first_reading' => __('First reading'), 'psalm' => __('Responsorial psalm'), 'second_reading' => __('Second reading'), 'gospel' => __('Gospel')] as $key => $label)
+                @foreach (['first_reading' => __('First reading'), 'psalm' => __('Responsorial psalm'), 'second_reading' => __('Second reading'), 'alleluia' => __('Alleluia / verse before the Gospel'), 'gospel' => __('Gospel')] as $key => $label)
                     <div class="space-y-3" wire:key="reading-{{ $key }}">
                         <flux:input wire:model="form.{{ $key }}" :label="$label" :placeholder="__('e.g. Luke 10:38-42')" />
                         <x-form.rich-text wire:model="form.{{ $key }}_text" name="form.{{ $key }}_text" :label="__(':reading text (optional)', ['reading' => $label])" :placeholder="__('The text of the reading…')" />

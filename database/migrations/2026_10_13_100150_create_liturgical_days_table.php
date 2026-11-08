@@ -33,6 +33,10 @@ return new class extends Migration
             $table->text('psalm_text')->nullable();
             $table->string('second_reading', 120)->nullable();
             $table->text('second_reading_text')->nullable();
+            // The Gospel acclamation - the Alleluia, or the verse that stands in
+            // for it in Lent. Only the USCCB feed carries it.
+            $table->string('alleluia', 120)->nullable();
+            $table->text('alleluia_text')->nullable();
             $table->string('gospel', 120)->nullable();
             $table->text('gospel_text')->nullable();
 

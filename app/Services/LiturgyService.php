@@ -7,7 +7,9 @@ use App\Enums\LiturgicalRankEnum;
 use App\Enums\LiturgySourceEnum;
 use App\Models\LiturgicalDay;
 use App\Traits\WithRichTextSanitizer;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
@@ -33,7 +35,7 @@ class LiturgyService
      * what makes printing them unescaped on the public pages safe.
      */
     public const RICH_COLUMNS = [
-        'first_reading_text', 'psalm_text', 'second_reading_text', 'gospel_text',
+        'first_reading_text', 'psalm_text', 'second_reading_text', 'alleluia_text', 'gospel_text',
         'saint_summary', 'saint_prayer', 'reflection',
     ];
 
@@ -46,7 +48,8 @@ class LiturgyService
             'liturgical_date' => kParishNow()->toDateString(), 'title' => '',
             'day_rank' => LiturgicalRankEnum::WEEKDAY->value, 'liturgical_colour' => LiturgicalColourEnum::GREEN->value,
             'first_reading' => '', 'first_reading_text' => '', 'psalm' => '', 'psalm_text' => '',
-            'second_reading' => '', 'second_reading_text' => '', 'gospel' => '', 'gospel_text' => '',
+            'second_reading' => '', 'second_reading_text' => '', 'alleluia' => '', 'alleluia_text' => '',
+            'gospel' => '', 'gospel_text' => '',
             'gospel_theme' => '',
             'saint_name' => '', 'saint_summary' => '', 'saint_image' => null, 'saint_prayer' => '',
             'reflection' => '', 'reflection_author' => '',
@@ -79,6 +82,8 @@ class LiturgyService
             'psalm_text' => ['nullable', 'string', 'max:20000'],
             'second_reading' => ['nullable', 'string', 'max:120'],
             'second_reading_text' => ['nullable', 'string', 'max:20000'],
+            'alleluia' => ['nullable', 'string', 'max:120'],
+            'alleluia_text' => ['nullable', 'string', 'max:5000'],
             'gospel' => ['nullable', 'string', 'max:120'],
             'gospel_text' => ['nullable', 'string', 'max:20000'],
             'saint_name' => ['nullable', 'string', 'max:190'],
@@ -124,6 +129,266 @@ class LiturgyService
     }
 
     // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // THE CALENDAR
+
+    /**
+     * Set the title, rank and colour of every fetched day between two dates
+     * from Cathople's liturgical calendar.
+     *
+     * Neither readings feed states a colour, and Evangelizo names a memorial
+     * ahead as the plain weekday ("Tuesday of the Thirty-second week" for St
+     * Leo). Cathople has the celebration's proper name and colour. One request
+     * per month in the span. A day the parish saved is left as the parish
+     * wrote it, and a date Cathople does not have keeps what the feed gave.
+     *
+     * Cathople keeps the US calendar, and a US civil day (Thanksgiving) is no
+     * celebration here: it is skipped, so the weekday keeps its own.
+     *
+     * Answers how many days changed, or null with no key or no answer.
+     */
+    public function syncCalendar(string $from, string $until): ?int
+    {
+        $key = (string) config('services.cathople.key');
+
+        if ($key === '') {
+            return null;
+        }
+
+        $calendar = [];
+        $month = CarbonImmutable::parse($from)->startOfMonth();
+        $last = CarbonImmutable::parse($until)->startOfMonth();
+
+        while ($month <= $last) {
+            $response = $this->cathopleGet($key, '/calendar/month', ['year' => $month->year, 'month' => $month->month, 'lang' => 'en']);
+
+            if (! $response?->successful()) {
+                Log::channel('ezeh')->warning('Cathople calendar request failed', [
+                    'month' => $month->format('Y-m'),
+                    'error' => $response?->status() ?? 'connection',
+                ]);
+
+                return null;
+            }
+
+            foreach ((array) $response->json('data.days', []) as $entry) {
+                $title = $this->feedText((string) ($entry['title'] ?? ''));
+
+                if (blank($entry['mass_date'] ?? null) || $title === '' || str_contains(strtolower($title), 'thanksgiving')) {
+                    continue;
+                }
+
+                $calendar[$entry['mass_date']] = [
+                    'title' => mb_substr($title, 0, 190),
+                    'colour' => LiturgicalColourEnum::tryFrom(strtolower((string) ($entry['color'] ?? ''))),
+                ];
+            }
+
+            $month = $month->addMonth();
+        }
+
+        $changed = 0;
+
+        LiturgicalDay::query()
+            ->where('content_source', '!=', LiturgySourceEnum::MANUAL)
+            ->between($from, $until)
+            ->get()
+            ->each(function (LiturgicalDay $day) use ($calendar, &$changed) {
+                $entry = $calendar[$day->liturgical_date->toDateString()] ?? null;
+
+                if ($entry === null) {
+                    return;
+                }
+
+                // The rank is read before the title is replaced: USCCB's "Memorial
+                // of Saint Charles" and Evangelizo's "- Feast" say it, Cathople's
+                // plain "Saint Charles Borromeo, Bishop" does not.
+                $day->day_rank = $this->rankFromCalendar($entry['title'], $day->day_rank);
+                $day->title = $entry['title'];
+                $day->liturgical_colour = $entry['colour'] ?? $day->liturgical_colour;
+
+                if ($day->isDirty()) {
+                    $day->save();
+                    $changed++;
+                }
+            });
+
+        return $changed;
+    }
+
+    /**
+     * The rank of a day Cathople names. A rank the feed already gave stands.
+     * Otherwise: Cathople lists nothing below an obligatory memorial - an
+     * optional one shows as the plain weekday - so a day it names for a saint
+     * or a mystery, and not a week, is a memorial at least; the solemnities and
+     * feasts are picked out by name.
+     */
+    private function rankFromCalendar(string $title, LiturgicalRankEnum $current): LiturgicalRankEnum
+    {
+        if ($current !== LiturgicalRankEnum::WEEKDAY) {
+            return $current;
+        }
+
+        return match (true) {
+            $this->titleSays($title, 'all saints|faithful departed|king of the universe|immaculate conception|nativity of the lord|mother of god|epiphany|ascension|pentecost|most holy trinity|body and blood|sacred heart|annunciation|assumption|peter and paul|nativity of saint john|saint joseph, spouse|easter sunday') => LiturgicalRankEnum::SOLEMNITY,
+            $this->titleSays($title, 'sunday') => LiturgicalRankEnum::SUNDAY,
+            $this->titleSays($title, 'apostles?|evangelist|dedication|presentation of the lord|transfiguration|exaltation|holy family|baptism of the lord|archangels|holy innocents|first martyr|conversion of saint paul|chair of saint peter|visitation|nativity of the blessed virgin|holy cross') => LiturgicalRankEnum::FEAST,
+            $this->titleSays($title, 'week|weekday|advent|lent|octave|after epiphany|before epiphany|ash wednesday|holy thursday|good friday|holy saturday|easter vigil|december') => LiturgicalRankEnum::WEEKDAY,
+            default => LiturgicalRankEnum::MEMORIAL,
+        };
+    }
+
+    /**
+     * One request to Cathople. Its own client rather than feedGet(): it wants
+     * the key, and a 429 here means the month's allowance is spent - retrying
+     * would only spend more of nothing.
+     *
+     * @param  array<string, mixed>  $query
+     */
+    private function cathopleGet(string $key, string $path, array $query): ?Response
+    {
+        try {
+            return Http::timeout(15)
+                ->withToken($key)
+                ->acceptJson()
+                ->retry(2, 2000, fn (\Throwable $e) => $e instanceof ConnectionException, throw: false)
+                ->get(rtrim((string) config('services.cathople.url'), '/').$path, $query);
+        } catch (ConnectionException) {
+            return null;
+        }
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // THE USCCB FEED
+
+    /**
+     * Lay the USCCB's readings over the days its RSS carries - the last ten.
+     *
+     * The feed is the lectionary as printed: the psalm with its refrain, the
+     * stanzas where they fall, the Alleluia verse, citations in the American
+     * form. Evangelizo fills days ahead, which this feed never has; once the
+     * USCCB publishes a day, its readings replace Evangelizo's and the saint
+     * and reflection stay. A day the parish entered or saved is left alone,
+     * and a date the feed has but nobody has filled yet is created.
+     *
+     * Answers the outcome per date (written, created, kept, incomplete), or
+     * null when the feed could not be read.
+     *
+     * @return array<string, string>|null
+     */
+    public function fetchFromUsccb(): ?array
+    {
+        $response = $this->feedGet((string) config('parish.liturgy_feed.usccb.url'));
+
+        $rss = $response?->successful() ? @simplexml_load_string($response->body()) : false;
+
+        if (! $rss instanceof \SimpleXMLElement || ! isset($rss->channel->item)) {
+            Log::channel('ezeh')->warning('USCCB feed request failed', ['error' => $response?->status() ?? 'connection']);
+
+            return null;
+        }
+
+        $outcomes = [];
+
+        foreach ($rss->channel->item as $item) {
+            // .../readings/110726.cfm; Christmas and the Vigil add a suffix
+            // (122526-Night.cfm). The first item for a date is the one kept.
+            if (! preg_match('/readings\/(\d{2})(\d{2})(\d{2})[^\/]*\.cfm/i', (string) $item->link, $m)) {
+                continue;
+            }
+
+            $date = "20{$m[3]}-{$m[1]}-{$m[2]}";
+
+            if (isset($outcomes[$date])) {
+                continue;
+            }
+
+            $outcomes[$date] = $this->writeUsccbDay($date, (string) $item->title, (string) $item->description);
+        }
+
+        return $outcomes;
+    }
+
+    private function writeUsccbDay(string $date, string $title, string $html): string
+    {
+        $readings = $this->usccbReadings($html);
+
+        if (blank($readings['first_reading'] ?? null) || blank($readings['gospel'] ?? null)) {
+            return 'incomplete';
+        }
+
+        $existing = LiturgicalDay::query()->onDate($date)->first();
+
+        if ($existing && ! $existing->content_source->isFetched()) {
+            return 'kept';
+        }
+
+        $title = $this->feedText($title);
+        $day = $existing ?? new LiturgicalDay([
+            'liturgical_date' => $date,
+            'title' => mb_substr($title, 0, 190),
+            'day_rank' => $this->rankFromTitle($title),
+            'liturgical_colour' => $this->colourFromTitle($title),
+            'status' => (bool) config('parish.liturgy_feed.publish', true),
+        ]);
+
+        foreach (['first_reading', 'psalm', 'second_reading', 'alleluia', 'gospel'] as $reading) {
+            $day->{$reading} = $readings[$reading] ?? null;
+            $day->{$reading.'_text'} = $readings[$reading.'_text'] ?? null;
+        }
+
+        $day->content_source = LiturgySourceEnum::USCCB;
+
+        if (! $this->saveFetched($day)) {
+            return 'kept';
+        }
+
+        return $existing ? 'written' : 'created';
+    }
+
+    /**
+     * One RSS item's readings, keyed by column. Each reading is an <h4> holding
+     * its name and a linked citation, then its text, up to the next <h4>; the
+     * lectionary's copyright notice closes the item after " - - -". Where a
+     * reading is given twice - a choice of Gospels - the first is kept.
+     *
+     * @return array<string, string>
+     */
+    private function usccbReadings(string $html): array
+    {
+        $html = preg_split('/\s-\s-\s-/', $html)[0];
+        $readings = [];
+
+        foreach (preg_split('/(?=<h4\b)/i', $html) as $chunk) {
+            if (! preg_match('/^<h4\b[^>]*>(.*?)<\/h4>(.*)$/is', trim($chunk), $parts)) {
+                continue;
+            }
+
+            preg_match('/<a\b[^>]*>(.*?)<\/a>/is', $parts[1], $cite);
+            $name = strtolower($this->feedText(preg_replace('/<a\b.*$/is', '', $parts[1])));
+
+            $column = match (true) {
+                (bool) preg_match('/^reading\s*(1|i)\b/', $name) => 'first_reading',
+                (bool) preg_match('/^reading\s*(2|ii)\b/', $name) => 'second_reading',
+                str_starts_with($name, 'responsorial psalm') => 'psalm',
+                (bool) preg_match('/^(alleluia|verse before the gospel|gospel acclamation)/', $name) => 'alleluia',
+                str_starts_with($name, 'gospel') => 'gospel',
+                default => null,
+            };
+
+            if ($column === null || isset($readings[$column])) {
+                continue;
+            }
+
+            $words = trim(html_entity_decode(strip_tags($parts[2]), ENT_QUOTES | ENT_HTML5));
+
+            $readings[$column] = mb_substr($this->feedText($cite[1] ?? ''), 0, 120);
+            $readings[$column.'_text'] = $words === '' ? null : $this->sanitize(trim($parts[2]));
+        }
+
+        return array_filter($readings, fn ($value) => filled($value));
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
     // THE READINGS FEED
 
     /**
@@ -162,7 +427,13 @@ class LiturgyService
     {
         $existing = LiturgicalDay::query()->onDate($date)->first();
 
-        if ($existing && (! $existing->content_source->isFetched() || ! $refresh)) {
+        // A day the USCCB feed created before this one reached it has readings
+        // and nothing else - no saint, no reflection. That is not a filled day,
+        // and is filled now, whatever $refresh says; its readings stay.
+        $usccbOnly = $existing?->content_source === LiturgySourceEnum::USCCB
+            && blank($existing->saint_name) && blank($existing->reflection);
+
+        if ($existing && ! $usccbOnly && (! $existing->content_source->isFetched() || ! $refresh)) {
             return 'kept';
         }
 
@@ -196,9 +467,15 @@ class LiturgyService
             'content_source' => LiturgySourceEnum::EVANGELIZO,
         ]);
 
-        foreach (['first_reading', 'psalm', 'second_reading', 'gospel'] as $reading) {
-            $day->{$reading} = mb_substr($this->feedText($pieces[$reading]), 0, 120) ?: null;
-            $day->{$reading.'_text'} = $this->feedHtml($pieces[$reading.'_text']);
+        // Readings the USCCB feed has already laid over this day are the better
+        // copy, and a refresh must not put Evangelizo's back.
+        if ($existing?->content_source !== LiturgySourceEnum::USCCB) {
+            foreach (['first_reading', 'psalm', 'second_reading', 'gospel'] as $reading) {
+                $day->{$reading} = mb_substr($this->feedText($pieces[$reading]), 0, 120) ?: null;
+                $day->{$reading.'_text'} = $this->feedHtml($pieces[$reading.'_text']);
+            }
+        } else {
+            $day->content_source = LiturgySourceEnum::USCCB;
         }
 
         // The story and picture of the day's first saint. Optional: a day whose
@@ -207,9 +484,29 @@ class LiturgyService
         $day->saint_summary = $saint['summary'];
         $day->saint_image = $saint['image'];
 
-        $day->save();
+        if (! $this->saveFetched($day)) {
+            return 'kept';
+        }
 
         return $existing ? 'refreshed' : 'fetched';
+    }
+
+    /**
+     * Save a day a feed filled. A new day can lose a race: fetching it takes
+     * seconds, and in that time another run - the seeder beside the scheduler,
+     * the two feeds side by side - may have saved the same date. The unique
+     * date refuses the second insert; that day is then simply already there,
+     * and false says so.
+     */
+    private function saveFetched(LiturgicalDay $day): bool
+    {
+        try {
+            $day->save();
+
+            return true;
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
     }
 
     /**
@@ -268,7 +565,9 @@ class LiturgyService
             return Http::timeout(15)
                 ->retry(3, fn (int $attempt) => $attempt * 3000, fn (\Throwable $e) => $e instanceof ConnectionException
                     || ($e instanceof RequestException && $e->response->status() === 429), throw: false)
-                ->get($url, $query);
+                // null, not [], when there is none: an empty query option wipes the
+                // query string the URL carries.
+                ->get($url, $query ?: null);
         } catch (ConnectionException) {
             return null;
         }
@@ -350,17 +649,18 @@ class LiturgyService
      * A reading or the commentary, as stored rich text. The feed sends plain text
      * with line breaks, sometimes with a link or a <br> of its own; either way it
      * goes through the same sanitiser as anything an editor types. The copyright
-     * line the feed appends to each reading is kept: it is the attribution. The
-     * "subscribe here" line after it is the feed's advert, not ours, and goes.
+     * line the feed appends to each reading goes: the readings page prints the
+     * notice once, under all of them, rather than four times. The "subscribe
+     * here" line after it is the feed's advert, not ours, and goes too.
      */
     private function feedHtml(string $piece): ?string
     {
         $piece = preg_replace('/(<br\s*\/?>\s*)*To receive the Gospel every morning.*$/is', '', $piece);
-        $piece = preg_replace('/(<br\s*\/?>\s*){2,}(Copyright)/i', '<br />$2', $piece);
+        $piece = trim(preg_replace('/(<br\s*\/?>\s*)*Copyright\s*©.*$/is', '', $piece));
 
         // A reading the day does not have - the second reading on a weekday -
         // still comes back carrying the copyright line, and nothing else.
-        $words = trim(html_entity_decode(strip_tags(preg_replace('/Copyright\s*©.*$/is', '', $piece)), ENT_QUOTES | ENT_HTML5));
+        $words = trim(html_entity_decode(strip_tags($piece), ENT_QUOTES | ENT_HTML5));
 
         if ($words === '') {
             return null;
@@ -414,10 +714,10 @@ class LiturgyService
     private function colourFromTitle(string $title): LiturgicalColourEnum
     {
         return match (true) {
-            $this->titleSays($title, 'palm sunday|good friday|pentecost') => LiturgicalColourEnum::RED,
+            $this->titleSays($title, 'palm sunday|good friday|pentecost|martyrs?|apostles?|exaltation of the holy cross') => LiturgicalColourEnum::RED,
             $this->titleSays($title, 'gaudete|laetare') => LiturgicalColourEnum::ROSE,
-            $this->titleSays($title, 'advent|lent|ash wednesday') => LiturgicalColourEnum::VIOLET,
-            $this->titleSays($title, 'easter|christmas|octave') => LiturgicalColourEnum::WHITE,
+            $this->titleSays($title, 'advent|lent|ash wednesday|faithful departed|all souls') => LiturgicalColourEnum::VIOLET,
+            $this->titleSays($title, 'easter|christmas|octave|all saints|christ the king|epiphany|baptism of the lord|holy trinity|body and blood|immaculate|assumption|annunciation|holy family|transfiguration|blessed virgin mary|dedication') => LiturgicalColourEnum::WHITE,
             default => LiturgicalColourEnum::GREEN,
         };
     }

@@ -85,6 +85,15 @@ return [
         'days_ahead' => (int) env('PARISH_LITURGY_FEED_DAYS', 7),
         'publish' => (bool) env('PARISH_LITURGY_FEED_PUBLISH', true),
         'keep_days' => (int) env('PARISH_LITURGY_FEED_KEEP_DAYS', 60),
+
+        // The USCCB's own RSS: the last ten days in proper lectionary form -
+        // psalm refrains, stanzas, the Alleluia verse. It never carries a day
+        // ahead, so it replaces the readings of a day Evangelizo already filled
+        // once the USCCB publishes it (04:30 US Eastern). liturgy:fetch-usccb.
+        'usccb' => [
+            'enabled' => (bool) env('PARISH_LITURGY_USCCB', true),
+            'url' => env('PARISH_LITURGY_USCCB_URL', 'https://bible.usccb.org/readings.rss'),
+        ],
     ],
 
     /*

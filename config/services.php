@@ -89,4 +89,22 @@ return [
         'secret' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Cathople
+    |--------------------------------------------------------------------------
+    |
+    | The liturgical calendar, for the colour of each day - the one thing the
+    | readings feeds do not state. Only the calendar is used: Cathople's reading
+    | texts are Bible verses joined by citation, not the lectionary. Free plan,
+    | 1,000 requests a month; the daily sync spends one or two. No key, no sync,
+    | and the colour falls back to being read off the title.
+    |
+    */
+
+    'cathople' => [
+        'key' => env('CATHOPLE_API_KEY'),
+        'url' => env('CATHOPLE_API_URL', 'https://api.cathople.com/api/v1'),
+    ],
+
 ];

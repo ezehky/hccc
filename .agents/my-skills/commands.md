@@ -35,7 +35,8 @@ class SendClassReminderCommand extends Command
 | `ProcessAccountDeletionsCommand` | `account:process-deletions` | Anonymize or remove accounts whose grace period has run out |
 | `PublishScheduledPostsCommand` | `blog:publish-scheduled` | Publish posts whose scheduled date has arrived, and tell subscribers |
 | `PruneActivityLogsCommand` | `activity:prune-logs` | Delete audit entries past the configured retention window. Does nothing until a window is set |
-| `FetchLiturgyReadingsCommand` | `liturgy:fetch` | Fill the coming days' readings, saint and commentary from Evangelizo (`config('parish.liturgy_feed')`) through `LiturgyService::fetchFromFeed()`. Never writes over a day the parish entered or saved; `--refresh` re-fetches only days the feed wrote |
+| `FetchLiturgyReadingsCommand` | `liturgy:fetch` | Fill the coming days' readings, saint and commentary from Evangelizo (`config('parish.liturgy_feed')`) through `LiturgyService::fetchFromFeed()`. Never writes over a day the parish entered or saved; `--refresh` re-fetches only days the feed wrote. Ends by setting each fetched day's title, rank and colour from the Cathople calendar (`LiturgyService::syncCalendar()`, `services.cathople.key`; 1–2 requests a day) |
+| `FetchUsccbReadingsCommand` | `liturgy:fetch-usccb` | Hourly. Lays the USCCB RSS readings (psalm refrains, Alleluia verse, last ten days) over fetched days through `LiturgyService::fetchFromUsccb()`; the saint and reflection stay Evangelizo's. Never touches a day the parish saved |
 | `PruneLiturgyDaysCommand` | `liturgy:prune` | Delete fetched days older than `parish.liturgy_feed.keep_days` (60; 0 keeps all). Days the parish entered or saved are never pruned. `--days`, `--dry-run` |
 
 ### Conventions

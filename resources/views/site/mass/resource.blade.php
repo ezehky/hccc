@@ -131,17 +131,20 @@
                                     </div>
                                 </div>
 
-                                <div class="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2">
+                                {{-- One column, the way a lectionary is printed: each reading named
+                                     on the left with its citation on the right, then the whole
+                                     text. Psalm refrains come as <strong> and read as the
+                                     people's part. --}}
+                                <div class="mx-auto mt-8 max-w-2xl space-y-10">
                                     @foreach ($day->readings() as $label => $reading)
-                                        <section x-data="{ open: false }">
-                                            <h3 class="inline-block border-b-2 border-lime-500 pb-0.5 text-sm font-semibold text-navy-900">{{ __($label) }}</h3>
-                                            <p class="mt-1 text-sm text-slate-600">{{ $reading['citation'] }}</p>
+                                        <section>
+                                            <div class="flex items-baseline justify-between gap-4 border-b border-slate-200 pb-2">
+                                                <h3 class="text-lg font-semibold text-navy-900">{{ __($label) }}</h3>
+                                                <p class="text-right text-xs font-medium text-slate-500">{{ $reading['citation'] }}</p>
+                                            </div>
                                             @if (filled($reading['text']))
-                                                {{-- Sanitised on save by LiturgyService::prepare(). --}}
-                                                <div class="rich-prose mt-3 text-sm leading-relaxed text-slate-600" :class="open ? '' : 'line-clamp-4'">{!! $reading['text'] !!}</div>
-                                                @if (mb_strlen(strip_tags($reading['text'])) > 260)
-                                                    <button type="button" x-on:click="open = ! open" class="mt-2 text-xs font-semibold text-lime-600 underline underline-offset-2 hover:text-lime-700" x-text="open ? @js(__('Show Less')) : @js(__('Read More'))"></button>
-                                                @endif
+                                                {{-- Sanitised on save by LiturgyService::prepare() or the feeds. --}}
+                                                <div class="rich-prose mt-4 [&_p]:text-base [&_p]:leading-8 [&_p]:text-slate-700 [&_strong]:font-semibold [&_strong]:text-navy-900">{!! $reading['text'] !!}</div>
                                             @endif
                                         </section>
                                     @endforeach
@@ -158,7 +161,17 @@
                                 @endif
 
                                 @if ($day->content_source->isFetched())
-                                    <p class="mt-8 border-t border-slate-100 pt-4 text-xs text-slate-500">{{ __('Readings and reflection courtesy of :source.', ['source' => $day->content_source->label()]) }}</p>
+                                    <div class="mt-8 space-y-2 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-500">
+                                        <p>
+                                            @if ($day->content_source === \App\Enums\LiturgySourceEnum::USCCB)
+                                                {{ __('Readings courtesy of the USCCB; reflection courtesy of Evangelizo.') }}
+                                            @else
+                                                {{ __('Readings and reflection courtesy of Evangelizo.') }}
+                                            @endif
+                                        </p>
+                                        {{-- The lectionary notice, once for every reading on the page. --}}
+                                        <p>{{ __('Lectionary for Mass for Use in the Dioceses of the United States, second typical edition, Copyright © 2001, 1998, 1997, 1986, 1970 Confraternity of Christian Doctrine; Psalm refrain © 1968, 1981, 1997, International Committee on English in the Liturgy, Inc. All rights reserved.') }}</p>
+                                    </div>
                                 @endif
 
                                 @if (filled($source['url'] ?? null))
@@ -193,7 +206,7 @@
                                         </div>
                                     @endif
                                     @if ($day->content_source->isFetched() && ($day->saint_summary || $day->saint_image))
-                                        <p class="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500">{{ __('Saint of the day courtesy of :source.', ['source' => $day->content_source->label()]) }}</p>
+                                        <p class="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500">{{ __('Saint of the day courtesy of Evangelizo.') }}</p>
                                     @endif
                                 </div>
                             </article>
@@ -221,7 +234,7 @@
                                             <span class="w-28 shrink-0 text-sm font-semibold text-navy-900 tabular-nums">{{ $entry->liturgical_date->format('D j M') }}</span>
                                             <span class="min-w-0 flex-1">
                                                 <span class="block font-heading text-lg font-semibold text-navy-900">{{ $entry->title }}</span>
-                                                <span class="block text-xs text-slate-500">{{ collect($entry->readings())->pluck('citation')->implode(' · ') }}</span>
+                                                <span class="block text-xs text-slate-500">{{ collect($entry->readings(acclamation: false))->pluck('citation')->implode(' · ') }}</span>
                                             </span>
                                             <flux:icon.arrow-right variant="micro" class="hidden text-slate-400 sm:block" />
                                         </a>

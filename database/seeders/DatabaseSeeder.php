@@ -51,6 +51,10 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             EmailSectionSeeder::class,
             ParishSeeder::class,
+            // Last: the only seeder that goes to the network, and it never fails
+            // the seed - offline, the install starts with no readings and the
+            // scheduler fills them.
+            LiturgySeeder::class,
         ];
 
         $this->call($seeders);

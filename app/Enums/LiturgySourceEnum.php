@@ -19,11 +19,18 @@ enum LiturgySourceEnum: string
 
     case EVANGELIZO = 'evangelizo';
 
+    /**
+     * Readings from the USCCB feed, laid over a day Evangelizo filled ahead:
+     * the readings are the USCCB's, the saint and reflection still Evangelizo's.
+     */
+    case USCCB = 'usccb';
+
     public function label(bool $lowercase = false): string
     {
         $label = match ($this) {
             self::MANUAL => 'Entered by the parish',
             self::EVANGELIZO => 'Evangelizo',
+            self::USCCB => 'USCCB',
         };
 
         return $lowercase ? strtolower($label) : $label;
@@ -34,6 +41,7 @@ enum LiturgySourceEnum: string
         return match ($this) {
             self::MANUAL => 'lime',
             self::EVANGELIZO => 'sky',
+            self::USCCB => 'indigo',
         };
     }
 

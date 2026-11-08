@@ -147,7 +147,7 @@
                 </p>
                 @if ($liturgy?->readings())
                     <dl class="mt-3 space-y-2 text-sm">
-                        @foreach ($liturgy->readings() as $label => $reading)
+                        @foreach ($liturgy->readings(acclamation: false) as $label => $reading)
                             <div>
                                 <dt class="font-medium text-lime-700">{{ __($label) }}</dt>
                                 <dd class="text-slate-600">{{ $reading['citation'] }}</dd>

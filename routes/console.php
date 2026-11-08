@@ -159,6 +159,14 @@ Schedule::command('liturgy:fetch')
     ->withoutOverlapping()
     ->runInBackground();
 
+// The USCCB publishes each day at 04:30 US Eastern - mid-morning here - so
+// it is asked hourly; one small request, and a day already laid is rewritten
+// with the same text.
+Schedule::command('liturgy:fetch-usccb')
+    ->hourlyAt(5)
+    ->withoutOverlapping()
+    ->runInBackground();
+
 Schedule::command('liturgy:prune')
     ->dailyAt('02:50')
     ->withoutOverlapping()

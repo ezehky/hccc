@@ -48,6 +48,12 @@ class FetchLiturgyReadingsCommand extends Command
 
         $this->info(collect($outcomes)->map(fn ($count, $outcome) => "{$count} {$outcome}")->implode(', ').'.');
 
+        // Titles, ranks and colours from the calendar, over these days and the ten before - the
+        // span the hourly USCCB run may have created days in. Once a day, here,
+        // so the monthly allowance is spent a request or two at a time.
+        $recoloured = $service->syncCalendar($start->subDays(10)->toDateString(), $start->addDays($days - 1)->toDateString());
+        $this->line($recoloured === null ? '  Calendar: no Cathople key or no answer; titles and colours stay as the feeds gave them.' : "  Calendar: {$recoloured} day(s) given their proper title, rank and colour.");
+
         // A failed day is retried by tomorrow's run, which fetches it again as
         // one of its days ahead - but a run where every day failed means the
         // feed is down or has moved, and the scheduler should say so.

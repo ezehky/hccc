@@ -42,16 +42,26 @@ class LiturgicalDay extends Model
     /**
      * The readings that have a citation, in the order they are proclaimed.
      *
+     * The Gospel acclamation is in the order too, unless $acclamation is false -
+     * a list of citations has no use for it. In Lent it is no Alleluia, and is
+     * named for what it is.
+     *
      * @return array<string, array{citation: string, text: ?string}>
      */
-    public function readings(): array
+    public function readings(bool $acclamation = true): array
     {
+        $acclamationLabel = filled($this->alleluia_text) && ! str_contains(strtolower(strip_tags($this->alleluia_text)), 'alleluia')
+            ? 'Verse before the Gospel'
+            : 'Alleluia';
+
         return collect([
             'First Reading' => ['first_reading', 'first_reading_text'],
             'Responsorial Psalm' => ['psalm', 'psalm_text'],
             'Second Reading' => ['second_reading', 'second_reading_text'],
+            $acclamationLabel => ['alleluia', 'alleluia_text'],
             'Gospel' => ['gospel', 'gospel_text'],
         ])
+            ->when(! $acclamation, fn ($readings) => $readings->except($acclamationLabel))
             ->filter(fn ($columns) => filled($this->{$columns[0]}))
             ->map(fn ($columns) => ['citation' => $this->{$columns[0]}, 'text' => $this->{$columns[1]}])
             ->all();
