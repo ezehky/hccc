@@ -7,6 +7,7 @@ use App\Enums\MediaVisibilityEnum;
 use App\Enums\PrayerCategoryEnum;
 use App\Enums\StatusActivity;
 use App\Enums\StatusDefault;
+use App\Enums\TeachingCategoryEnum;
 use App\Models\Clergy;
 use App\Models\ImageFolder;
 use App\Models\KnighthoodBann;
@@ -18,10 +19,12 @@ use App\Models\Post;
 use App\Models\Prayer;
 use App\Models\Project;
 use App\Models\Society;
+use App\Models\Teaching;
 use App\Models\Vacancy;
 use App\Models\Video;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
@@ -135,47 +138,96 @@ class ParishContentService
 
     /**
      * The published prayer book, a list per section in the order the enum
-     * declares the sections. A section with nothing published - or nothing
-     * matching the filter - is left out rather than shown as an empty heading.
-     *
-     * The term is matched against the title, the summary and the text itself,
-     * so "contrition" finds the prayer and "Lamb of God" finds the Mass part
-     * it is said in.
+     * declares the sections. See sectionedBook() for the filter.
      *
      * @return Collection<string, Collection<int, Prayer>>
      */
     public function prayerBook(?PrayerCategoryEnum $category = null, ?string $term = null): Collection
     {
-        $term = trim((string) $term);
-        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
-
-        $prayers = Prayer::query()->active()
-            ->when($category, fn ($query) => $query->where('prayer_category', $category))
-            ->when(mb_strlen($term) >= 2, fn ($query) => $query->where(fn ($query) => $query
-                ->where('title', 'like', $like)
-                ->orWhere('summary', 'like', $like)
-                ->orWhere('content', 'like', $like)))
-            ->inFlowOrder()
-            ->get(['id', 'prayer_category', 'title', 'slug', 'summary', 'prayer_days'])
-            ->groupBy(fn (Prayer $prayer) => $prayer->prayer_category->value);
-
-        return collect(PrayerCategoryEnum::cases())
-            ->mapWithKeys(fn (PrayerCategoryEnum $category) => [$category->value => $prayers->get($category->value, collect())])
-            ->filter(fn (Collection $section) => $section->isNotEmpty());
+        return $this->sectionedBook(
+            Prayer::query()->active(), 'prayer_category', PrayerCategoryEnum::cases(), $category, $term,
+            ['id', 'prayer_category', 'title', 'slug', 'summary', 'image', 'prayer_days'],
+        );
     }
 
     /**
      * How many published prayers each section holds, for the filter chips.
-     * Sections with none are absent.
      *
      * @return Collection<string, int>
      */
     public function prayerCounts(): Collection
     {
-        return Prayer::query()->active()
-            ->selectRaw('prayer_category, count(*) as total')
-            ->groupBy('prayer_category')
-            ->pluck('total', 'prayer_category')
+        return $this->sectionCounts(Prayer::query()->active(), 'prayer_category');
+    }
+
+    /**
+     * The published teachings - catechism, the sacraments explained, Church
+     * history and the rest - a list per section. See sectionedBook().
+     *
+     * @return Collection<string, Collection<int, Teaching>>
+     */
+    public function teachingBook(?TeachingCategoryEnum $category = null, ?string $term = null): Collection
+    {
+        return $this->sectionedBook(
+            Teaching::query()->active(), 'teaching_category', TeachingCategoryEnum::cases(), $category, $term,
+            ['id', 'teaching_category', 'title', 'slug', 'summary', 'image'],
+        );
+    }
+
+    /**
+     * @return Collection<string, int>
+     */
+    public function teachingCounts(): Collection
+    {
+        return $this->sectionCounts(Teaching::query()->active(), 'teaching_category');
+    }
+
+    /**
+     * A sectioned, ordered library - the prayer book, the teachings - as a
+     * list per section in the order the enum declares the sections. A section
+     * with nothing published, or nothing matching the filter, is left out
+     * rather than shown as an empty heading.
+     *
+     * The term is matched against the title, the summary and the text itself,
+     * so "contrition" finds the prayer and "Lamb of God" finds the Mass part
+     * it is said in. Under two characters it is no filter at all.
+     *
+     * @param  array<int, \BackedEnum>  $sections
+     * @param  array<int, string>  $columns
+     * @return Collection<string, Collection<int, Model>>
+     */
+    protected function sectionedBook(Builder $query, string $column, array $sections, ?\BackedEnum $category, ?string $term, array $columns): Collection
+    {
+        $term = trim((string) $term);
+        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
+
+        $rows = $query
+            ->when($category, fn ($query) => $query->where($column, $category))
+            ->when(mb_strlen($term) >= 2, fn ($query) => $query->where(fn ($query) => $query
+                ->where('title', 'like', $like)
+                ->orWhere('summary', 'like', $like)
+                ->orWhere('content', 'like', $like)))
+            ->inFlowOrder()
+            ->get($columns)
+            ->groupBy(fn (Model $row) => $row->{$column}->value);
+
+        return collect($sections)
+            ->mapWithKeys(fn (\BackedEnum $section) => [$section->value => $rows->get($section->value, collect())])
+            ->filter(fn (Collection $section) => $section->isNotEmpty());
+    }
+
+    /**
+     * How many rows each section of a library holds, for its filter chips.
+     * Sections with none are absent.
+     *
+     * @return Collection<string, int>
+     */
+    protected function sectionCounts(Builder $query, string $column): Collection
+    {
+        return $query
+            ->selectRaw("{$column}, count(*) as total")
+            ->groupBy($column)
+            ->pluck('total', $column)
             ->map(fn ($total) => (int) $total);
     }
 
@@ -265,6 +317,9 @@ class ParishContentService
             __('Prayers') => Prayer::query()->active()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('summary', 'like', $like))
                 ->limit(8)->get()
                 ->map(fn (Prayer $prayer) => ['title' => $prayer->title, 'url' => route('prayers.show', $prayer), 'excerpt' => $prayer->summary]),
+            __('Learn the faith') => Teaching::query()->active()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('summary', 'like', $like))
+                ->limit(8)->get()
+                ->map(fn (Teaching $teaching) => ['title' => $teaching->title, 'url' => route('teachings.show', $teaching), 'excerpt' => $teaching->summary]),
             __('Projects') => Project::query()->active()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('summary', 'like', $like))
                 ->limit(8)->get()
                 ->map(fn (Project $project) => ['title' => $project->title, 'url' => route('projects.show', $project), 'excerpt' => $project->summary]),

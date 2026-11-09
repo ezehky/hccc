@@ -189,6 +189,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'Knighthood banns',
                         'link' => route('admin.parish.knighthood-banns'),
                     ],
+                    'teachings' => [
+                        'label' => 'Learn the faith',
+                        'link' => route('admin.parish.teachings'),
+                    ],
                     'vacancies' => [
                         'label' => 'Vacancies',
                         'link' => route('admin.parish.vacancies'),
@@ -400,6 +404,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                 ]],
                 'sacraments' => ['label' => 'Sacraments', 'children' => [
                     'sacraments' => ['label' => 'The sacraments', 'link' => route('sacraments')],
+                    'learn-the-faith' => ['label' => 'Learn the faith', 'link' => route('teachings')],
                     'banns-and-knighthood' => ['label' => 'Banns & Knighthood', 'link' => route('banns')],
                     'parish-office' => ['label' => 'Parish office', 'link' => route('parish-office')],
                 ]],

@@ -112,8 +112,11 @@ new #[Layout('layouts::site')] class extends Component
 
     <div class="mx-auto w-full max-w-5xl space-y-12 px-4 py-12 sm:px-6">
         @if ($this->rosary)
-            <a href="{{ route('prayers.show', $this->rosary) }}" class="flex flex-col gap-2 rounded-2xl border border-lime-300 bg-lime-50 p-6 transition-colors hover:border-lime-500 sm:flex-row sm:items-center sm:justify-between dark:border-lime-500/30 dark:bg-lime-500/10">
-                <div>
+            <a href="{{ route('prayers.show', $this->rosary) }}" class="flex flex-col gap-4 rounded-2xl border border-lime-300 bg-lime-50 p-6 transition-colors hover:border-lime-500 sm:flex-row sm:items-center dark:border-lime-500/30 dark:bg-lime-500/10">
+                @if ($this->rosary->image)
+                    <img src="{{ $this->rosary->imageUrl() }}" alt="{{ $this->rosary->title }}" loading="lazy" class="h-24 w-full rounded-xl object-cover sm:w-32">
+                @endif
+                <div class="flex-1">
                     <p class="text-xs font-semibold tracking-wider text-lime-700 uppercase dark:text-lime-300">{{ __('Today\'s Rosary · :day', ['day' => kWeekdayName(kParishNow()->dayOfWeek)]) }}</p>
                     <h2 class="font-heading text-2xl font-bold text-ink dark:text-white">{{ $this->rosary->title }}</h2>
                     @if ($this->rosary->summary)
@@ -174,8 +177,11 @@ new #[Layout('layouts::site')] class extends Component
                         <ul class="grid gap-3 sm:grid-cols-2">
                             @foreach ($prayers as $prayer)
                                 <li wire:key="prayer-{{ $prayer->id }}">
-                                    <a href="{{ route('prayers.show', $prayer) }}" class="flex h-full items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
-                                        <span>
+                                    <a href="{{ route('prayers.show', $prayer) }}" class="flex h-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
+                                        @if ($prayer->image)
+                                            <img src="{{ $prayer->imageUrl() }}" alt="{{ $prayer->title }}" loading="lazy" class="h-16 w-16 shrink-0 rounded-lg object-cover">
+                                        @endif
+                                        <span class="flex-1">
                                             <span class="block font-heading font-semibold text-ink dark:text-white">{{ $prayer->title }}</span>
                                             @if ($prayer->daysLabel())
                                                 <span class="block text-xs font-medium text-lime-700 dark:text-lime-300">{{ $prayer->daysLabel() }}</span>

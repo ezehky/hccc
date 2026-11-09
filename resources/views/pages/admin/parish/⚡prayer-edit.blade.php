@@ -46,7 +46,7 @@ new class extends Component
     protected function editorDefaults(): array
     {
         return [
-            'prayer_category' => PrayerCategoryEnum::ESSENTIAL->value, 'title' => '', 'summary' => '', 'content' => '',
+            'prayer_category' => PrayerCategoryEnum::ESSENTIAL->value, 'title' => '', 'summary' => '', 'image' => null, 'content' => '',
             'prayer_days' => [], 'flow_order' => 0, 'status' => true,
         ];
     }
@@ -57,6 +57,7 @@ new class extends Component
             'prayer_category' => ['required', Rule::enum(PrayerCategoryEnum::class)],
             'title' => ['required', 'string', 'max:190'],
             'summary' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'string', 'max:500'],
             'content' => ['required', 'string', 'max:60000'],
             'prayer_days' => ['nullable', 'array'],
             'prayer_days.*' => ['integer', 'between:0,6'],
@@ -106,6 +107,7 @@ new class extends Component
                 <flux:input wire:model="form.title" :label="__('Title')" badge="required" :placeholder="__('e.g. Act of Contrition')" />
             </div>
             <flux:input wire:model="form.summary" :label="__('Summary')" :placeholder="__('e.g. Said before absolution in confession')" />
+            <x-parish.image-pick key="image" :value="$form['image'] ?? null" :label="__('Cover image (optional)')" />
             <x-form.rich-text wire:model="form.content" name="form.content" :label="__('Prayer text')" :placeholder="__('e.g. O my God, I am heartily sorry for having offended Thee…')" />
         </flux:card>
 
@@ -127,4 +129,6 @@ new class extends Component
             <x-dashboard.gate.button :gate="$pageGate" :level="$prayer ? $gateModify : $gateCreate" type="submit" variant="primary">{{ __('Save prayer') }}</x-dashboard.gate.button>
         </div>
     </form>
+
+    <livewire:livewire.library.image-picker />
 </div>

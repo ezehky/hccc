@@ -5,8 +5,6 @@ namespace Database\Seeders;
 use App\Enums\PrayerCategoryEnum;
 use App\Enums\StatusDefault;
 use App\Models\Prayer;
-use App\Services\BlogService;
-use Illuminate\Database\Seeder;
 
 /**
  * The parish prayer book: the everyday prayers, the Order of Mass, the Rosary
@@ -25,15 +23,12 @@ use Illuminate\Database\Seeder;
  * Confiteor are named by their opening line, for the parish to complete from
  * the Missal it uses.
  *
- * Text format below: a blank line starts a paragraph, a single line break
- * stays a line break, and a line opening with "## " is a heading.
+ * The texts are written in RichTextSeeder's plain format.
  */
-class PrayerSeeder extends Seeder
+class PrayerSeeder extends RichTextSeeder
 {
     public function run(): void
     {
-        $sanitizer = app(BlogService::class);
-
         foreach ($this->book() as $categoryValue => $prayers) {
             foreach (array_values($prayers) as $index => $prayer) {
                 $row = Prayer::query()->firstOrNew(['slug' => $prayer['slug']]);
@@ -46,7 +41,7 @@ class PrayerSeeder extends Seeder
                     'prayer_category' => PrayerCategoryEnum::from($categoryValue),
                     'title' => $prayer['title'],
                     'summary' => $prayer['summary'] ?? null,
-                    'content' => $sanitizer->sanitize($this->html($prayer['content'])),
+                    'content' => $this->html($prayer['content']),
                     'prayer_days' => $prayer['days'] ?? null,
                     'flow_order' => ($index + 1) * 10,
                     'status' => StatusDefault::ACTIVE,
@@ -54,45 +49,6 @@ class PrayerSeeder extends Seeder
                 $row->save();
             }
         }
-    }
-
-    /**
-     * The seeder's plain text as editor HTML.
-     */
-    protected function html(string $text): string
-    {
-        $blocks = preg_split('/\n\s*\n/', trim(str_replace("\r\n", "\n", $text)));
-
-        return collect($blocks)
-            ->map(function (string $block) {
-                $lines = explode("\n", trim($block));
-                $heading = '';
-
-                // A heading is its own line; anything under it in the same block
-                // is the paragraph that follows it.
-                if (str_starts_with($lines[0], '## ')) {
-                    $heading = '<h3>'.e(trim(substr(array_shift($lines), 3))).'</h3>';
-                }
-
-                if (! $lines) {
-                    return $heading;
-                }
-
-                return $heading.'<p>'.implode('<br>', array_map(fn (string $line) => $this->inline(trim($line)), $lines)).'</p>';
-            })
-            ->implode('');
-    }
-
-    /**
-     * Escape a line, then let "**bold**" and "_italic_" through - the
-     * responses are bold and the rubrics italic, as in a missalette.
-     */
-    protected function inline(string $line): string
-    {
-        $line = e($line);
-        $line = preg_replace('/\*\*(.+?)\*\*/', '<strong>$1</strong>', $line);
-
-        return preg_replace('/(?<![\w])_(.+?)_(?![\w])/', '<em>$1</em>', $line);
     }
 
     /**

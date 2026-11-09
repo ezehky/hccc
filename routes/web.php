@@ -76,6 +76,10 @@ Route::livewire('/mass-intentions/book', 'pages::site.mass.book')->name('mass.bo
 
 Route::get('/sacraments', [Site\SacramentController::class, 'index'])->name('sacraments');
 Route::get('/sacraments/{sacrament}', [Site\SacramentController::class, 'show'])->name('sacraments.show');
+// Learn the faith: the list narrows as the visitor types, so Livewire; one
+// lesson is read-only, so an invokable controller. Drafts are a 404 by slug.
+Route::livewire('/learn-the-faith', 'pages::site.teachings.index')->name('teachings');
+Route::get('/learn-the-faith/{teaching:slug}', Site\TeachingController::class)->name('teachings.show');
 Route::get('/banns-marriage-and-knighthood', [Site\SacramentController::class, 'banns'])->name('banns');
 
 Route::get('/parish-life', [Site\ParishLifeController::class, 'index'])->name('parish-life');

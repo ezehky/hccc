@@ -1,6 +1,6 @@
 <x-layouts.site>
 <div>
-    <x-parish.page-intro :eyebrow="$category->label()" :title="$prayer->title" :crumbs="[__('Mass & Liturgy') => route('mass'), __('Catholic prayers') => route('prayers')]">
+    <x-parish.page-intro :eyebrow="$category->label()" :title="$prayer->title" :image="$prayer->image ? $prayer->imageUrl() : null" :alt="$prayer->title" :crumbs="[__('Mass & Liturgy') => route('mass'), __('Catholic prayers') => route('prayers')]">
         {{ $prayer->summary }}
     </x-parish.page-intro>
 
