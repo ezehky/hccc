@@ -64,10 +64,11 @@ Route::get('/mass-liturgy/readings', [Site\MassController::class, 'resource'])->
 Route::get('/mass-liturgy/saints', [Site\MassController::class, 'resource'])->defaults('topic', 'saints')->name('mass.saints');
 Route::get('/mass-liturgy/calendar', [Site\MassController::class, 'resource'])->defaults('topic', 'calendar')->name('mass.calendar');
 
-// The prayer book. Read-only, so a controller page like the rest of the
-// section; an unpublished prayer is a 404 by its slug too.
-Route::get('/prayers', [Site\PrayerController::class, 'index'])->name('prayers');
-Route::get('/prayers/{prayer:slug}', [Site\PrayerController::class, 'show'])->name('prayers.show');
+// The prayer book. The list is a Livewire page so its search narrows as the
+// visitor types; one prayer is read-only, so a controller page. An
+// unpublished prayer is a 404 by its slug too.
+Route::livewire('/prayers', 'pages::site.prayers.index')->name('prayers');
+Route::get('/prayers/{prayer:slug}', Site\PrayerController::class)->name('prayers.show');
 
 // Booking needs an account: the draft survives sign-in in the session, and
 // a booking can then only ever be read back by the person who made it.

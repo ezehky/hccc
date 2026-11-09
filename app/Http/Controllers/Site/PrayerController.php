@@ -11,26 +11,13 @@ use Illuminate\View\View;
 class PrayerController extends Controller
 {
     /**
-     * The whole prayer book, a section per category, with today's Rosary
-     * mysteries lifted to the top so nobody has to remember which day is which.
-     */
-    public function index(): View
-    {
-        kSetSiteTitle('mass', 'prayers');
-
-        $service = app(ParishContentService::class);
-
-        return view('site.prayers.index', [
-            'sections' => $service->prayerBook(),
-            'rosary' => $service->rosaryForDay(),
-        ]);
-    }
-
-    /**
+     * The controller's one job - the list is the Livewire page
+     * pages::site.prayers.index - so it is invokable.
+     *
      * One prayer, with the rest of its section beside it - the next station,
      * the other mysteries - so a devotion can be followed page by page.
      */
-    public function show(Prayer $prayer): View
+    public function __invoke(Prayer $prayer): View
     {
         abort_unless($prayer->status->isActive(), 404);
 

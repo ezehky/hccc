@@ -135,19 +135,48 @@ class ParishContentService
 
     /**
      * The published prayer book, a list per section in the order the enum
-     * declares the sections. A section with nothing published is left out
-     * rather than shown as an empty heading.
+     * declares the sections. A section with nothing published - or nothing
+     * matching the filter - is left out rather than shown as an empty heading.
+     *
+     * The term is matched against the title, the summary and the text itself,
+     * so "contrition" finds the prayer and "Lamb of God" finds the Mass part
+     * it is said in.
      *
      * @return Collection<string, Collection<int, Prayer>>
      */
-    public function prayerBook(): Collection
+    public function prayerBook(?PrayerCategoryEnum $category = null, ?string $term = null): Collection
     {
-        $prayers = Prayer::query()->active()->inFlowOrder()->get(['id', 'prayer_category', 'title', 'slug', 'summary', 'prayer_days'])
+        $term = trim((string) $term);
+        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
+
+        $prayers = Prayer::query()->active()
+            ->when($category, fn ($query) => $query->where('prayer_category', $category))
+            ->when(mb_strlen($term) >= 2, fn ($query) => $query->where(fn ($query) => $query
+                ->where('title', 'like', $like)
+                ->orWhere('summary', 'like', $like)
+                ->orWhere('content', 'like', $like)))
+            ->inFlowOrder()
+            ->get(['id', 'prayer_category', 'title', 'slug', 'summary', 'prayer_days'])
             ->groupBy(fn (Prayer $prayer) => $prayer->prayer_category->value);
 
         return collect(PrayerCategoryEnum::cases())
             ->mapWithKeys(fn (PrayerCategoryEnum $category) => [$category->value => $prayers->get($category->value, collect())])
             ->filter(fn (Collection $section) => $section->isNotEmpty());
+    }
+
+    /**
+     * How many published prayers each section holds, for the filter chips.
+     * Sections with none are absent.
+     *
+     * @return Collection<string, int>
+     */
+    public function prayerCounts(): Collection
+    {
+        return Prayer::query()->active()
+            ->selectRaw('prayer_category, count(*) as total')
+            ->groupBy('prayer_category')
+            ->pluck('total', 'prayer_category')
+            ->map(fn ($total) => (int) $total);
     }
 
     /**
