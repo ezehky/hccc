@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\Vacancy;
-use App\Services\MarkdownService;
 use App\Services\ParishContentService;
 use Illuminate\View\View;
 
@@ -25,12 +24,6 @@ class VacancyController extends Controller
 
         kSetSiteTitle('parish-life', $vacancy->title);
 
-        $markdown = app(MarkdownService::class);
-
-        return view('site.vacancies.show', [
-            'vacancy' => $vacancy,
-            'content' => $markdown->toHtml($vacancy->content),
-            'howToApply' => $markdown->toHtml($vacancy->how_to_apply),
-        ]);
+        return view('site.vacancies.show', ['vacancy' => $vacancy]);
     }
 }

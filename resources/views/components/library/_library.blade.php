@@ -276,7 +276,7 @@
                         </div>
                     @endif
 
-                    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                    <div class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
                         @foreach ($this->images as $image)
                             @php($isSelected = in_array($image->id, $selected, true))
 

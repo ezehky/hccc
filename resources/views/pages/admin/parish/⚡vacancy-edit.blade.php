@@ -1,13 +1,14 @@
 <?php
 
 use App\Models\Vacancy;
+use App\Services\BlogService;
 use App\Traits\WithRecordEditor;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Component;
 
 /**
- * Write or edit one vacancy. The role and the way to apply are markdown,
- * rendered on the public page.
+ * Write or edit one vacancy. The role and the way to apply are rich text,
+ * sanitised on save and rendered as-is on the public page.
  */
 new class extends Component
 {
@@ -57,6 +58,10 @@ new class extends Component
     protected function editorBeforeSave(Model $record, bool $creating): void
     {
         $record->slug = $record->slug ?: kSlug($record->title).'-'.substr(md5(uniqid()), 0, 5);
+
+        $blog = app(BlogService::class);
+        $record->content = $blog->sanitize((string) $record->content);
+        $record->how_to_apply = filled($record->how_to_apply) ? $blog->sanitize($record->how_to_apply) : null;
     }
 };
 ?>
@@ -73,8 +78,8 @@ new class extends Component
         <flux:card class="space-y-4">
             <flux:input wire:model="form.title" :label="__('Title')" badge="required" :placeholder="__('e.g. Parish Accountant')" />
             <flux:input wire:model="form.summary" :label="__('Summary')" :placeholder="__('One line on the role')" />
-            <x-form.markdown-field wire:model="form.content" :label="__('Role and requirements')" rows="8" markdown />
-            <x-form.markdown-field wire:model="form.how_to_apply" :label="__('How to apply')" rows="3" markdown />
+            <x-form.rich-text wire:model="form.content" name="form.content" :label="__('Role and requirements')" :placeholder="__('e.g. What the role involves, the hours and the qualifications needed…')" />
+            <x-form.rich-text wire:model="form.how_to_apply" name="form.how_to_apply" :label="__('How to apply')" :placeholder="__('e.g. Send a CV and cover letter to the parish office…')" />
             <div class="grid gap-4 sm:grid-cols-2">
                 <flux:input type="date" wire:model="form.closes_on" :min="$vacancy ? null : kParishNow()->toDateString()" :label="__('Closing date')" />
                 <div class="pt-6"><flux:switch wire:model="form.status" :label="__('Published')" /></div>
