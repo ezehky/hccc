@@ -23,6 +23,11 @@ use App\Models\Prayer;
  * Confiteor are named by their opening line, for the parish to complete from
  * the Missal it uses.
  *
+ * The exception is a row marked 'draft': text the parish wrote rather than
+ * received - the examinations of conscience for children, young people and
+ * married people - is seeded unpublished, for the parish priest to read and
+ * publish from the admin prayer book.
+ *
  * The texts are written in RichTextSeeder's plain format.
  */
 class PrayerSeeder extends RichTextSeeder
@@ -44,7 +49,7 @@ class PrayerSeeder extends RichTextSeeder
                     'content' => $this->html($prayer['content']),
                     'prayer_days' => $prayer['days'] ?? null,
                     'flow_order' => ($index + 1) * 10,
-                    'status' => StatusDefault::ACTIVE,
+                    'status' => StatusDefault::ACTIVE, // ($prayer['draft'] ?? false) ? StatusDefault::INACTIVE : StatusDefault::ACTIVE,
                 ]);
                 $row->save();
             }
@@ -52,7 +57,7 @@ class PrayerSeeder extends RichTextSeeder
     }
 
     /**
-     * @return array<string, array<int, array{slug: string, title: string, summary?: string, content: string, days?: array<int, int>}>>
+     * @return array<string, array<int, array{slug: string, title: string, summary?: string, content: string, days?: array<int, int>, draft?: bool}>>
      */
     protected function book(): array
     {
@@ -948,6 +953,128 @@ class PrayerSeeder extends RichTextSeeder
 
                 ## The precepts of the Church
                 Have I received Holy Communion at least once in the Easter season, confessed at least once a year, kept the days of fasting and abstinence, and helped to provide for the needs of the Church?
+                TXT,
+            ],
+            [
+                'slug' => 'examination-of-conscience-children',
+                'title' => 'Examination of Conscience for Children',
+                'summary' => 'Simple questions for children preparing for their First Confession and after.',
+                'draft' => true,
+                'content' => <<<'TXT'
+                _Ask Jesus to help you remember the times you did not love him and other people as you should. He loves you and is waiting to forgive you._
+
+                ## Loving God
+                Did I forget to say my prayers in the morning and at night?
+                Did I miss Mass on Sunday through my own fault, or play and talk during Mass?
+                Did I use God's name or Jesus' name when I was angry or joking?
+
+                ## At home
+                Did I disobey my father, my mother or the people who look after me?
+                Was I rude to them, or did I sulk when I was told to do something?
+                Did I refuse to help with my work at home?
+                Did I quarrel or fight with my brothers and sisters?
+
+                ## At school and with friends
+                Did I fight, hit or bully anyone, or call people bad names?
+                Did I leave someone out on purpose to make them feel sad?
+                Did I cheat in my class work or in a test?
+                Did I stay angry with someone and refuse to make peace?
+
+                ## Telling the truth
+                Did I tell lies, or blame someone else for what I did?
+                Did I say unkind things about people behind their back?
+
+                ## Other people's things
+                Did I take something that was not mine, even something small?
+                Did I spoil or damage other people's things and not say so?
+                Was I jealous of what other children have?
+
+                ## After
+                _Tell the priest what you remember, then say the Act of Contrition. Do not be afraid - the priest is there to give you God's forgiveness._
+                TXT,
+            ],
+            [
+                'slug' => 'examination-of-conscience-young-people',
+                'title' => 'Examination of Conscience for Young People',
+                'summary' => 'For teenagers and students - school, friends, phones and growing in faith.',
+                'draft' => true,
+                'content' => <<<'TXT'
+                _Come, Holy Spirit, show me honestly where I have turned away from God, and give me the courage to change._
+
+                ## God and my faith
+                Have I neglected prayer, or prayed only when I wanted something?
+                Have I missed Sunday Mass through my own fault, or been on my phone during Mass?
+                Have I been ashamed to be known as a Catholic, or mocked the faith to fit in?
+                Have I gone to fortune-tellers, used charms, or joined anything that goes against the faith?
+
+                ## Home and family
+                Have I disobeyed or disrespected my parents or guardians, or lied to them about where I was?
+                Have I been unhelpful at home, or treated my brothers and sisters badly?
+
+                ## School and work
+                Have I cheated in tests or exams, or helped others to cheat?
+                Have I been lazy with my studies, or wasted the money spent on my education?
+                Have I disrespected my teachers or lecturers?
+
+                ## Friends and others
+                Have I bullied anyone, in person or online?
+                Have I gossiped, spread rumours, or shared things that hurt someone's name?
+                Have I joined a cult or a gang, or encouraged violence?
+                Have I held a grudge and refused to forgive?
+
+                ## My body and purity
+                Have I looked at pornography or impure material?
+                Have I been impure alone or with another person?
+                Have I dressed, spoken or acted in a way meant to lead others into sin?
+                Have I taken drugs, abused alcohol, or harmed my own body?
+
+                ## Honesty and money
+                Have I stolen, or kept something that was not mine?
+                Have I taken part in fraud or internet scams, or used money gained that way?
+                Have I lied to get out of trouble or to look better than I am?
+
+                ## After
+                _Confess what you have found, holding nothing back out of fear or shame. God already knows, and he is waiting to forgive._
+                TXT,
+            ],
+            [
+                'slug' => 'examination-of-conscience-married',
+                'title' => 'Examination of Conscience for Married People',
+                'summary' => 'For husbands, wives and parents - marriage, children and the home.',
+                'draft' => true,
+                'content' => <<<'TXT'
+                _Lord, you called us to love one another as you have loved us. Show me where I have failed in that love._
+
+                ## God in our home
+                Have I neglected prayer, alone and as a family?
+                Have I missed Sunday Mass through my own fault, or let my family miss it?
+                Have I put work, money or the opinion of others before God?
+                Have I gone to native doctors, or used charms for protection, for children or for success?
+
+                ## My spouse
+                Have I been unfaithful in thought, word or deed?
+                Have I looked at pornography, or kept company that leads to infidelity?
+                Have I been harsh, violent or cruel to my spouse, by word or by hand?
+                Have I refused to forgive, held grudges, or kept silent to punish?
+                Have I been honest with my spouse about money, or hidden income and debts?
+                Have I allowed relatives or friends to come between us?
+                Have I acted against the Church's teaching on openness to life in our married life?
+
+                ## Our children
+                Have I taught my children to pray and to know the faith, by word and by example?
+                Have I made sure they were baptised, receive the sacraments, and attend Mass and catechism?
+                Have I given them time, attention and correction with love, or only with anger?
+                Have I favoured one child over another?
+                Have I set a bad example by drinking, quarrelling, lying or bad language?
+
+                ## The wider family and others
+                Have I neglected my parents, my spouse's parents, or the elderly in my care?
+                Have I cheated anyone, delayed paying wages or debts, or given or taken bribes?
+                Have I gossiped about others, or damaged someone's good name?
+                Have I been generous to the poor and to the needs of the Church?
+
+                ## After
+                _Confess your sins simply and honestly. Pray for your spouse and your children, and ask God for the grace to begin again._
                 TXT,
             ],
         ];

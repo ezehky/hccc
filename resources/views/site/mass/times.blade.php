@@ -86,10 +86,32 @@
         </div>
 
         <aside class="space-y-6">
-            @if (filled(data_get($_configs, 'parish.confession_times')))
+            @if ($confessionSchedule->isNotEmpty() || $confessionPrayers->isNotEmpty())
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-900">
                     <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Confession & adoration') }}</h2>
-                    <p class="mt-2 text-sm whitespace-pre-line text-slate-600 dark:text-slate-300">{{ data_get($_configs, 'parish.confession_times') }}</p>
+                    @if ($confessionSchedule->isNotEmpty())
+                        <dl class="mt-2 space-y-2 text-sm">
+                            @foreach ($confessionSchedule as $row)
+                                <div>
+                                    <dt class="font-semibold text-ink dark:text-white">{{ $row['title'] }} · {{ $row['day_label'] }}</dt>
+                                    @if (filled($row['note']))
+                                        <dd class="text-slate-600 dark:text-slate-300">{{ $row['note'] }}</dd>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </dl>
+                    @endif
+
+                    @if ($confessionPrayers->isNotEmpty())
+                        <h3 class="mt-4 text-sm font-semibold text-ink dark:text-white">{{ __('Preparing for confession?') }}</h3>
+                        <ul class="mt-2 space-y-1.5 text-sm">
+                            @foreach ($confessionPrayers as $prayer)
+                                <li>
+                                    <a href="{{ route('prayers.show', $prayer) }}" class="font-medium text-lime-700 hover:underline dark:text-lime-300">{{ $prayer->title }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </div>
             @endif
 

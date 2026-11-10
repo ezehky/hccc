@@ -42,7 +42,7 @@ class GalleryController extends Controller
     /**
      * Videos from the kit's video library - references, never uploads, rebuilt from
      * provider and id on every render. No live indicator is shown unless the parish
-     * has configured a livestream link, and even then it is a link, not a claim
+     * has configured livestream channels, and even then they are links, not a claim
      * that something is broadcasting right now.
      */
     public function videos(): View

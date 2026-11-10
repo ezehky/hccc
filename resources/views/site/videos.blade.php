@@ -1,9 +1,14 @@
 <x-layouts.site>
 <div>
     <x-parish.page-intro :eyebrow="__('News & Media')" :title="__('Videos')">
-        @if (filled(data_get($_configs, 'parish.livestream_url')))
+        @php($livestreams = collect(data_get($_configs, 'parish.livestreams', []))->filter(fn ($stream) => filled($stream['url'] ?? null)))
+        @if ($livestreams->isNotEmpty())
             <x-slot:actions>
-                <flux:button :href="data_get($_configs, 'parish.livestream_url')" target="_blank" rel="noopener" variant="primary" icon="play">{{ __('Parish livestream channel') }}</flux:button>
+                <div class="flex flex-wrap gap-2">
+                    @foreach ($livestreams as $stream)
+                        <flux:button :href="$stream['url']" target="_blank" rel="noopener" variant="primary" icon="play">{{ $stream['label'] ?: __('Parish livestream') }}</flux:button>
+                    @endforeach
+                </div>
             </x-slot:actions>
         @endif
     </x-parish.page-intro>

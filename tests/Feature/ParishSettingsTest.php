@@ -10,7 +10,7 @@ test('the settings screen draws every parish key from the defaults before anythi
     $component = Livewire::test('pages::admin.parish.settings');
 
     expect($component->get('parish'))
-        ->toHaveKeys(['tagline', 'mission', 'catechist_contact', 'office_services', 'liturgy'])
+        ->toHaveKeys(['tagline', 'mission', 'catechist_contact', 'office_services', 'livestreams', 'confession_schedule'])
         ->not->toHaveKeys(['address', 'phone', 'email', 'socials', 'hero_image', 'bank']);
 });
 

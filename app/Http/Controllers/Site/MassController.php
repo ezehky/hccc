@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Enums\OfficeHourGroupEnum;
+use App\Enums\PrayerCategoryEnum;
 use App\Http\Controllers\Controller;
 use App\Services\AppointmentService;
 use App\Services\BlogService;
@@ -35,6 +36,9 @@ class MassController extends Controller
      * apart on purpose: "every Monday at 06:00" and "this Monday at 07:00" are
      * different kinds of fact, and mixing them is how people turn up at the wrong
      * time.
+     *
+     * The published confession prayers ride along beside the confession times,
+     * so someone checking when to come can also prepare for it.
      */
     public function times(Request $request): View
     {
@@ -53,6 +57,10 @@ class MassController extends Controller
             'week' => $schedule->weeklyTemplate(),
             'exceptions' => $schedule->upcomingExceptions(60),
             'catechistHours' => app(AppointmentService::class)->officeHours(OfficeHourGroupEnum::CATECHIST_OFFICE),
+            'confessionSchedule' => $schedule->confessionSchedule(),
+            'confessionPrayers' => app(ParishContentService::class)
+                ->prayerBook(PrayerCategoryEnum::PENANCE)
+                ->get(PrayerCategoryEnum::PENANCE->value, collect()),
         ]);
     }
 
@@ -61,7 +69,7 @@ class MassController extends Controller
      *
      * Every word shown comes from a liturgical day the parish has entered and
      * published - nothing is computed, fabricated or scraped. A date with no entry
-     * says so, and points to the approved external source when one is configured.
+     * says so.
      * The liturgical calendar is kept apart from Mass times: a feast label never
      * moves or cancels a Mass.
      *

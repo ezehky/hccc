@@ -112,6 +112,19 @@
                             @endforelse
                         </div>
                     </div>
+                    @if ($todaysConfession->isNotEmpty())
+                        <div class="flex gap-3 py-4">
+                            <flux:icon.sparkles class="size-5 shrink-0 text-lime-300" />
+                            <div class="min-w-0 flex-1">
+                                <dt class="font-semibold">{{ __('Confession & Adoration') }}</dt>
+                                @foreach ($todaysConfession as $row)
+                                    <dd class="mt-1">
+                                        <span class="font-semibold">{{ $row['title'] }}</span>@if (filled($row['note']))<span class="text-white/75"> — {{ $row['note'] }}</span>@endif
+                                    </dd>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                     <div class="flex gap-3 pt-4">
                         <flux:icon.building-office class="size-5 shrink-0 text-lime-300" />
                         <div class="min-w-0 flex-1">

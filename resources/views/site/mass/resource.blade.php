@@ -1,5 +1,4 @@
 <x-layouts.site>
-@php($source = (array) data_get($_configs, "parish.liturgy.{$topic}", []))
 @php($sidebar = $topic === 'saints'
     ? ['day' => ['calendar', __('Today')], 'week' => ['calendar-days', __('This Week')], 'month' => ['calendar-days', __('This Month')], 'search' => ['magnifying-glass', __('Search Saints')]]
     : ['day' => ['calendar', __('Today')], 'week' => ['calendar-days', __('This Week')], 'month' => ['calendar-days', __('This Month')]])
@@ -174,11 +173,6 @@
                                     </div>
                                 @endif
 
-                                @if (filled($source['url'] ?? null))
-                                    <p class="mt-8 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                                        {{ __('Full texts:') }} <a href="{{ $source['url'] }}" target="_blank" rel="noopener" class="font-medium text-lime-700 underline">{{ $source['label'] ?: parse_url($source['url'], PHP_URL_HOST) }}</a>
-                                    </p>
-                                @endif
                             </article>
                         @else
                             @include('site.mass.partials._liturgy-missing')

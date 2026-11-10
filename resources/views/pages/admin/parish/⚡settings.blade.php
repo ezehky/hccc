@@ -74,25 +74,62 @@ new class extends Component
             'parish.catechist_contact' => ['nullable', 'string', 'max:500'],
             'parish.catechist_note' => ['nullable', 'string', 'max:10000'],
             'parish.office_services' => ['nullable', 'string', 'max:10000'],
-            'parish.confession_times' => ['nullable', 'string', 'max:500'],
+            'parish.confession_schedule' => ['array', 'max:20'],
+            'parish.confession_schedule.*.title' => ['required', 'string', 'max:60'],
+            'parish.confession_schedule.*.day' => ['required', 'in:daily,0,1,2,3,4,5,6'],
+            'parish.confession_schedule.*.note' => ['nullable', 'string', 'max:190'],
             'parish.sick_call' => ['nullable', 'string', 'max:10000'],
-            'parish.livestream_url' => ['nullable', 'url', 'starts_with:https://'],
-            'parish.liturgy.*.label' => ['nullable', 'string', 'max:120'],
-            'parish.liturgy.*.url' => ['nullable', 'url', 'starts_with:https://'],
-            'parish.liturgy.*.note' => ['nullable', 'string', 'max:255'],
+            'parish.livestreams' => ['array', 'max:10'],
+            'parish.livestreams.*.label' => ['required', 'string', 'max:60'],
+            'parish.livestreams.*.url' => ['required', 'url', 'starts_with:https://', 'max:255'],
             ...$this->imagePickerRules(),
         ];
     }
 
     protected function validationAttributes(): array
     {
-        return ['parish.livestream_url' => 'livestream link'];
+        return [
+            'parish.livestreams.*.label' => 'channel name',
+            'parish.livestreams.*.url' => 'channel link',
+            'parish.confession_schedule.*.title' => 'title',
+            'parish.confession_schedule.*.day' => 'day',
+            'parish.confession_schedule.*.note' => 'note',
+        ];
+    }
+
+    public function addConfessionRow(): void
+    {
+        $this->parish['confession_schedule'][] = ['title' => 'Confession', 'day' => 'daily', 'note' => ''];
+    }
+
+    public function removeConfessionRow(int $index): void
+    {
+        unset($this->parish['confession_schedule'][$index]);
+        $this->parish['confession_schedule'] = array_values($this->parish['confession_schedule']);
+    }
+
+    public function addLivestream(): void
+    {
+        $this->parish['livestreams'][] = ['label' => '', 'url' => ''];
+    }
+
+    public function removeLivestream(int $index): void
+    {
+        unset($this->parish['livestreams'][$index]);
+        $this->parish['livestreams'] = array_values($this->parish['livestreams']);
     }
 
     public function save(): bool
     {
         $this->checkGate(GateAccessEnum::MODIFY);
         $this->validate();
+
+        // Retired keys: the free-text confession box (now confession_schedule),
+        // the single livestream link (now livestreams) and the per-topic
+        // external liturgy links, which are no longer offered.
+        unset($this->parish['confession_times'], $this->parish['livestream_url'], $this->parish['liturgy']);
+        $this->parish['confession_schedule'] = array_values($this->parish['confession_schedule'] ?? []);
+        $this->parish['livestreams'] = array_values($this->parish['livestreams'] ?? []);
 
         $blog = app(BlogService::class);
 
@@ -162,18 +199,41 @@ new class extends Component
 
         <flux:card class="space-y-4">
             <flux:heading size="lg" class="font-heading font-bold">{{ __('Liturgy & pastoral notes') }}</flux:heading>
-            <flux:textarea wire:model="parish.confession_times" :label="__('Confession & adoration times')" :placeholder="__('e.g. Confessions: Saturdays 4–6pm. Adoration: Thursdays after evening Mass')" rows="2" />
+            <div class="space-y-3">
+                <div>
+                    <flux:heading>{{ __('Confession & adoration times') }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('One row per standing time. The homepage shows today\'s rows; Mass times shows them all.') }}</flux:text>
+                </div>
+                @foreach ($parish['confession_schedule'] ?? [] as $index => $row)
+                    <div wire:key="confession-row-{{ $index }}" class="grid items-end gap-3 sm:grid-cols-[10rem_10rem_1fr_auto]">
+                        <flux:input wire:model="parish.confession_schedule.{{ $index }}.title" :label="__('Title')" :placeholder="__('e.g. Confession or Adoration')" />
+                        <flux:select wire:model="parish.confession_schedule.{{ $index }}.day" :label="__('Day')">
+                            <flux:select.option value="daily">{{ __('Every day') }}</flux:select.option>
+                            @foreach ([1, 2, 3, 4, 5, 6, 0] as $weekday)<flux:select.option :value="(string) $weekday">{{ kWeekdayName($weekday) }}</flux:select.option>@endforeach
+                        </flux:select>
+                        <flux:input wire:model="parish.confession_schedule.{{ $index }}.note" :label="__('When & where')" :placeholder="__('e.g. After the morning Mass, at the sacristy')" />
+                        <flux:button wire:click="removeConfessionRow({{ $index }})" variant="ghost" icon="trash" :aria-label="__('Remove row')" />
+                    </div>
+                @endforeach
+                <flux:button wire:click="addConfessionRow" size="sm" icon="plus">{{ __('Add a time') }}</flux:button>
+            </div>
             <x-form.rich-text wire:model="parish.sick_call" :label="__('Sick-call instructions (verified only)')" :placeholder="__('Who to call and what to have ready')" />
             <x-form.rich-text wire:model="parish.catechist_note" :label="__('Mass intention requirements')" :placeholder="__('e.g. Submit intentions at least a week before the Mass')" />
             <x-form.rich-text wire:model="parish.office_services" :label="__('Parish office services & requirements')" :placeholder="__('Services the office handles and what to bring for each')" />
-            <flux:input wire:model="parish.livestream_url" :label="__('Livestream channel link')" placeholder="https://" />
-            @foreach (['readings' => __('Daily readings'), 'saints' => __('Saint of the day'), 'calendar' => __('Liturgical calendar')] as $topic => $label)
-                <div class="grid gap-3 sm:grid-cols-3">
-                    <flux:input wire:model="parish.liturgy.{{ $topic }}.label" :label="$label.' — '.__('source name')" :placeholder="__('e.g. Vatican News')" />
-                    <flux:input wire:model="parish.liturgy.{{ $topic }}.url" :label="__('Approved link')" placeholder="https://" />
-                    <flux:input wire:model="parish.liturgy.{{ $topic }}.note" :label="__('Note')" :placeholder="__('Optional note shown beside the link')" />
+            <div class="space-y-3">
+                <div>
+                    <flux:heading>{{ __('Livestream channels') }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('Each channel becomes a button on the Videos page.') }}</flux:text>
                 </div>
-            @endforeach
+                @foreach ($parish['livestreams'] ?? [] as $index => $stream)
+                    <div wire:key="livestream-row-{{ $index }}" class="grid items-end gap-3 sm:grid-cols-[14rem_1fr_auto]">
+                        <flux:input wire:model="parish.livestreams.{{ $index }}.label" :label="__('Channel name')" :placeholder="__('e.g. YouTube')" />
+                        <flux:input wire:model="parish.livestreams.{{ $index }}.url" :label="__('Link')" placeholder="https://" />
+                        <flux:button wire:click="removeLivestream({{ $index }})" variant="ghost" icon="trash" :aria-label="__('Remove channel')" />
+                    </div>
+                @endforeach
+                <flux:button wire:click="addLivestream" size="sm" icon="plus">{{ __('Add a channel') }}</flux:button>
+            </div>
         </flux:card>
 
         <div class="flex justify-end">

@@ -411,7 +411,6 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                 'mass' => ['label' => 'Mass & Liturgy', 'children' => [
                     'mass' => ['label' => 'Mass & Liturgy', 'link' => route('mass')],
                     'times' => ['label' => 'Mass times', 'link' => route('mass.times')],
-                    'reflections' => ['label' => 'Homilies & reflections', 'link' => route('mass.reflections')],
                     'readings' => ['label' => 'Daily readings', 'link' => route('mass.readings')],
                     'prayers' => ['label' => 'Catholic prayers', 'link' => route('prayers')],
                     'catechist' => ['label' => 'Catechist office', 'link' => route('catechist-office')],

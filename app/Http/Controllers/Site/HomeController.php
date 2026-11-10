@@ -109,6 +109,7 @@ class HomeController extends Controller
 
         return [
             'todaysMasses' => $serviceInstance->forDate(kParishNow()->toDateString()),
+            'todaysConfession' => $serviceInstance->confessionSchedule(kParishNow()->dayOfWeek),
             'exceptions' => $exceptions,
         ];
     }

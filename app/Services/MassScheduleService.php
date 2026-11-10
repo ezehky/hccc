@@ -27,6 +27,35 @@ use Illuminate\Support\Facades\DB;
 class MassScheduleService
 {
     /**
+     * The standing confession and adoration times from Parish settings, every-day
+     * rows first, then the weekdays from Monday. Given a weekday (0 = Sunday),
+     * only the rows that hold on that day - the every-day ones and that day's.
+     *
+     * They are notes, not clock times, on purpose: "after the morning Mass" is
+     * the honest answer, and it stays right when the Mass time moves.
+     *
+     * @return Collection<int, array{title: string, day: string, note: string, day_label: string}>
+     */
+    public function confessionSchedule(?int $weekday = null): Collection
+    {
+        $rows = (array) (app(SiteConfigurationService::class)->group('parish')['confession_schedule'] ?? []);
+
+        return collect($rows)
+            ->filter(fn ($row) => is_array($row) && filled($row['title'] ?? null) && filled($row['day'] ?? null))
+            ->map(fn (array $row) => [
+                'title' => (string) $row['title'],
+                'day' => (string) $row['day'],
+                'note' => (string) ($row['note'] ?? ''),
+                'day_label' => $row['day'] === 'daily' ? __('Every day') : kWeekdayName((int) $row['day']),
+            ])
+            ->when($weekday !== null, fn (Collection $rows) => $rows->filter(
+                fn (array $row) => $row['day'] === 'daily' || (int) $row['day'] === $weekday
+            ))
+            ->sortBy(fn (array $row) => $row['day'] === 'daily' ? -1 : ((int) $row['day'] + 6) % 7)
+            ->values();
+    }
+
+    /**
      * The parish's standard week, as supplied for the build: weekdays 06:00 and
      * 18:00, Saturday 06:00, Sunday 06:00, 08:00, 10:00 and 18:00.
      *
