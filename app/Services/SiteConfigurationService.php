@@ -216,12 +216,14 @@ class SiteConfigurationService
             'parish' => [
                 'tagline' => '',
                 'welcome' => 'A vibrant Catholic community, rooted in Christ, committed to faith, service and a brighter tomorrow.',
+                // The line under the name in the footer, and the prayer on the
+                // homepage photo on a day with no Gospel entered. Cleared, each
+                // is left out rather than falling back.
+                'motto' => 'The Cross is our Salvation.',
+                'hero_quote' => 'We adore You, O Christ, and we praise You, because by Your Holy Cross You have redeemed the world.',
                 'about_intro' => '',
                 'mission' => '',
                 'archdiocese' => '',
-                'directions' => '',
-                'accessibility_contact' => '',
-                'catechist_contact' => '',
                 'catechist_note' => '',
                 'office_services' => '',
                 // One row per standing time: a title, the day it holds ("daily"

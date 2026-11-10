@@ -43,10 +43,22 @@
                 <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Office hours') }}</h2>
                 <div class="mt-3"><x-parish.hours :hours="$hours" /></div>
             </div>
-            @if (filled(data_get($_configs, 'parish.catechist_contact')))
+            @if ($catechists->isNotEmpty())
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 text-sm dark:border-white/10 dark:bg-slate-900">
-                    <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Contact') }}</h2>
-                    <p class="mt-2 whitespace-pre-line">{{ data_get($_configs, 'parish.catechist_contact') }}</p>
+                    <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ trans_choice('Catechist|Catechists', $catechists->count()) }}</h2>
+                    <ul class="mt-4 space-y-4">
+                        @foreach ($catechists as $catechist)
+                            <li class="flex items-center gap-3">
+                                <flux:avatar :src="$catechist->avatar ? $catechist->avatarUrl() : null" :name="$catechist->name" size="sm" circle />
+                                <div class="min-w-0">
+                                    <p class="font-medium text-ink dark:text-white">{{ $catechist->name }}</p>
+                                    @if ($phone = $catechist->phoneInternational())
+                                        <a href="tel:{{ $phone }}" class="text-slate-600 hover:text-lime-600 dark:text-slate-400">{{ $phone }}</a>
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
                 </div>
             @endif
         </aside>

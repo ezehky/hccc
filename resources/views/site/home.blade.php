@@ -47,7 +47,10 @@
                         </a>
                     @endif
                 @else
-                    <p class="font-heading text-2xl leading-snug text-white/95 italic">“{{ __('We adore You, O Christ, and we praise You, because by Your Holy Cross You have redeemed the world.') }}”</p>
+                    @php($heroQuote = array_key_exists('hero_quote', (array) data_get($_configs, 'parish')) ? data_get($_configs, 'parish.hero_quote') : __('We adore You, O Christ, and we praise You, because by Your Holy Cross You have redeemed the world.'))
+                    @if (filled($heroQuote))
+                        <p class="font-heading text-2xl leading-snug text-white/95 italic">“{{ $heroQuote }}”</p>
+                    @endif
                 @endif
             </blockquote>
         </div>

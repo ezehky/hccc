@@ -8,7 +8,9 @@ use App\Enums\MediaVisibilityEnum;
 use App\Enums\PrayerCategoryEnum;
 use App\Enums\StatusActivity;
 use App\Enums\StatusDefault;
+use App\Enums\StatusUser;
 use App\Enums\TeachingCategoryEnum;
+use App\Enums\UserTypeEnum;
 use App\Models\Clergy;
 use App\Models\Image;
 use App\Models\ImageFolder;
@@ -23,6 +25,7 @@ use App\Models\Prayer;
 use App\Models\Project;
 use App\Models\Society;
 use App\Models\Teaching;
+use App\Models\User;
 use App\Models\Vacancy;
 use App\Models\Video;
 use App\Models\VideoUsage;
@@ -114,6 +117,23 @@ class ParishContentService
     public function parishPriest(): ?Clergy
     {
         return $this->clergy(ClergyRankEnum::PRIEST, ClergyGroupEnum::CURRENT)->first();
+    }
+
+    /**
+     * The staff on the Catechist role, for the public Catechist office page.
+     * Read from the accounts rather than typed into settings, so the page
+     * follows whoever the parish puts on the role. Name, photo and phone only.
+     *
+     * @return Collection<int, User>
+     */
+    public function catechists(): Collection
+    {
+        return User::query()
+            ->where('user_type', UserTypeEnum::ADMIN)
+            ->where('status', StatusUser::ACTIVE)
+            ->whereHas('roles', fn ($query) => $query->where('slug', 'catechist')->where('status', StatusDefault::ACTIVE))
+            ->orderBy('name')
+            ->get(['id', 'name', 'avatar', 'phone_number', 'phone_dial_code']);
     }
 
     /**

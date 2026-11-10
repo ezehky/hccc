@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\IntentionType;
 use App\Models\OfficeService;
 use App\Services\AppointmentService;
+use App\Services\ParishContentService;
 use Illuminate\View\View;
 
 class OfficeController extends Controller
@@ -23,6 +24,7 @@ class OfficeController extends Controller
         return view('site.offices.catechist', [
             'hours' => app(AppointmentService::class)->officeHours(OfficeHourGroupEnum::CATECHIST_OFFICE),
             'types' => IntentionType::query()->active()->inFlowOrder()->get(),
+            'catechists' => app(ParishContentService::class)->catechists(),
         ]);
     }
 

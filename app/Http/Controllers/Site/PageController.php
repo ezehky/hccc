@@ -32,6 +32,7 @@ class PageController extends Controller
             'locations' => app(SiteConfigurationService::class)->contactLocations(),
             'officeHours' => $hours->officeHours(OfficeHourGroupEnum::PARISH_OFFICE),
             'catechistHours' => $hours->officeHours(OfficeHourGroupEnum::CATECHIST_OFFICE),
+            'catechists' => app(ParishContentService::class)->catechists(),
         ]);
     }
 

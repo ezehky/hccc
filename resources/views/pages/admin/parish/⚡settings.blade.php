@@ -67,11 +67,10 @@ new class extends Component
             'parish.tagline' => ['nullable', 'string', 'max:190'],
             'parish.archdiocese' => ['nullable', 'string', 'max:190'],
             'parish.welcome' => ['nullable', 'string', 'max:500'],
+            'parish.motto' => ['nullable', 'string', 'max:120'],
+            'parish.hero_quote' => ['nullable', 'string', 'max:300'],
             'parish.about_intro' => ['nullable', 'string', 'max:500'],
             'parish.mission' => ['nullable', 'string', 'max:10000'],
-            'parish.directions' => ['nullable', 'string', 'max:255'],
-            'parish.accessibility_contact' => ['nullable', 'string', 'max:190'],
-            'parish.catechist_contact' => ['nullable', 'string', 'max:500'],
             'parish.catechist_note' => ['nullable', 'string', 'max:10000'],
             'parish.office_services' => ['nullable', 'string', 'max:10000'],
             'parish.confession_schedule' => ['array', 'max:20'],
@@ -127,7 +126,7 @@ new class extends Component
         // Retired keys: the free-text confession box (now confession_schedule),
         // the single livestream link (now livestreams) and the per-topic
         // external liturgy links, which are no longer offered.
-        unset($this->parish['confession_times'], $this->parish['livestream_url'], $this->parish['liturgy']);
+        unset($this->parish['confession_times'], $this->parish['livestream_url'], $this->parish['liturgy'], $this->parish['catechist_contact'], $this->parish['directions'], $this->parish['accessibility_contact']);
         $this->parish['confession_schedule'] = array_values($this->parish['confession_schedule'] ?? []);
         $this->parish['livestreams'] = array_values($this->parish['livestreams'] ?? []);
 
@@ -161,47 +160,79 @@ new class extends Component
 };
 ?>
 
-<div>
+
+
+{{-- Tabs are Alpine, not Flux: the tab component is Flux Pro. Every panel stays
+     in the DOM, so a save sends every field whichever tab is open. A tab holding
+     a validation error carries a dot, and the open tab is remembered per browser. --}}
+<div
+    x-data="{
+        tab: (() => { try { return localStorage.getItem('parish-settings-tab') || 'identity' } catch { return 'identity' } })(),
+        show(name) { this.tab = name; try { localStorage.setItem('parish-settings-tab', name) } catch {} },
+    }"
+>
+    @php($tabs = [
+        'identity' => ['label' => __('Identity'), 'icon' => 'building-library', 'fields' => ['parish.tagline', 'parish.archdiocese', 'parish.motto', 'parish.about_intro', 'parish.mission']],
+        'homepage' => ['label' => __('Homepage'), 'icon' => 'home', 'fields' => ['parish.welcome', 'parish.hero_quote', 'image_slots']],
+        'worship' => ['label' => __('Worship'), 'icon' => 'sparkles', 'fields' => ['parish.confession_schedule', 'parish.livestreams']],
+        'offices' => ['label' => __('Offices & care'), 'icon' => 'briefcase', 'fields' => ['parish.office_services', 'parish.catechist_note', 'parish.sick_call']],
+    ])
+
     <form wire:submit="save" class="space-y-6">
-        <flux:callout icon="information-circle">
-            <flux:callout.text>
-                {{ __('Only enter details the parish has confirmed. Anything left empty is simply not shown.') }}
-                {{ __('The address, phone and email are edited in') }}
-                <flux:link :href="route('admin.config.site')">{{ __('Site info') }}</flux:link>,
-                {{ __('offices and branches in') }}
-                <flux:link :href="route('admin.config.contact-locations')">{{ __('Contact locations') }}</flux:link>,
-                {{ __('and social links in') }}
-                <flux:link :href="route('admin.config.social-handles')">{{ __('Social handles') }}</flux:link>.
-            </flux:callout.text>
-        </flux:callout>
+        <div role="tablist" aria-label="{{ __('Parish settings sections') }}" class="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-white/5">
+            @foreach ($tabs as $key => $item)
+                @php($hasError = collect($item['fields'])->contains(fn ($field) => collect($errors->keys())->contains(fn ($error) => str_starts_with($error, $field))))
+                <button
+                    type="button"
+                    role="tab"
+                    x-on:click="show('{{ $key }}')"
+                    :aria-selected="tab === '{{ $key }}'"
+                    :class="tab === '{{ $key }}' ? 'bg-lime-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-900/5 dark:text-slate-300 dark:hover:bg-white/10'"
+                    class="relative flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors"
+                >
+                    <flux:icon :name="$item['icon']" variant="micro" />
+                    {{ $item['label'] }}
+                    @if ($hasError)
+                        <span class="size-2 rounded-full bg-red-500" aria-label="{{ __('Has errors') }}"></span>
+                    @endif
+                </button>
+            @endforeach
+        </div>
 
-        <flux:card class="space-y-4">
-            <flux:heading size="lg" class="font-heading font-bold">{{ __('Identity & welcome') }}</flux:heading>
-            <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="parish.tagline" :label="__('Tagline under the name')" :placeholder="__('e.g. A family of faith in the heart of the city')" />
-                <flux:input wire:model="parish.archdiocese" :label="__('Archdiocese / deanery')" :placeholder="__('e.g. Archdiocese of Lagos, Ikeja Deanery')" />
-            </div>
-            <flux:textarea wire:model="parish.welcome" :label="__('Homepage welcome')" :placeholder="__('A short greeting shown on the homepage')" rows="2" />
-            <flux:textarea wire:model="parish.about_intro" :label="__('About introduction')" :placeholder="__('A sentence or two introducing the parish')" rows="2" />
-            <x-form.rich-text wire:model="parish.mission" :label="__('Mission (verified)')" :placeholder="__('The parish mission statement, as approved')" />
-        </flux:card>
+        {{-- Identity --}}
+        <div x-show="tab === 'identity'" role="tabpanel" class="space-y-6">
+            <flux:card class="space-y-4">
+                <flux:heading size="lg" class="font-heading font-bold">{{ __('Name & motto') }}</flux:heading>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <flux:input wire:model="parish.tagline" :label="__('Tagline under the name')" :placeholder="__('e.g. A family of faith in the heart of the city')" />
+                    <flux:input wire:model="parish.archdiocese" :label="__('Archdiocese / deanery')" :placeholder="__('e.g. Archdiocese of Lagos, Ikeja Deanery')" />
+                </div>
+                <flux:input wire:model="parish.motto" :label="__('Motto')" :description="__('Under the name in the footer. Leave empty to hide it.')" :placeholder="__('e.g. Christ · Community · Service')" />
+            </flux:card>
 
-        <x-form.image-slot name="hero" :label="__('Homepage photo')" :description="__('An approved parish photo from the image library.')" :images="$this->slotImages('hero')" />
+            <flux:card class="space-y-4">
+                <flux:heading size="lg" class="font-heading font-bold">{{ __('About the parish') }}</flux:heading>
+                <flux:textarea wire:model="parish.about_intro" :label="__('About introduction')" :placeholder="__('A sentence or two introducing the parish')" rows="2" />
+                <x-form.rich-text wire:model="parish.mission" :label="__('Mission (verified)')" :placeholder="__('The parish mission statement, as approved')" />
+            </flux:card>
+        </div>
 
-        <flux:card class="space-y-4">
-            <flux:heading size="lg" class="font-heading font-bold">{{ __('Finding us & contacts') }}</flux:heading>
-            <flux:input wire:model="parish.directions" :label="__('Directions')" :placeholder="__('e.g. Opposite the main market, beside the primary school')" />
-            <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="parish.accessibility_contact" :label="__('Accessibility contact')" :placeholder="__('Name and phone of the contact person')" />
-                <flux:textarea wire:model="parish.catechist_contact" :label="__('Catechist office contact')" :placeholder="__('Name, phone and office hours')" rows="2" />
-            </div>
-        </flux:card>
+        {{-- Homepage --}}
+        <div x-show="tab === 'homepage'" x-cloak role="tabpanel" class="space-y-6">
+            <flux:card class="space-y-4">
+                <flux:heading size="lg" class="font-heading font-bold">{{ __('Homepage words') }}</flux:heading>
+                <flux:textarea wire:model="parish.welcome" :label="__('Homepage welcome')" :placeholder="__('A short greeting shown on the homepage')" rows="2" />
+                <flux:textarea wire:model="parish.hero_quote" :label="__('Homepage photo quote')" :description="__('Shown on the homepage photo when no Gospel is entered for the day. Leave empty to hide it.')" :placeholder="__('e.g. A short prayer or verse')" rows="2" />
+            </flux:card>
 
-        <flux:card class="space-y-4">
-            <flux:heading size="lg" class="font-heading font-bold">{{ __('Liturgy & pastoral notes') }}</flux:heading>
-            <div class="space-y-3">
+            <x-form.image-slot name="hero" :label="__('Homepage photo')" :description="__('An approved parish photo from the image library.')" :images="$this->slotImages('hero')" />
+        </div>
+
+        {{-- Worship --}}
+        <div x-show="tab === 'worship'" x-cloak role="tabpanel" class="space-y-6">
+            <flux:card class="space-y-4">
                 <div>
-                    <flux:heading>{{ __('Confession & adoration times') }}</flux:heading>
+                    <flux:heading size="lg" class="font-heading font-bold">{{ __('Confession & adoration times') }}</flux:heading>
                     <flux:text class="mt-1">{{ __('One row per standing time. The homepage shows today\'s rows; Mass times shows them all.') }}</flux:text>
                 </div>
                 @foreach ($parish['confession_schedule'] ?? [] as $index => $row)
@@ -215,14 +246,12 @@ new class extends Component
                         <flux:button wire:click="removeConfessionRow({{ $index }})" variant="ghost" icon="trash" :aria-label="__('Remove row')" />
                     </div>
                 @endforeach
-                <flux:button wire:click="addConfessionRow" size="sm" icon="plus">{{ __('Add a time') }}</flux:button>
-            </div>
-            <x-form.rich-text wire:model="parish.sick_call" :label="__('Sick-call instructions (verified only)')" :placeholder="__('Who to call and what to have ready')" />
-            <x-form.rich-text wire:model="parish.catechist_note" :label="__('Mass intention requirements')" :placeholder="__('e.g. Submit intentions at least a week before the Mass')" />
-            <x-form.rich-text wire:model="parish.office_services" :label="__('Parish office services & requirements')" :placeholder="__('Services the office handles and what to bring for each')" />
-            <div class="space-y-3">
+                <div><flux:button wire:click="addConfessionRow" size="sm" icon="plus">{{ __('Add a time') }}</flux:button></div>
+            </flux:card>
+
+            <flux:card class="space-y-4">
                 <div>
-                    <flux:heading>{{ __('Livestream channels') }}</flux:heading>
+                    <flux:heading size="lg" class="font-heading font-bold">{{ __('Livestream channels') }}</flux:heading>
                     <flux:text class="mt-1">{{ __('Each channel becomes a button on the Videos page.') }}</flux:text>
                 </div>
                 @foreach ($parish['livestreams'] ?? [] as $index => $stream)
@@ -232,9 +261,32 @@ new class extends Component
                         <flux:button wire:click="removeLivestream({{ $index }})" variant="ghost" icon="trash" :aria-label="__('Remove channel')" />
                     </div>
                 @endforeach
-                <flux:button wire:click="addLivestream" size="sm" icon="plus">{{ __('Add a channel') }}</flux:button>
-            </div>
-        </flux:card>
+                <div><flux:button wire:click="addLivestream" size="sm" icon="plus">{{ __('Add a channel') }}</flux:button></div>
+            </flux:card>
+        </div>
+
+        {{-- Offices & care --}}
+        <div x-show="tab === 'offices'" x-cloak role="tabpanel" class="space-y-6">
+            <flux:callout icon="information-circle">
+                <flux:callout.text>
+                    {{ __('Addresses, phones and maps are kept in') }}
+                    <flux:link :href="route('admin.config.contact-locations')">{{ __('Contact locations') }}</flux:link>.
+                    {{ __('The catechists shown on the site are the staff on the Catechist role, set in') }}
+                    <flux:link :href="route('admin.roles')">{{ __('Roles') }}</flux:link>.
+                </flux:callout.text>
+            </flux:callout>
+
+            <flux:card class="space-y-4">
+                <flux:heading size="lg" class="font-heading font-bold">{{ __('Offices') }}</flux:heading>
+                <x-form.rich-text wire:model="parish.office_services" :label="__('Parish office services & requirements')" :placeholder="__('Services the office handles and what to bring for each')" />
+                <x-form.rich-text wire:model="parish.catechist_note" :label="__('Mass intention requirements')" :placeholder="__('e.g. Submit intentions at least a week before the Mass')" />
+            </flux:card>
+
+            <flux:card class="space-y-4">
+                <flux:heading size="lg" class="font-heading font-bold">{{ __('Care of the sick') }}</flux:heading>
+                <x-form.rich-text wire:model="parish.sick_call" :label="__('Sick-call instructions (verified only)')" :placeholder="__('Who to call and what to have ready')" />
+            </flux:card>
+        </div>
 
         <x-util.floating-actions>
             <x-dashboard.gate.button :gate="$pageGate" :level="$gateModify" type="submit" variant="primary">{{ __('Save settings') }}</x-dashboard.gate.button>
