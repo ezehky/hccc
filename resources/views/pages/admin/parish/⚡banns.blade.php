@@ -42,9 +42,9 @@ new class extends Component
     {
         return [
             'groom_name' => '',
-            'groom_parish' => 'Holy Cross Parish Gwarinpa II',
+            'groom_parish' => (string) kSiteConfig('name'),
             'bride_name' => '',
-            'bride_parish' => 'Holy Cross Parish Gwarinpa II',
+            'bride_parish' => (string) kSiteConfig('name'),
             'publish_from' => kParishNow()->toDateString(), 'publish_until' => kParishNow()->addWeeks(3)->toDateString(),
             'rounds' => 3, 'status' => false,
         ];
@@ -125,7 +125,7 @@ new class extends Component
                 <flux:input wire:model="form.groom_name" :label="__('Groom')" badge="required" :placeholder="__('Full name of the groom')" />
                 <flux:input wire:model="form.groom_parish" :label="__('Groom\'s parish')" :placeholder="__('e.g. St. Mary’s, Wuse')" />
                 <flux:input wire:model="form.bride_name" :label="__('Bride')" badge="required" :placeholder="__('Full name of the bride')" />
-                <flux:input wire:model="form.bride_parish" :label="__('Bride\'s parish')" :placeholder="__('e.g. Holy Cross, Gwarinpa')" />
+                <flux:input wire:model="form.bride_parish" :label="__('Bride\'s parish')" :placeholder="__('e.g. St. Mary's, Wuse')" />
             </div>
             <div class="grid gap-4 sm:grid-cols-3">
                 <flux:input type="date" wire:model="form.publish_from" :label="__('Publish from')" />

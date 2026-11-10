@@ -115,7 +115,7 @@ new class extends Component
     <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
             <flux:heading size="xl" class="font-heading font-bold">{{ kGreeting(str($user->name)->before(' ')->toString()) }}</flux:heading>
-            <flux:text class="mt-1">{{ __('Your bookings, appointments and receipts at Holy Cross.') }}</flux:text>
+            <flux:text class="mt-1">{{ __('Your bookings, appointments and receipts at :parish.', ['parish' => data_get($_configs, 'name')]) }}</flux:text>
         </div>
         <div class="flex flex-wrap gap-2">
             <flux:button :href="route('mass.book')" variant="primary" icon="book-open" wire:navigate>{{ __('Book a Mass') }}</flux:button>

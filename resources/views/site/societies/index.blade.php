@@ -1,7 +1,7 @@
 <x-layouts.site>
 <div>
-    <x-parish.page-intro :eyebrow="__('Societies')" :title="__('Societies & apostolates')">
-        {{ __('Groups that pray, serve and grow together at Holy Cross. To join, contact a society through the details on its page or ask at the parish office.') }}
+    <x-parish.page-intro :eyebrow="__('Parish')" :title="__('Societies & apostolates')">
+        {{ __('Groups that pray, serve and grow together at :parish. To join, contact a society through the details on its page or ask at the parish office.', ['parish' => data_get($_configs, 'name')]) }}
     </x-parish.page-intro>
 
     <div class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">

@@ -1,7 +1,7 @@
 <x-layouts.site>
 <div>
     <x-parish.page-intro :eyebrow="__('Parish Life')" :title="__('Parish life')">
-        {{ __('What is happening at Holy Cross: notices, activities, the harvest and ways to serve.') }}
+        {{ __('What is happening at :parish: notices, activities, the harvest and ways to serve.', ['parish' => data_get($_configs, 'name')]) }}
         <x-slot:actions>
             <flux:button :href="route('events')" variant="primary" icon="calendar">{{ __('Explore activities') }}</flux:button>
         </x-slot:actions>

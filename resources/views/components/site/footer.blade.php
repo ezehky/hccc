@@ -19,7 +19,7 @@
                 <svg viewBox="0 0 24 24" class="h-12 w-12 shrink-0 text-white" fill="currentColor" aria-hidden="true"><path d="M10.5 1.5h3v6h6v3h-6v12h-3v-12h-6v-3h6z"/></svg>
                 <span class="leading-none">
                     <span class="block max-w-48 text-lg leading-[1.1] font-extrabold text-white uppercase">{{ $_configs['name'] }}</span>
-                    <span class="mt-1.5 block text-[10px] font-medium tracking-[0.2em] text-slate-400 uppercase">{{ data_get($parish, 'tagline') ?: 'Gwarinpa, Abuja' }}</span>
+                    <span class="mt-1.5 block text-[10px] font-medium tracking-[0.2em] text-slate-400 uppercase">{{ data_get($parish, 'tagline') }}</span>
                 </span>
             </a>
             <p class="font-heading text-lg text-slate-300 italic">{{ __('Christ') }} &middot; {{ __('Community') }} &middot; {{ __('Service') }}</p>

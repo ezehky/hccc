@@ -1,7 +1,7 @@
 <x-layouts.site>
 <div>
     <x-parish.page-intro :eyebrow="__('Mass & Liturgy')" :title="__('Mass times')" :crumbs="[__('Mass & Liturgy') => route('mass')]">
-        {{ __('All times are in Abuja time (WAT).') }}
+        {{ __('All times are parish time (:zone).', ['zone' => kParishNow()->format('T')]) }}
         <x-slot:actions>
             <flux:button :href="route('mass.book')" variant="primary" icon="book-open">{{ __('Book a Mass') }}</flux:button>
         </x-slot:actions>

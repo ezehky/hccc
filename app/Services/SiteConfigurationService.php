@@ -203,20 +203,21 @@ class SiteConfigurationService
 
             // Parish facts and settings, edited from Configuration › Parish
             // settings. This is the whole list of keys - the settings screen
-            // draws a field for each and keeps no list of its own. The identity
-            // lines ship filled; everything else starts empty and a page shows an
-            // honest empty state until it is supplied.
+            // draws a field for each and keeps no list of its own. Nothing names a
+            // particular church: the same build is meant for any parish, so its
+            // name comes from Site info and everything here starts empty, with a
+            // page showing an honest empty state until it is supplied.
             //
             // No address, phone, email or socials here: those are the site's own
             // keys above, and a parish copy of them was a second answer that
             // drifted. mission, office_services, catechist_note and sick_call are
             // sanitised rich text.
             'parish' => [
-                'tagline' => 'Gwarinpa II, Abuja',
+                'tagline' => '',
                 'welcome' => 'A vibrant Catholic community, rooted in Christ, committed to faith, service and a brighter tomorrow.',
-                'about_intro' => 'Holy Cross Catholic Church is a parish community in Gwarinpa, Abuja.',
+                'about_intro' => '',
                 'mission' => '',
-                'archdiocese' => 'Archdiocese of Abuja',
+                'archdiocese' => '',
                 'directions' => '',
                 'accessibility_contact' => '',
                 'catechist_contact' => '',

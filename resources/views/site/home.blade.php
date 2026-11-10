@@ -1,6 +1,6 @@
 <x-layouts.site>
     {{-- 1. Hero. A parish photograph when one has been approved; otherwise a navy
-    band - never a stock image passed off as Holy Cross. --}}
+    band - never a stock image passed off as the parish. --}}
     <section class="relative isolate overflow-hidden bg-navy-950 text-white">
         <img src="{{ $heroImage }}" alt="Hero Image" class="absolute inset-0 -z-10 h-full w-full object-cover">
 

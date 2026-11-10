@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ClergyGroupEnum;
+use App\Enums\ClergyRankEnum;
 use App\Enums\VocationEnum;
 use App\Models\Clergy;
 use App\Models\User;
@@ -48,7 +49,7 @@ new class extends Component
     protected function editorDefaults(): array
     {
         return [
-            'user_id' => null, 'title' => '', 'full_name' => '', 'position' => '', 'clergy_group' => ClergyGroupEnum::CURRENT->value,
+            'user_id' => null, 'title' => '', 'full_name' => '', 'position' => '', 'clergy_rank' => ClergyRankEnum::PRIEST->value, 'clergy_group' => ClergyGroupEnum::CURRENT->value,
             'bio' => '', 'image' => null, 'tenure_start' => '', 'tenure_end' => '', 'flow_order' => 1, 'status' => false,
         ];
     }
@@ -60,6 +61,7 @@ new class extends Component
             'user_id' => ['nullable', 'integer', Rule::exists('users', 'id')->whereIn('vocation', [VocationEnum::PRIEST->value, VocationEnum::DEACON->value])],
             'full_name' => ['required_without:form.user_id', 'nullable', 'string', 'max:190'],
             'position' => ['nullable', 'string', 'max:120'],
+            'clergy_rank' => ['required', Rule::enum(ClergyRankEnum::class)],
             'clergy_group' => ['required', Rule::enum(ClergyGroupEnum::class)],
             'bio' => ['nullable', 'string', 'max:5000'],
             'image' => ['nullable', 'string', 'max:500'],
@@ -130,14 +132,19 @@ new class extends Component
             <div class="grid gap-4 sm:grid-cols-3">
                 <flux:input wire:model="form.title" :label="__('Title (optional)')" :placeholder="$this->linked?->vocation->title() ?? __('e.g. Very Rev. Msgr.')" :description="__('Only if different from the usual form.')" />
                 @unless ($this->linked)
-                    <flux:input wire:model="form.full_name" :label="__('Or, a priest without an account: full name')" class="sm:col-span-2" :placeholder="__('e.g. John Okafor')" />
+                    <flux:input wire:model="form.full_name" :label="__('Or, someone without an account: full name')" class="sm:col-span-2" :placeholder="__('e.g. John Okafor')" />
                 @endunless
             </div>
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-4 sm:grid-cols-3">
                 <flux:input wire:model="form.position" :label="__('Position')" :placeholder="__('e.g. Parish Priest')" />
-                <flux:select wire:model="form.clergy_group" :label="__('List')">
+                <flux:select wire:model="form.clergy_rank" :label="__('Rank')" :description="__('The filter they are listed under on the Clergy page.')">
+                    @foreach (ClergyRankEnum::cases() as $case)
+                        <flux:select.option :value="$case->value">{{ __($case->label()) }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+                <flux:select wire:model="form.clergy_group" :label="__('Serving')" :description="__('Past ones are listed under them.')">
                     @foreach (ClergyGroupEnum::cases() as $case)
-                        <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
+                        <flux:select.option :value="$case->value">{{ __($case->label()) }}</flux:select.option>
                     @endforeach
                 </flux:select>
             </div>

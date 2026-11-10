@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\ClergyGroupEnum;
+use App\Enums\ClergyRankEnum;
 use App\Models\Clergy;
 use App\Traits\WithRecordEditor;
 use Illuminate\Support\Collection;
@@ -25,7 +25,7 @@ new class extends Component
     #[Computed]
     public function people(): Collection
     {
-        return Clergy::query()->with('user:id,name,vocation')->inFlowOrder()->get()->groupBy(fn (Clergy $person) => $person->clergy_group->value);
+        return Clergy::query()->with('user:id,name,vocation')->inFlowOrder()->get()->groupBy(fn (Clergy $person) => $person->clergy_rank->value);
     }
 
     protected function editorModel(): string
@@ -58,23 +58,25 @@ new class extends Component
         <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" variant="primary" icon="plus" wire:click="create">{{ __('Add profile') }}</x-dashboard.gate.button>
     </div>
 
-    @foreach (ClergyGroupEnum::cases() as $group)
+    @foreach (ClergyRankEnum::cases() as $rank)
         <flux:card class="space-y-4">
-            <flux:heading size="lg" class="font-heading font-bold">{{ $group->label() }}</flux:heading>
+            <flux:heading size="lg" class="font-heading font-bold">{{ __($rank->pluralLabel()) }}</flux:heading>
             <flux:table>
                 <flux:table.columns>
                     <flux:table.column>{{ __('Name') }}</flux:table.column>
                     <flux:table.column>{{ __('Position') }}</flux:table.column>
                     <flux:table.column>{{ __('Tenure') }}</flux:table.column>
+                    <flux:table.column>{{ __('Serving') }}</flux:table.column>
                     <flux:table.column>{{ __('Status') }}</flux:table.column>
                     <flux:table.column></flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>
-                    @forelse ($this->people[$group->value] ?? [] as $person)
+                    @forelse ($this->people[$rank->value] ?? [] as $person)
                         <flux:table.row wire:key="clergy-{{ $person->id }}">
                             <flux:table.cell class="font-medium">{{ $person->displayName() }}</flux:table.cell>
                             <flux:table.cell>{{ $person->position ?? '—' }}</flux:table.cell>
                             <flux:table.cell>{{ $person->tenure() ?? '—' }}</flux:table.cell>
+                            <flux:table.cell>{{ __($person->clergy_group->label()) }}</flux:table.cell>
                             <flux:table.cell><x-parish.status :enum="$person->status" /></flux:table.cell>
                             <flux:table.cell class="text-right">
                                 <flux:dropdown position="bottom" align="end">
@@ -88,7 +90,7 @@ new class extends Component
                             </flux:table.cell>
                         </flux:table.row>
                     @empty
-                        <flux:table.row><flux:table.cell colspan="5" class="text-center text-slate-500">{{ __('None added.') }}</flux:table.cell></flux:table.row>
+                        <flux:table.row><flux:table.cell colspan="6" class="text-center text-slate-500">{{ __('None added.') }}</flux:table.cell></flux:table.row>
                     @endforelse
                 </flux:table.rows>
             </flux:table>

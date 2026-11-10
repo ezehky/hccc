@@ -129,7 +129,7 @@ new #[Layout('layouts::site')] class extends Component
 
 <div>
     <x-parish.page-intro :eyebrow="__('Support Us')" :title="__('Give to the parish')">
-        {{ __('Thank you for supporting the life and mission of Holy Cross. Every gift is recorded and receipted once it is verified.') }}
+        {{ __('Thank you for supporting the life and mission of :parish. Every gift is recorded and receipted once it is verified.', ['parish' => data_get($_configs, 'name')]) }}
     </x-parish.page-intro>
 
     <div class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">

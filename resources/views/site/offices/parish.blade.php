@@ -1,6 +1,6 @@
 <x-layouts.site>
 <div>
-    <x-parish.page-intro :eyebrow="__('Offices')" :title="__('Parish office')">
+    <x-parish.page-intro :eyebrow="__('Parish')" :title="__('Parish office')">
         {{ __('Baptism and marriage arrangements, letters, records and appointments with the priests.') }}
         <x-slot:actions>
             <flux:button :href="route('appointments.book')" variant="primary" icon="calendar-days">{{ __('Book appointment') }}</flux:button>

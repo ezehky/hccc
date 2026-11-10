@@ -1,7 +1,7 @@
 <x-layouts.site>
 <div>
-    <x-parish.page-intro :eyebrow="__('Parish')" :title="__('About Holy Cross')">
-        {{ data_get($_configs, 'parish.about_intro') ?: __('Holy Cross Catholic Church is a parish community in Gwarinpa, Abuja.') }}
+    <x-parish.page-intro :eyebrow="__('Parish')" :title="__('The Parish')">
+        {{ data_get($_configs, 'parish.about_intro') ?: __(':parish is a Catholic parish community.', ['parish' => data_get($_configs, 'name')]) }}
         <x-slot:actions>
             <flux:button :href="route('about.history')" variant="primary" icon="clock">{{ __('Explore parish history') }}</flux:button>
         </x-slot:actions>
@@ -30,7 +30,7 @@
             @endif
         </x-parish.section>
 
-        <x-parish.section :title="__('Clergy & leadership')" :link="route('about.clergy')" :link-label="__('Meet our clergy')">
+        <x-parish.section :title="__('Clergy')" :link="route('about.clergy')" :link-label="__('Meet our clergy')">
             @if ($clergy->isEmpty())
                 <x-parish.empty icon="user" :title="__('Clergy profiles have not been published yet')" />
             @else

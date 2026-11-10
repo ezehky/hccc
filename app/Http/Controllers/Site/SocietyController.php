@@ -16,7 +16,7 @@ class SocietyController extends Controller
      */
     public function index(Request $request): View
     {
-        kSetSiteTitle('societies');
+        kSetSiteTitle('parish', 'societies');
 
         $search = trim((string) $request->query('search', ''));
         $group = (string) $request->query('group', '');
@@ -35,7 +35,7 @@ class SocietyController extends Controller
     {
         abort_unless($society->status->isActive(), 404);
 
-        kSetSiteTitle('societies', $society->name);
+        kSetSiteTitle('parish', 'societies', $society->name);
 
         $service = app(ParishContentService::class);
 

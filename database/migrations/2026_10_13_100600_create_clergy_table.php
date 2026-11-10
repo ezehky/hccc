@@ -24,7 +24,7 @@ return new class extends Migration
 
             $table->string('full_name', 190)->nullable();
             $table->string('title', 60)->nullable(); // Rev. Fr., Most Rev.
-            $table->string('position', 120)->nullable(); // Parish Priest, Archbishop of Abuja
+            $table->string('position', 120)->nullable(); // Parish Priest, Archbishop of the archdiocese
             $table->string('clergy_group', 20)->default(ClergyGroupEnum::CURRENT)->index();
             $table->text('bio')->nullable();
             $table->string('image')->nullable();

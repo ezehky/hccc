@@ -18,7 +18,7 @@ class OfficeController extends Controller
      */
     public function catechist(): View
     {
-        kSetSiteTitle('mass-liturgy', 'catechist-office');
+        kSetSiteTitle('parish', 'catechist-office');
 
         return view('site.offices.catechist', [
             'hours' => app(AppointmentService::class)->officeHours(OfficeHourGroupEnum::CATECHIST_OFFICE),
@@ -32,7 +32,7 @@ class OfficeController extends Controller
      */
     public function parish(): View
     {
-        kSetSiteTitle('sacraments', 'parish-office');
+        kSetSiteTitle('parish', 'parish-office');
 
         return view('site.offices.parish', [
             'hours' => app(AppointmentService::class)->officeHours(OfficeHourGroupEnum::PARISH_OFFICE),

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ClergyGroupEnum;
+use App\Enums\ClergyRankEnum;
 use App\Enums\MediaVisibilityEnum;
 use App\Enums\PrayerCategoryEnum;
 use App\Enums\StatusActivity;
@@ -95,19 +96,24 @@ class ParishContentService
     /**
      * @return Collection<int, Clergy>
      */
-    public function clergy(ClergyGroupEnum ...$groups): Collection
+    /**
+     * Published clergy of one rank, optionally only those serving now or only
+     * those who served before, in the order the parish set.
+     */
+    public function clergy(?ClergyRankEnum $rank = null, ClergyGroupEnum ...$groups): Collection
     {
         return Clergy::query()
             ->active()
             ->with('user:id,name,vocation,avatar')
-            ->whereIn('clergy_group', $groups)
+            ->when($rank, fn ($query) => $query->where('clergy_rank', $rank))
+            ->when($groups, fn ($query) => $query->whereIn('clergy_group', $groups))
             ->inFlowOrder()
             ->get();
     }
 
     public function parishPriest(): ?Clergy
     {
-        return $this->clergy(ClergyGroupEnum::CURRENT)->first();
+        return $this->clergy(ClergyRankEnum::PRIEST, ClergyGroupEnum::CURRENT)->first();
     }
 
     /**

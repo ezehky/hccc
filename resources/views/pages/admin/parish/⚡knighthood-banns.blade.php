@@ -191,7 +191,7 @@ new class extends Component
                 </flux:select>
                 <flux:input wire:model="form.knighthood_rank" :label="__('Rank')" :placeholder="__('e.g. Knight, Lady, Knight Commander')" />
             </div>
-            <flux:input wire:model="form.candidate_parish" :label="__('Parish')" :placeholder="__('e.g. Holy Cross, Gwarinpa')" />
+            <flux:input wire:model="form.candidate_parish" :label="__('Parish')" :placeholder="__('e.g. St. Mary's, Wuse')" />
             <div class="grid gap-4 sm:grid-cols-3">
                 <flux:input type="date" wire:model="form.publish_from" :min="$editingId ? null : kParishNow()->toDateString()" :label="__('Publish from')" />
                 <flux:input type="date" wire:model="form.publish_until" :min="$form['publish_from'] ?? kParishNow()->toDateString()" :label="__('Until')" />

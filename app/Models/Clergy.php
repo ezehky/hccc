@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ClergyGroupEnum;
+use App\Enums\ClergyRankEnum;
 use App\Enums\StatusDefault;
 use App\Traits\WithDynamicModelFormatting;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -28,6 +29,7 @@ class Clergy extends Model
     protected function casts(): array
     {
         return [
+            'clergy_rank' => ClergyRankEnum::class,
             'clergy_group' => ClergyGroupEnum::class,
             'status' => StatusDefault::class,
         ];

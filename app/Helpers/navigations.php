@@ -393,32 +393,31 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
         'site' => [
             'header' => [
                 'about' => ['label' => 'Parish', 'children' => [
-                    'about' => ['label' => 'About Holy Cross', 'link' => route('about')],
+                    'about' => ['label' => 'The Parish', 'link' => route('about')],
                     'history' => ['label' => 'Parish history', 'link' => route('about.history')],
-                    'clergy' => ['label' => 'Clergy & leadership', 'link' => route('about.clergy')],
-                    'leadership-history' => ['label' => 'Past priests & ordinaries', 'link' => route('about.leadership-history')],
+                    'clergy' => ['label' => 'Clergy', 'link' => route('about.clergy')],
+                    'societies' => ['label' => 'Societies', 'link' => route('societies')],
+                    'parish-office' => ['label' => 'Parish office', 'link' => route('parish-office')],
+                    'catechist' => ['label' => 'Catechist office', 'link' => route('catechist-office')],
                     'harvest' => ['label' => 'Harvest & Bazaar', 'link' => route('harvest')],
                 ]],
                 'sacraments' => ['label' => 'Sacraments', 'children' => [
                     'sacraments' => ['label' => 'The sacraments', 'link' => route('sacraments')],
                     'learn-the-faith' => ['label' => 'Learn the faith', 'link' => route('teachings')],
-                    'banns-and-knighthood' => ['label' => 'Banns & Knighthood', 'link' => route('banns')],
-                    'parish-office' => ['label' => 'Parish office', 'link' => route('parish-office')],
                 ]],
                 'mass' => ['label' => 'Mass & Liturgy', 'children' => [
                     'mass' => ['label' => 'Mass & Liturgy', 'link' => route('mass')],
                     'times' => ['label' => 'Mass times', 'link' => route('mass.times')],
                     'readings' => ['label' => 'Daily readings', 'link' => route('mass.readings')],
                     'prayers' => ['label' => 'Catholic prayers', 'link' => route('prayers')],
-                    'catechist' => ['label' => 'Catechist office', 'link' => route('catechist-office')],
                 ]],
-                'societies' => ['label' => 'Societies', 'link' => route('societies')],
                 'media' => ['label' => 'Media', 'children' => [
                     'news' => ['label' => 'News', 'link' => route('blog.index')],
                     'events' => ['label' => 'Events', 'link' => route('events')],
                     'notices' => ['label' => 'Announcements', 'link' => route('notices')],
                     'activities' => ['label' => 'Activities', 'link' => route('activities')],
                     'calendar' => ['label' => 'Calendar', 'link' => route('calendar')],
+                    'banns-and-knighthood' => ['label' => 'Banns & Knighthood', 'link' => route('banns')],
                     'vacancies' => ['label' => 'Vacancies', 'link' => route('vacancies')],
                 ]],
                 'support' => ['label' => 'Support Us', 'children' => [

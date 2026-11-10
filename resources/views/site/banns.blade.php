@@ -1,6 +1,6 @@
 <x-layouts.site>
 <div>
-    <x-parish.page-intro :eyebrow="__('Sacraments')" :title="__('Banns & Knighthood')" :crumbs="[__('Sacraments') => route('sacraments')]">
+    <x-parish.page-intro :eyebrow="__('Media')" :title="__('Banns & Knighthood')">
         {{ __('Anyone who knows of an impediment to a marriage, or a reason why a candidate should not be invested, is asked to inform the parish priest in confidence.') }}
         <x-slot:actions>
             <flux:button :href="route('parish-office')" variant="primary">{{ __('Contact parish office') }}</flux:button>

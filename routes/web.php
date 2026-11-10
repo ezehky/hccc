@@ -53,10 +53,23 @@ Route::get('/mass-liturgy/reflections', fn () => redirect()->route('blog.index',
 // visitor fills in or steps through — booking a Mass, giving, the harvest levy,
 // an appointment, the unsubscribe preferences — stays a Livewire page.
 
-Route::get('/about', [Site\AboutController::class, 'index'])->name('about');
-Route::get('/about/history', [Site\AboutController::class, 'history'])->name('about.history');
-Route::get('/about/clergy', [Site\AboutController::class, 'clergy'])->defaults('group', 'current')->name('about.clergy');
-Route::get('/about/leadership-history', [Site\AboutController::class, 'clergy'])->defaults('group', 'past')->name('about.leadership-history');
+// The Parish section. Its route names keep the older "about." prefix, which
+// nothing outside this file sees; the addresses are /parish/....
+Route::get('/parish', [Site\AboutController::class, 'index'])->name('about');
+Route::get('/parish/history', [Site\AboutController::class, 'history'])->name('about.history');
+// One clergy page, filtered by rank (?rank=archbishop); each rank lists those
+// serving now, then those who served before. The old past-priests address
+// lands on the priests, where the past ones are.
+Route::get('/parish/clergy', [Site\AboutController::class, 'clergy'])->name('about.clergy');
+Route::get('/parish/clergy/{clergy}', [Site\AboutController::class, 'clergyMember'])->name('about.clergy.show')->whereNumber('clergy');
+Route::get('/parish/leadership-history', fn () => redirect()->route('about.clergy', [], 301))->name('about.leadership-history');
+
+// Anything shared or bookmarked under the old /about addresses still arrives,
+// query string and all.
+Route::get('/about/{path?}', fn (Request $request, ?string $path = null) => redirect(
+    '/parish'.($path ? '/'.$path : '').($request->getQueryString() ? '?'.$request->getQueryString() : ''),
+    301,
+))->where('path', '.*');
 
 Route::get('/mass-liturgy', [Site\MassController::class, 'index'])->name('mass');
 Route::get('/mass-liturgy/times', [Site\MassController::class, 'times'])->name('mass.times');
