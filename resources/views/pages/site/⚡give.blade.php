@@ -394,7 +394,9 @@ new #[Layout('layouts::site')] class extends Component
                 @endif
             @endif
 
-            <flux:input type="number" step="0.01" wire:model.live.debounce.400ms="amount" :label="__('Amount')" class="max-w-xs" badge="required" />
+            <div class="max-w-xs">
+                <x-form.money-field wire:model.live="amount" :label="__('Amount')" badge="required" />
+            </div>
 
             <x-parish.payment-fields :vendors="$this->vendors" :account="$this->transferAccount" :amount="(float) $amount" :method="$method" />
 
