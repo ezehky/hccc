@@ -244,13 +244,12 @@ new class extends Component
             @endforeach
         </flux:card>
 
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            @if ($this->canVerify)
-                <flux:switch wire:model="entry.verify" :label="__('I have confirmed this money was received')" :description="__('Leave off to have another member of staff verify it.')" />
-            @else
-                <span></span>
-            @endif
+        @if ($this->canVerify)
+            <flux:switch wire:model="entry.verify" :label="__('I have confirmed this money was received')" :description="__('Leave off to have another member of staff verify it.')" />
+        @endif
+
+        <x-util.floating-actions>
             <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" type="submit" variant="primary">{{ __('Record payment') }}</x-dashboard.gate.button>
-        </div>
+        </x-util.floating-actions>
     </form>
 </div>

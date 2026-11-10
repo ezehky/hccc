@@ -235,6 +235,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'News',
                         'link' => route('admin.blog.blogs'),
                     ],
+                    'media-posts' => [
+                        'label' => 'Media posts',
+                        'link' => route('admin.media-posts'),
+                    ],
                     'announcements' => [
                         'label' => 'Site popup',
                         'link' => route('admin.announcements'),
@@ -383,24 +387,17 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                 'icon' => 'cog-6-tooth',
             ],
         ],
-        // The public header. Nine labels in the approved order, grouped so they
-        // fit one row on a desktop and a short drawer on a phone. Harvest sits
-        // under Parish Life and Support Us rather than taking a tenth slot.
+        // The public header, grouped so it fits one row on a desktop and a short
+        // drawer on a phone. Harvest sits under About and Support Us rather than
+        // taking a slot of its own.
         'site' => [
             'header' => [
-                'about' => ['label' => 'About', 'children' => [
+                'about' => ['label' => 'Parish', 'children' => [
                     'about' => ['label' => 'About Holy Cross', 'link' => route('about')],
                     'history' => ['label' => 'Parish history', 'link' => route('about.history')],
                     'clergy' => ['label' => 'Clergy & leadership', 'link' => route('about.clergy')],
                     'leadership-history' => ['label' => 'Past priests & ordinaries', 'link' => route('about.leadership-history')],
-                ]],
-                'parish-life' => ['label' => 'Parish Life', 'children' => [
-                    'overview' => ['label' => 'Overview', 'link' => route('parish-life')],
-                    'notices' => ['label' => 'Announcements', 'link' => route('notices')],
-                    'events' => ['label' => 'Events', 'link' => route('events')],
-                    'calendar' => ['label' => 'Calendar', 'link' => route('calendar')],
                     'harvest' => ['label' => 'Harvest & Bazaar', 'link' => route('harvest')],
-                    'vacancies' => ['label' => 'Vacancies', 'link' => route('vacancies')],
                 ]],
                 'sacraments' => ['label' => 'Sacraments', 'children' => [
                     'sacraments' => ['label' => 'The sacraments', 'link' => route('sacraments')],
@@ -416,10 +413,13 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     'catechist' => ['label' => 'Catechist office', 'link' => route('catechist-office')],
                 ]],
                 'societies' => ['label' => 'Societies', 'link' => route('societies')],
-                'news' => ['label' => 'News', 'children' => [
+                'media' => ['label' => 'Media', 'children' => [
                     'news' => ['label' => 'News', 'link' => route('blog.index')],
-                    'gallery' => ['label' => 'Gallery', 'link' => route('gallery')],
-                    'videos' => ['label' => 'Videos', 'link' => route('videos')],
+                    'events' => ['label' => 'Events', 'link' => route('events')],
+                    'notices' => ['label' => 'Announcements', 'link' => route('notices')],
+                    'activities' => ['label' => 'Activities', 'link' => route('activities')],
+                    'calendar' => ['label' => 'Calendar', 'link' => route('calendar')],
+                    'vacancies' => ['label' => 'Vacancies', 'link' => route('vacancies')],
                 ]],
                 'support' => ['label' => 'Support Us', 'children' => [
                     'give' => ['label' => 'Give', 'link' => route('give')],

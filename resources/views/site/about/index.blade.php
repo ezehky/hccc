@@ -1,6 +1,6 @@
 <x-layouts.site>
 <div>
-    <x-parish.page-intro :eyebrow="__('About')" :title="__('About Holy Cross')">
+    <x-parish.page-intro :eyebrow="__('Parish')" :title="__('About Holy Cross')">
         {{ data_get($_configs, 'parish.about_intro') ?: __('Holy Cross Catholic Church is a parish community in Gwarinpa, Abuja.') }}
         <x-slot:actions>
             <flux:button :href="route('about.history')" variant="primary" icon="clock">{{ __('Explore parish history') }}</flux:button>
@@ -46,11 +46,11 @@
             @endif
         </x-parish.section>
 
-        @if ($albums->isNotEmpty())
-            <x-parish.section :title="__('Parish life in pictures')" :link="route('gallery')" :link-label="__('Gallery')">
+        @if ($activities->isNotEmpty())
+            <x-parish.section :title="__('Parish life in pictures')" :link="route('activities')" :link-label="__('Activities')">
                 <div class="grid gap-5 md:grid-cols-3">
-                    @foreach ($albums as $album)
-                        <x-parish.card :href="route('gallery.show', $album)" :title="$album->name" />
+                    @foreach ($activities as $activity)
+                        <x-parish.card :href="route('activities.show', $activity)" :image="$activityCovers[$activity->id] ?? null" :title="$activity->title" :eyebrow="$activity->held_on->format('j M Y')" />
                     @endforeach
                 </div>
             </x-parish.section>

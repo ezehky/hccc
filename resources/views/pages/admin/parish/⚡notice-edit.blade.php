@@ -126,8 +126,10 @@ new class extends Component
                 <flux:input type="datetime-local" wire:model="expires_at" :min="kParishNow()->format('Y-m-d\TH:i')" :label="__('Take down after')" :description="__('Leave empty to keep it up.')" />
                 <flux:switch wire:model="is_pinned" :label="__('Pin to the top')" />
             </flux:card>
-
-            <x-dashboard.gate.button :gate="$pageGate" :level="$notice ? $gateModify : $gateCreate" type="submit" variant="primary" class="w-full">{{ __('Publish') }}</x-dashboard.gate.button>
         </div>
+
+        <x-util.floating-actions class="lg:col-span-2">
+            <x-dashboard.gate.button :gate="$pageGate" :level="$notice ? $gateModify : $gateCreate" type="submit" variant="primary">{{ __('Publish') }}</x-dashboard.gate.button>
+        </x-util.floating-actions>
     </form>
 </div>

@@ -27,7 +27,10 @@
     };
 @endphp
 
-<div class="sticky bottom-20 z-30 lg:bottom-4 backdrop-blur py-2 mx-2 rounded-xl">
+{{-- Extra classes land on the sticky element itself, which is what lets a form
+     laid out as a grid span it across every column with class="lg:col-span-2".
+     A wrapper div would be only as tall as the bar and never stick. --}}
+<div {{ $attributes->class('sticky bottom-20 z-30 lg:bottom-4 backdrop-blur py-2 mx-2 rounded-xl') }}>
     <div class="flex flex-wrap items-center gap-3 {{ $positionClasses }}">
         {{ $slot }}
     </div>

@@ -170,8 +170,10 @@ new class extends Component
                 </flux:select>
                 <x-form.number-field wire:model.number="activity.flow_order" :label="__('Order')" />
             </flux:card>
-
-            <x-dashboard.gate.button :gate="$pageGate" :level="$record ? $gateModify : $gateCreate" type="submit" variant="primary" class="w-full">{{ __('Save activity') }}</x-dashboard.gate.button>
         </div>
+
+        <x-util.floating-actions class="lg:col-span-2">
+            <x-dashboard.gate.button :gate="$pageGate" :level="$record ? $gateModify : $gateCreate" type="submit" variant="primary">{{ __('Save activity') }}</x-dashboard.gate.button>
+        </x-util.floating-actions>
     </form>
 </div>

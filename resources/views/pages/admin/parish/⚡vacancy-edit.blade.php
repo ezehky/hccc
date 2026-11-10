@@ -86,8 +86,8 @@ new class extends Component
             </div>
         </flux:card>
 
-        <div class="flex justify-end">
+        <x-util.floating-actions>
             <x-dashboard.gate.button :gate="$pageGate" :level="$vacancy ? $gateModify : $gateCreate" type="submit" variant="primary">{{ __('Save vacancy') }}</x-dashboard.gate.button>
-        </div>
+        </x-util.floating-actions>
     </form>
 </div>

@@ -158,6 +158,19 @@ trait WithRecordEditor
      */
     protected function editorBeforeSave(Model $record, bool $creating): void {}
 
+    /**
+     * A hook for what can only be written once the record has an id - usage
+     * rows for the photos and videos a page picked. Runs after save() and the
+     * log line, before the editor closes.
+     */
+    protected function editorAfterSave(Model $record, bool $creating): void {}
+
+    /**
+     * A hook for what a record holds elsewhere - its usage rows - released just
+     * before it is deleted, so the libraries stop guarding files nothing shows.
+     */
+    protected function editorBeforeDelete(Model $record): void {}
+
     public function create(): void
     {
         $this->checkGate(GateAccessEnum::CREATE);
@@ -235,6 +248,8 @@ trait WithRecordEditor
             model: $record,
         );
 
+        $this->editorAfterSave($record, $creating);
+
         return $this->afterEditorSave();
     }
 
@@ -293,6 +308,7 @@ trait WithRecordEditor
         $description = " {$this->editorSubject()}: {$record->label()}";
 
         try {
+            $this->editorBeforeDelete($record);
             $record->delete();
         } catch (QueryException) {
             // A restricted foreign key: something still points here. Hiding it is

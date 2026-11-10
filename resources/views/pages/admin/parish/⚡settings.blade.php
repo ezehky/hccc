@@ -236,9 +236,9 @@ new class extends Component
             </div>
         </flux:card>
 
-        <div class="flex justify-end">
+        <x-util.floating-actions>
             <x-dashboard.gate.button :gate="$pageGate" :level="$gateModify" type="submit" variant="primary">{{ __('Save settings') }}</x-dashboard.gate.button>
-        </div>
+        </x-util.floating-actions>
     </form>
 
     {{-- Outside the form: the library's own buttons would otherwise submit it. --}}

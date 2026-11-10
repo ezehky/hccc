@@ -1,6 +1,6 @@
 <x-layouts.site>
 <div>
-    <x-parish.page-intro :eyebrow="__('About')" :title="__('Parish history')" :crumbs="[__('About') => route('about')]">
+    <x-parish.page-intro :eyebrow="__('Parish')" :title="__('Parish history')" :crumbs="[__('Parish') => route('about')]">
         {{ __('Milestones in the life of the parish, dated as precisely as the record allows.') }}
     </x-parish.page-intro>
 

@@ -1,14 +1,14 @@
 <x-layouts.site>
 <div>
     @if (! $harvest)
-        <x-parish.page-intro :eyebrow="__('Parish Life')" :title="__('Harvest & Bazaar')" />
+        <x-parish.page-intro :eyebrow="__('Parish')" :title="__('Harvest & Bazaar')" />
         <div class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
             <x-parish.empty icon="sparkles" :title="__('This year\'s harvest has not been announced yet')">
                 <a href="{{ route('harvest.archive') }}" class="font-medium text-lime-700 underline dark:text-lime-300">{{ __('See previous harvests') }}</a>
             </x-parish.empty>
         </div>
     @else
-        <x-parish.page-intro :eyebrow="__('Harvest & Bazaar')" :title="__('Harvest :year', ['year' => $harvest->year])" :crumbs="[__('Parish Life') => route('parish-life')]">
+        <x-parish.page-intro :eyebrow="__('Harvest & Bazaar')" :title="__('Harvest :year', ['year' => $harvest->year])" :crumbs="[__('Parish') => route('about')]">
             @if ($harvest->theme)<span class="font-heading text-lg italic">“{{ $harvest->theme }}”</span>@endif
             <span class="mt-2 block"><x-parish.status :enum="$harvest->harvest_stage" /></span>
             <x-slot:actions>

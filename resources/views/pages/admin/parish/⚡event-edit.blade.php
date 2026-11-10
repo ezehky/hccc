@@ -302,9 +302,11 @@ new class extends Component
                 </flux:select>
                 <flux:switch wire:model="form.status" :label="__('Published')" />
             </flux:card>
-
-            <x-dashboard.gate.button :gate="$pageGate" :level="$event ? $gateModify : $gateCreate" type="submit" variant="primary" class="w-full">{{ __('Save event') }}</x-dashboard.gate.button>
         </div>
+
+        <x-util.floating-actions class="lg:col-span-2">
+            <x-dashboard.gate.button :gate="$pageGate" :level="$event ? $gateModify : $gateCreate" type="submit" variant="primary">{{ __('Save event') }}</x-dashboard.gate.button>
+        </x-util.floating-actions>
     </form>
 
     @if ($event)

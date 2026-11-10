@@ -12,7 +12,7 @@ class EventController extends Controller
 {
     public function index(Request $request): View
     {
-        kSetSiteTitle('parish-life', 'events');
+        kSetSiteTitle('media', 'events');
 
         $when = $request->query('when') === 'past' ? 'past' : 'upcoming';
         $service = app(ParishContentService::class);
@@ -30,7 +30,7 @@ class EventController extends Controller
 
         $event->load('society', 'video', 'days');
 
-        kSetSiteTitle('parish-life', $event->title);
+        kSetSiteTitle('media', $event->title);
 
         return view('site.events.show', [
             'event' => $event,

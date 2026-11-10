@@ -12,7 +12,7 @@ class NoticeController extends Controller
 {
     public function index(Request $request): View
     {
-        kSetSiteTitle('parish-life', 'announcements');
+        kSetSiteTitle('media', 'announcements');
 
         $society = $request->query('society') ? (string) $request->query('society') : null;
         $societyId = $society ? Society::query()->active()->where('slug', $society)->value('id') : null;
@@ -33,7 +33,7 @@ class NoticeController extends Controller
     {
         $notice = app(ParishContentService::class)->notices()->where('slug', $slug)->firstOrFail();
 
-        kSetSiteTitle('parish-life', $notice->title);
+        kSetSiteTitle('media', $notice->title);
 
         return view('site.notices.show', ['notice' => $notice]);
     }

@@ -33,7 +33,7 @@
             <div class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
                 <a href="{{ route('about') }}" class="hover:text-lime-300">{{ __('About Us') }}</a>
                 <a href="{{ route('blog.index') }}" class="hover:text-lime-300">{{ __('News & Announcements') }}</a>
-                <a href="{{ route('parish-life') }}" class="hover:text-lime-300">{{ __('Parish Life') }}</a>
+                <a href="{{ route('activities') }}" class="hover:text-lime-300">{{ __('Activities') }}</a>
                 <a href="{{ route('calendar') }}" class="hover:text-lime-300">{{ __('Parish Calendar') }}</a>
                 <a href="{{ route('sacraments') }}" class="hover:text-lime-300">{{ __('Sacraments') }}</a>
                 <a href="{{ route('projects') }}" class="hover:text-lime-300">{{ __('Projects & Support') }}</a>

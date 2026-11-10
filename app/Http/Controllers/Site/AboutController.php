@@ -17,10 +17,13 @@ class AboutController extends Controller
 
         $service = app(ParishContentService::class);
 
+        $activities = $service->mediaPosts()->limit(3)->get();
+
         return view('site.about.index', [
             'milestones' => HistoryMilestone::query()->active()->chronological()->limit(4)->get(),
             'clergy' => $service->clergy(ClergyGroupEnum::CURRENT),
-            'albums' => $service->albums()->limit(3)->get(),
+            'activities' => $activities,
+            'activityCovers' => $activities->mapWithKeys(fn ($activity) => [$activity->id => $service->mediaPostCover($activity)]),
         ]);
     }
 

@@ -28,7 +28,7 @@
                     <a href="{{ route('calendar') }}" class="inline-flex items-center gap-2 rounded-full border border-white/70 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10 active:scale-[0.98]">
                         <flux:icon.calendar class="size-5" /> {{ __('Parish Calendar') }}
                     </a>
-                    <a href="{{ route('videos') }}" class="inline-flex items-center gap-3 rounded-full border border-white/20 bg-black/20 py-1.5 ps-1.5 pe-5 text-sm font-semibold text-white backdrop-blur transition hover:bg-black/35">
+                    <a href="{{ route('activities', ['show' => 'videos']) }}" class="inline-flex items-center gap-3 rounded-full border border-white/20 bg-black/20 py-1.5 ps-1.5 pe-5 text-sm font-semibold text-white backdrop-blur transition hover:bg-black/35">
                         <span class="grid h-9 w-9 place-items-center rounded-full bg-white text-navy-950"><flux:icon.play variant="solid" class="size-4" /></span>
                         {{ __('Watch Parish Video') }}
                     </a>

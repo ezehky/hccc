@@ -125,9 +125,9 @@ new class extends Component
             </div>
         </flux:card>
 
-        <div class="flex justify-end">
+        <x-util.floating-actions>
             <x-dashboard.gate.button :gate="$pageGate" :level="$prayer ? $gateModify : $gateCreate" type="submit" variant="primary">{{ __('Save prayer') }}</x-dashboard.gate.button>
-        </div>
+        </x-util.floating-actions>
     </form>
 
     <livewire:livewire.library.image-picker />

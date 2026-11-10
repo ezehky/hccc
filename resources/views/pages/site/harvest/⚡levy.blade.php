@@ -48,7 +48,7 @@ new #[Layout('layouts::site')] class extends Component
     {
         $this->harvest = HarvestYear::query()->active()->where('year', $harvestYear)->firstOrFail();
 
-        kSetSiteTitle('parish-life', 'harvest-levy');
+        kSetSiteTitle('support', 'harvest-levy');
     }
 
     #[Computed]

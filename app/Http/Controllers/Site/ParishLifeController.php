@@ -34,7 +34,7 @@ class ParishLifeController extends Controller
      */
     public function calendar(Request $request): View
     {
-        kSetSiteTitle('parish-life', 'calendar');
+        kSetSiteTitle('media', 'calendar');
 
         $month = (string) $request->query('month', '');
         if (! preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {

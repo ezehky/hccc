@@ -1,6 +1,6 @@
 <x-layouts.site>
 <div x-data="{ open: null }" @keydown.escape.window="open = null">
-    <x-parish.page-intro :eyebrow="__('Gallery')" :title="$album->name" :crumbs="[__('Gallery') => route('gallery')]" />
+    <x-parish.page-intro :eyebrow="__('Photographs')" :title="$album->name" :crumbs="[__('Activities') => route('activities')]" />
 
     <div class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
         @if ($photos->isEmpty())

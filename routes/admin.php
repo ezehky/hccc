@@ -120,6 +120,11 @@ Route::livewire('/payments', 'pages::admin.payments')->name('payments');
 Route::livewire('/categories/{category_group}', 'pages::admin.content.categories')->name('categories');
 Route::livewire('/tags', 'pages::admin.content.tags')->name('tags');
 
+// Media posts - the public Activities page. Long-form, so the editor is its own page.
+Route::livewire('/media-posts', 'pages::admin.content.media-posts')->name('media-posts');
+Route::livewire('/media-posts/new', 'pages::admin.content.media-post-edit')->name('media-posts.create');
+Route::livewire('/media-posts/{mediaPost}/edit', 'pages::admin.content.media-post-edit')->name('media-posts.edit');
+
 // The popup on the public pages. Only the latest live one is shown.
 Route::livewire('/announcements', 'pages::admin.content.announcements')->name('announcements');
 Route::prefix('blog')->name('blog.')->group(function () {

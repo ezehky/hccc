@@ -11,7 +11,7 @@ class VacancyController extends Controller
 {
     public function index(): View
     {
-        kSetSiteTitle('parish-life', 'vacancies');
+        kSetSiteTitle('media', 'vacancies');
 
         return view('site.vacancies.index', [
             'vacancies' => app(ParishContentService::class)->openVacancies(),
@@ -22,7 +22,7 @@ class VacancyController extends Controller
     {
         abort_unless($vacancy->status->isActive(), 404);
 
-        kSetSiteTitle('parish-life', $vacancy->title);
+        kSetSiteTitle('media', $vacancy->title);
 
         return view('site.vacancies.show', ['vacancy' => $vacancy]);
     }

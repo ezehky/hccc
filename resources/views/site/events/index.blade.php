@@ -1,6 +1,6 @@
 <x-layouts.site>
 <div>
-    <x-parish.page-intro :eyebrow="__('Parish Life')" :title="__('Events & activities')" :crumbs="[__('Parish Life') => route('parish-life')]">
+    <x-parish.page-intro :eyebrow="__('Media')" :title="__('Events')">
         <x-slot:actions>
             <flux:button :href="route('calendar')" icon="calendar">{{ __('Calendar view') }}</flux:button>
         </x-slot:actions>

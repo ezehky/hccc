@@ -108,9 +108,14 @@ Route::get('/catechist-office', [Site\OfficeController::class, 'catechist'])->na
 Route::get('/parish-office', [Site\OfficeController::class, 'parish'])->name('parish-office');
 Route::livewire('/appointments/book', 'pages::site.offices.book')->name('appointments.book');
 
-Route::get('/gallery', [Site\GalleryController::class, 'index'])->name('gallery');
+// Activities: the media team's posts, photos and videos together. The old
+// Gallery and Videos pages are answered by it; a public library folder still
+// opens on its own, because parish history milestones link to theirs.
+Route::get('/activities', [Site\MediaPostController::class, 'index'])->name('activities');
+Route::get('/activities/{mediaPost:slug}', [Site\MediaPostController::class, 'show'])->name('activities.show');
+Route::redirect('/gallery', '/activities', 301)->name('gallery');
 Route::get('/gallery/{folder}', [Site\GalleryController::class, 'show'])->name('gallery.show');
-Route::get('/videos', [Site\GalleryController::class, 'videos'])->name('videos');
+Route::get('/videos', fn () => redirect()->route('activities', ['show' => 'videos'], 301))->name('videos');
 
 Route::get('/contact', [Site\PageController::class, 'contact'])->name('contact');
 Route::get('/faq', [Site\PageController::class, 'faq'])->name('faq');

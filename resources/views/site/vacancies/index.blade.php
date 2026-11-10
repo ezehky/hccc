@@ -1,6 +1,6 @@
 <x-layouts.site>
 <div>
-    <x-parish.page-intro :eyebrow="__('Parish Life')" :title="__('Vacancies')" :crumbs="[__('Parish Life') => route('parish-life')]" />
+    <x-parish.page-intro :eyebrow="__('Media')" :title="__('Vacancies')" />
 
     <div class="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
         @if ($vacancies->isEmpty())

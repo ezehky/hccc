@@ -215,7 +215,7 @@ new class extends Component
         </div>
     </div>
 
-    <div class="flex justify-end">
+    <x-util.floating-actions>
         <x-dashboard.gate.button
             :gate="$pageGate"
             :level="$gateModify"
@@ -225,5 +225,5 @@ new class extends Component
         >
             Save preferences
         </x-dashboard.gate.button>
-    </div>
+    </x-util.floating-actions>
 </form>

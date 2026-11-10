@@ -167,9 +167,11 @@ new class extends Component
                 <x-parish.image-pick key="saint_image" :value="$form['saint_image'] ?? null" :label="__('Saint image')" />
                 <flux:switch wire:model="form.status" :label="__('Published')" />
             </flux:card>
-
-            <x-dashboard.gate.button :gate="$pageGate" :level="$liturgicalDay ? $gateModify : $gateCreate" type="submit" variant="primary" class="w-full">{{ __('Save day') }}</x-dashboard.gate.button>
         </div>
+
+        <x-util.floating-actions class="lg:col-span-2">
+            <x-dashboard.gate.button :gate="$pageGate" :level="$liturgicalDay ? $gateModify : $gateCreate" type="submit" variant="primary">{{ __('Save day') }}</x-dashboard.gate.button>
+        </x-util.floating-actions>
     </form>
 
     <livewire:livewire.library.image-picker />

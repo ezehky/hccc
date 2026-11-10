@@ -24,7 +24,7 @@ class HarvestController extends Controller
             ? HarvestYear::query()->active()->where('year', $harvestYear)->firstOrFail()
             : $service->current();
 
-        kSetSiteTitle('parish-life', $harvest ? 'harvest-'.$harvest->year : 'harvest');
+        kSetSiteTitle('parish', $harvest ? 'harvest-'.$harvest->year : 'harvest');
 
         return view('site.harvest.year', [
             'harvest' => $harvest,
@@ -38,7 +38,7 @@ class HarvestController extends Controller
 
     public function archive(): View
     {
-        kSetSiteTitle('parish-life', 'harvest-archive');
+        kSetSiteTitle('parish', 'harvest-archive');
 
         return view('site.harvest.archive', [
             'years' => HarvestYear::query()->active()->orderByDesc('year')->get(),
@@ -50,7 +50,7 @@ class HarvestController extends Controller
         $harvest = HarvestYear::query()->active()->where('year', $harvestYear)->firstOrFail();
         $activity = $harvest->activities()->where('slug', $slug)->with('society', 'zone', 'video')->firstOrFail();
 
-        kSetSiteTitle('parish-life', $activity->title);
+        kSetSiteTitle('parish', $activity->title);
 
         return view('site.harvest.activity', [
             'harvest' => $harvest,

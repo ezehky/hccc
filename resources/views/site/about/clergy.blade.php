@@ -1,9 +1,9 @@
 <x-layouts.site>
 <div>
     <x-parish.page-intro
-        :eyebrow="__('About')"
+        :eyebrow="__('Parish')"
         :title="$group === 'past' ? __('Past priests & local ordinaries') : __('Clergy & leadership')"
-        :crumbs="[__('About') => route('about')]"
+        :crumbs="[__('Parish') => route('about')]"
     >
         {{ $group === 'past' ? __('Those who have served the parish and the local Church, with their tenures.') : __('The priests serving Holy Cross today.') }}
         <x-slot:actions>

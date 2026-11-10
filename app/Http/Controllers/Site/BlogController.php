@@ -20,7 +20,7 @@ class BlogController extends Controller
      */
     public function index(Request $request): View
     {
-        kSetSiteTitle('blog');
+        kSetSiteTitle('news');
 
         $search = trim((string) $request->query('search', ''));
         $category = $request->query('category') ? (string) $request->query('category') : null;

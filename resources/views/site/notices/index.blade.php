@@ -1,6 +1,6 @@
 <x-layouts.site>
 <div>
-    <x-parish.page-intro :eyebrow="__('Parish Life')" :title="__('Announcements')" :crumbs="[__('Parish Life') => route('parish-life')]">
+    <x-parish.page-intro :eyebrow="__('Media')" :title="__('Announcements')">
         {{ __('Parish notices and approved announcements from our societies.') }}
     </x-parish.page-intro>
 

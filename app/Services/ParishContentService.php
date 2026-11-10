@@ -8,12 +8,13 @@ use App\Enums\PrayerCategoryEnum;
 use App\Enums\StatusActivity;
 use App\Enums\StatusDefault;
 use App\Enums\TeachingCategoryEnum;
-use App\Enums\UserTypeEnum;
 use App\Models\Clergy;
+use App\Models\Image;
 use App\Models\ImageFolder;
 use App\Models\KnighthoodBann;
 use App\Models\LiturgicalDay;
 use App\Models\MarriageBann;
+use App\Models\MediaPost;
 use App\Models\Notice;
 use App\Models\ParishEvent;
 use App\Models\Post;
@@ -23,6 +24,7 @@ use App\Models\Society;
 use App\Models\Teaching;
 use App\Models\Vacancy;
 use App\Models\Video;
+use App\Models\VideoUsage;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -273,17 +275,82 @@ class ParishContentService
             ->latest('id');
     }
 
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // MEDIA POSTS - the Activities page
+
     /**
-     * Public videos added by admin accounts - the parish's own. Members have no
-     * video library, and anything one added before that changed stays off the site.
+     * Published media posts, newest occasion first, optionally narrowed to one
+     * subject or to the posts that carry a video.
      */
-    public function videos(): Builder
+    public function mediaPosts(?string $subject = null, bool $withVideos = false): Builder
     {
-        return Video::query()
-            ->whereHas('user', fn (Builder $query) => $query->where('user_type', UserTypeEnum::ADMIN))
-            ->where('visibility', MediaVisibilityEnum::PUBLIC)
-            ->where('status', StatusDefault::ACTIVE)
-            ->latest('id');
+        return MediaPost::query()
+            ->active()
+            ->when(filled($subject), fn ($query) => $query->where('subject', $subject))
+            ->when($withVideos, fn ($query) => $query->whereIn('id', VideoUsage::query()
+                ->where('usable_type', (new MediaPost)->getMorphClass())
+                ->where('field', 'videos')
+                ->select('usable_id')))
+            ->newestFirst();
+    }
+
+    /**
+     * Every subject used so far, for the public filter and the editor's
+     * suggestions. Published only, unless the editor asks for all of them.
+     *
+     * @return Collection<int, string>
+     */
+    public function mediaSubjects(bool $publishedOnly = true): Collection
+    {
+        return MediaPost::query()
+            ->when($publishedOnly, fn ($query) => $query->active())
+            ->whereNotNull('subject')
+            ->distinct()
+            ->orderBy('subject')
+            ->pluck('subject');
+    }
+
+    /**
+     * The picture a post's card shows: the chosen cover, else the first photo,
+     * else the first video's thumbnail. Null only for a post with nothing in it.
+     */
+    public function mediaPostCover(MediaPost $post): ?string
+    {
+        if ($post->image) {
+            return $post->imageUrl();
+        }
+
+        return $this->mediaPostPhotos($post)->first()?->url()
+            ?? $this->mediaPostVideos($post)->first()?->thumbnailUrl();
+    }
+
+    /**
+     * A post's photos, in the order they were picked. Visibility is not
+     * checked: picking a photo into a published post is what publishes it.
+     *
+     * @return Collection<int, Image>
+     */
+    public function mediaPostPhotos(MediaPost $post): Collection
+    {
+        $ids = app(ImageLibraryService::class)->usedImageIds($post, 'photos');
+
+        return Image::query()->whereKey($ids)->active()->get()
+            ->sortBy(fn (Image $image) => array_search($image->id, $ids, true))
+            ->values();
+    }
+
+    /**
+     * A post's videos, in the order they were picked. See mediaPostPhotos().
+     *
+     * @return Collection<int, Video>
+     */
+    public function mediaPostVideos(MediaPost $post): Collection
+    {
+        $ids = app(VideoLibraryService::class)->usedVideoIds($post, 'videos');
+
+        return Video::query()->whereKey($ids)->active()->get()
+            ->sortBy(fn (Video $video) => array_search($video->id, $ids, true))
+            ->values();
     }
 
     public function isEventLive(ParishEvent $event): bool
@@ -326,6 +393,9 @@ class ParishContentService
             __('Learn the faith') => Teaching::query()->active()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('summary', 'like', $like))
                 ->limit(8)->get()
                 ->map(fn (Teaching $teaching) => ['title' => $teaching->title, 'url' => route('teachings.show', $teaching), 'excerpt' => $teaching->summary]),
+            __('Activities') => $this->mediaPosts()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('subject', 'like', $like))
+                ->limit(8)->get()
+                ->map(fn (MediaPost $post) => ['title' => $post->title, 'url' => route('activities.show', $post), 'excerpt' => $post->subject]),
             __('Projects') => Project::query()->active()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('summary', 'like', $like))
                 ->limit(8)->get()
                 ->map(fn (Project $project) => ['title' => $project->title, 'url' => route('projects.show', $project), 'excerpt' => $project->summary]),
