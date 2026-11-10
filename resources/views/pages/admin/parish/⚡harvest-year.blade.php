@@ -76,7 +76,7 @@ new class extends Component
     public function options(): array
     {
         return [
-            'societies' => Society::query()->orderBy('name')->get(['id', 'name']),
+            'societies' => Society::query()->societiesOnly()->orderBy('name')->get(['id', 'name']),
             'zones' => Zone::query()->inFlowOrder()->get(['id', 'name']),
         ];
     }
@@ -166,7 +166,7 @@ new class extends Component
             'assessDue' => ['nullable', 'date'],
         ], [], ['assessId' => $this->assessSubject, 'assessAmount' => 'amount']);
 
-        $subject = $this->assessSubject === 'zone' ? Zone::query()->findOrFail($this->assessId) : Society::query()->findOrFail($this->assessId);
+        $subject = $this->assessSubject === 'zone' ? Zone::query()->findOrFail($this->assessId) : Society::query()->societiesOnly()->findOrFail($this->assessId);
 
         $assessment = LevyAssessment::query()->updateOrCreate(
             ['harvest_year_id' => $this->harvest->id, 'assessable_type' => $subject->getMorphClass(), 'assessable_id' => $subject->id],

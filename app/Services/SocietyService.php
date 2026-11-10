@@ -333,6 +333,12 @@ class SocietyService
      */
     public function addMember(Society $society, User $person, User $by, ?string $joinedOn = null, bool $quiet = false): SocietyMember|string
     {
+        // A zone's roll is whoever lives in it. Adding somebody is moving them
+        // into the zone, and ZoneService moves their roll rows to match.
+        if ($society->isZone()) {
+            return app(ZoneService::class)->moveResident($person, $society->zone_id, $by, $quiet);
+        }
+
         $member = SocietyMember::query()->firstOrNew(['society_id' => $society->id, 'user_id' => $person->id]);
 
         if ($member->exists && $member->membership_status->isOnRoll()) {
@@ -375,6 +381,26 @@ class SocietyService
             return 'A member cannot move to the society they are leaving.';
         }
 
+        // Leaving a zone's roll is leaving the zone: to the zone they moved to,
+        // or to none. The person's zone is changed and the rows follow it.
+        if ($member->society?->isZone() && $status->isNonMember()) {
+            $toZone = $movedToSocietyId ? Society::query()->zonesOnly()->whereKey($movedToSocietyId)->value('zone_id') : null;
+
+            $outcome = app(ZoneService::class)->moveResident($member->user, $toZone, $by, quiet: true);
+
+            if (\is_string($outcome)) {
+                return $outcome;
+            }
+
+            if ($note) {
+                $member->refresh()->forceFill(['status_note' => $note])->save();
+            }
+
+            $this->log(ActivityActionEnum::UPDATE, "{$member->user?->name} left {$member->society->name}".($note ? " - {$note}" : ''), $member);
+
+            return null;
+        }
+
         return DB::transaction(function () use ($member, $status, $by, $movedToSocietyId, $note) {
             $member->membership_status = $status;
             $member->status_note = $note ?: null;
@@ -401,11 +427,14 @@ class SocietyService
      *
      * @return array<string, array<int, mixed>>
      */
-    public function formRules(): array
+    public function formRules(bool $zone = false): array
     {
         return [
             'name' => ['required', 'string', 'max:190'],
-            'society_group' => ['required', Rule::enum(SocietyGroupEnum::class)],
+            // A zone's society is always filed under ZONE, and nothing else may be.
+            'society_group' => $zone
+                ? ['required', Rule::in([SocietyGroupEnum::ZONE->value])]
+                : ['required', Rule::enum(SocietyGroupEnum::class)->only(SocietyGroupEnum::selectable())],
             'summary' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:10000'],
             'meeting_schedule' => ['nullable', 'string', 'max:255'],
@@ -479,6 +508,7 @@ class SocietyService
     public function spreadsheetRows(): Collection
     {
         return Society::query()
+            ->societiesOnly()
             ->withCount(['members as roll_count' => fn ($query) => $query->onRoll()])
             ->inFlowOrder()
             ->orderBy('name')
@@ -516,7 +546,7 @@ class SocietyService
 
         $groupCell = $row['category'] ?? $row['society_group'] ?? null;
         $group = SocietyGroupEnum::fromCell($groupCell);
-        if (filled($groupCell) && ! $group) {
+        if ((filled($groupCell) && ! $group) || $group?->isZone()) {
             throw new \RuntimeException('"'.trim((string) $groupCell).'" is not a society category.');
         }
 
@@ -525,7 +555,7 @@ class SocietyService
             throw new \RuntimeException('The status must be Active or Inactive.');
         }
 
-        $society = Society::query()->whereRaw('lower(name) = ?', [mb_strtolower($name)])->first()
+        $society = Society::query()->societiesOnly()->whereRaw('lower(name) = ?', [mb_strtolower($name)])->first()
             ?? new Society([
                 'name' => $name,
                 'society_group' => SocietyGroupEnum::SOCIETY,

@@ -14,6 +14,7 @@ use App\Models\SocietyOfficer;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Services\MemberService;
+use App\Services\ZoneService;
 
 /**
  * Two dozen invented parishioners: men in the CMO, women in the CWO, the youth
@@ -109,6 +110,54 @@ class DemoMemberSeeder extends DemoContentSeeder
                     'appointed_by' => $admin?->id,
                 ],
             );
+        }
+
+        $this->seedZones();
+    }
+
+    /**
+     * Four zones get a name and an executive drawn from the people who live
+     * there. The rest stay numbers, to show both on the site.
+     */
+    protected function seedZones(): void
+    {
+        $admin = $this->admin();
+        $service = app(ZoneService::class);
+
+        $zones = [
+            1 => ["St. Peter's", [['chinedu.okeke', SocietyOfficerEnum::PRESIDENT], ['ngozi.okafor', SocietyOfficerEnum::SECRETARY]]],
+            2 => ["St. Paul's", [['emeka.nwosu', SocietyOfficerEnum::PRESIDENT], ['adaeze.nnamdi', SocietyOfficerEnum::SECRETARY]]],
+            3 => ['Holy Family', [['oluwaseun.adeyemi', SocietyOfficerEnum::PRESIDENT], ['funmilayo.ajayi', SocietyOfficerEnum::SECRETARY]]],
+            4 => ["St. Michael's", [['ifeanyi.eze', SocietyOfficerEnum::PRESIDENT], ['david.okoro', SocietyOfficerEnum::SECRETARY]]],
+        ];
+
+        foreach ($zones as $number => [$name, $officers]) {
+            if (! $zone = $this->zone($number)) {
+                continue;
+            }
+
+            $zone->display_name = $name;
+            $zone->save();
+            $society = $service->syncSociety($zone);
+            $society->summary ??= "The families of {$name} zone, meeting monthly for prayer and fellowship.";
+            $society->meeting_schedule ??= 'Last Sunday of the month, 4pm, at a member\'s home';
+            $society->save();
+
+            foreach ($officers as [$handle, $role]) {
+                if (! $user = $this->member($handle)) {
+                    continue;
+                }
+
+                SocietyOfficer::query()->updateOrCreate(
+                    ['society_id' => $society->id, 'user_id' => $user->id, 'officer_role' => $role],
+                    [
+                        'starts_on' => $this->today()->subYear()->startOfYear(),
+                        'ends_on' => null,
+                        'can_manage_members' => true,
+                        'appointed_by' => $admin?->id,
+                    ],
+                );
+            }
         }
     }
 

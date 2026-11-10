@@ -9,7 +9,7 @@
             <flux:input name="search" :value="$search" icon="magnifying-glass" :placeholder="__('e.g. Catholic Women Organisation')" :aria-label="__('Search societies')" />
             <flux:select name="group" :aria-label="__('Category')" onchange="this.form.requestSubmit()">
                 <flux:select.option value="">{{ __('All categories') }}</flux:select.option>
-                @foreach (\App\Enums\SocietyGroupEnum::cases() as $case)
+                @foreach (\App\Enums\SocietyGroupEnum::selectable() as $case)
                     <flux:select.option :value="$case->value" :selected="$group === $case->value">{{ $case->label() }}</flux:select.option>
                 @endforeach
             </flux:select>

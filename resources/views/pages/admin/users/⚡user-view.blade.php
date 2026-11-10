@@ -214,7 +214,7 @@ new class extends Component
     #[Computed]
     public function zones(): Collection
     {
-        return Zone::query()->active()->inFlowOrder()->get(['id', 'name']);
+        return Zone::query()->active()->inFlowOrder()->get(['id', 'name', 'display_name']);
     }
 
     #[Computed]
@@ -537,7 +537,7 @@ new class extends Component
                         <div>{{ $user->email ?: 'No email address' }}</div>
                         <div>{{ $user->phoneInternational() ?: 'No phone number' }}</div>
                         <div>
-                            {{ $user->vocation->label() }}@if ($user->zone) · {{ $user->zone->name }}@endif
+                            {{ $user->vocation->label() }}@if ($user->zone) · {{ $user->zone->label() }}@endif
                             @if ($user->sent_forth_at) · Sent forth{{ $user->sent_forth_to ? ' to '.$user->sent_forth_to : '' }}@endif
                         </div>
                     </div>
@@ -916,7 +916,7 @@ new class extends Component
                 <flux:select label="Zone" wire:model="zone_id">
                     <flux:select.option value="">Not known</flux:select.option>
                     @foreach ($this->zones as $zone)
-                        <flux:select.option :value="$zone->id">{{ $zone->name }}</flux:select.option>
+                        <flux:select.option :value="$zone->id">{{ $zone->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
             </div>

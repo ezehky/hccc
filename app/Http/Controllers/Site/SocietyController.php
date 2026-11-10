@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Models\Society;
 use App\Services\ParishContentService;
+use App\Services\ZoneService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -31,11 +33,43 @@ class SocietyController extends Controller
         ]);
     }
 
-    public function show(Society $society): View
+    public function show(Society $society): View|RedirectResponse
     {
         abort_unless($society->status->isActive(), 404);
 
-        kSetSiteTitle('parish', 'societies', $society->name);
+        if ($society->isZone()) {
+            return redirect()->route('zones.show', $society, 301);
+        }
+
+        return $this->page($society);
+    }
+
+    /**
+     * The published zones. Named zones show their name; the number stays on the
+     * card for anybody who knows the zone by it.
+     */
+    public function zones(): View
+    {
+        kSetSiteTitle('parish', 'zones');
+
+        return view('site.zones.index', [
+            'zones' => app(ZoneService::class)->publicZones()->load('zone:id,name,display_name'),
+        ]);
+    }
+
+    public function zone(Society $society): View
+    {
+        abort_unless($society->isZone() && $society->status->isActive(), 404);
+
+        return $this->page($society->load('zone:id,name,display_name'));
+    }
+
+    /**
+     * One society's or one zone's public page - the same page for both.
+     */
+    private function page(Society $society): View
+    {
+        kSetSiteTitle('parish', $society->isZone() ? 'zones' : 'societies', $society->name);
 
         $service = app(ParishContentService::class);
 

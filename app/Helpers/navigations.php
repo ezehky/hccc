@@ -2,6 +2,7 @@
 
 use App\Enums\CategoryGroupEnum;
 use App\Services\AccountDataExportService;
+use App\Services\ZoneService;
 
 /**
  * Get page navigation links for a given key.
@@ -401,6 +402,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     'history' => ['label' => 'Parish history', 'link' => route('about.history')],
                     'clergy' => ['label' => 'Clergy', 'link' => route('about.clergy')],
                     'societies' => ['label' => 'Societies', 'link' => route('societies')],
+                    'zones' => ['label' => 'Zones', 'link' => route('zones'), 'check' => app(ZoneService::class)->hasPublicZones()],
                     'find-me' => ['label' => 'Find a parishioner', 'link' => route('find-me')],
                     'parish-office' => ['label' => 'Parish office', 'link' => route('parish-office')],
                     'catechist' => ['label' => 'Catechist office', 'link' => route('catechist-office')],

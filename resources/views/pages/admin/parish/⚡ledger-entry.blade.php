@@ -52,7 +52,7 @@ new class extends Component
     public function options(): array
     {
         return [
-            'societies' => Society::query()->orderBy('name')->get(['id', 'name']),
+            'societies' => Society::query()->societiesOnly()->orderBy('name')->get(['id', 'name']),
             'zones' => Zone::query()->inFlowOrder()->get(['id', 'name']),
             'years' => HarvestYear::query()->orderByDesc('year')->get(['id', 'year']),
             'projects' => Project::query()->orderBy('title')->get(['id', 'title']),

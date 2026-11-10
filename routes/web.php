@@ -106,6 +106,10 @@ Route::get('/vacancies/{vacancy:slug}', [Site\VacancyController::class, 'show'])
 
 Route::get('/societies', [Site\SocietyController::class, 'index'])->name('societies');
 Route::get('/societies/{society:slug}', [Site\SocietyController::class, 'show'])->name('societies.show');
+// A zone's page is its society's page under its own address. A parish with no
+// zones published has no Zones link, and the list is empty rather than missing.
+Route::get('/zones', [Site\SocietyController::class, 'zones'])->name('zones');
+Route::get('/zones/{society:slug}', [Site\SocietyController::class, 'zone'])->name('zones.show');
 
 // Find Me: only parishioners who turned it on from their profile, and only
 // what each of them ticked.

@@ -9,6 +9,7 @@ use App\Enums\VocationEnum;
 use App\Services\MemberService;
 use App\Services\PolicyContentService;
 use App\Services\RoleService;
+use App\Services\ZoneService;
 use App\Traits\WithDynamicModelFormatting;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -58,6 +59,14 @@ class User extends Authenticatable implements HasLocalePreference, HasPasskeys
      */
     protected static function booted(): void
     {
+        // A change of zone moves the person between the zone rolls. Read on
+        // saved, while the original is still the zone they were in.
+        static::saved(function (User $user) {
+            if ($user->isDirty('zone_id')) {
+                app(ZoneService::class)->syncRoll($user, $user->getOriginal('zone_id'), $user->zone_id);
+            }
+        });
+
         static::saving(function (User $user) {
             if (blank($user->member_number) && $user->status !== StatusUser::NEWSLETTER_SUBSCRIBER) {
                 $user->member_number = app(MemberService::class)->nextMemberNumber();

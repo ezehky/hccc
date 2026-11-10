@@ -78,7 +78,7 @@ new class extends Component
     #[Computed]
     public function societies(): Collection
     {
-        return Society::query()->active()->orderBy('name')->get(['id', 'name']);
+        return Society::query()->societiesOnly()->active()->orderBy('name')->get(['id', 'name']);
     }
 
     #[Computed]

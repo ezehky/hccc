@@ -6,6 +6,11 @@ use App\Traits\WithEnumHelpers;
 
 /**
  * How the parish groups its societies on the public directory.
+ *
+ * ZONE is not a kind of society somebody picks. It marks the society row that
+ * carries a zone's executive, roll, notices and accounts - see
+ * societies.zone_id - and only ZoneService writes it. selectable() is the
+ * list for a picker.
  */
 enum SocietyGroupEnum: string
 {
@@ -16,6 +21,22 @@ enum SocietyGroupEnum: string
     case APOSTOLATE = 'apostolate';
     case MINISTRY = 'ministry';
     case YOUTH = 'youth';
+    case ZONE = 'zone';
+
+    /**
+     * The groups an administrator can file a society under.
+     *
+     * @return array<int, self>
+     */
+    public static function selectable(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $case) => $case !== self::ZONE));
+    }
+
+    public function isZone(): bool
+    {
+        return $this === self::ZONE;
+    }
 
     public function isSociety(): bool
     {
@@ -50,6 +71,7 @@ enum SocietyGroupEnum: string
             self::APOSTOLATE => 'green',
             self::MINISTRY => 'amber',
             self::YOUTH => 'sky',
+            self::ZONE => 'lime',
         };
     }
 }

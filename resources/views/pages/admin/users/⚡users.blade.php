@@ -167,7 +167,7 @@ new class extends Component
     #[Computed]
     public function societyOptions(): array
     {
-        return Society::query()->inFlowOrder()->orderBy('name')->pluck('name', 'id')->all();
+        return Society::query()->societiesOnly()->inFlowOrder()->orderBy('name')->pluck('name', 'id')->all();
     }
 
     /**
@@ -176,7 +176,7 @@ new class extends Component
     #[Computed]
     public function zoneOptions(): array
     {
-        return Zone::query()->inFlowOrder()->pluck('name', 'id')->all();
+        return Zone::query()->inFlowOrder()->get()->mapWithKeys(fn (Zone $zone) => [$zone->id => $zone->label()])->all();
     }
 
     #[Computed]

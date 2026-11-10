@@ -66,7 +66,7 @@ new class extends Component
     public function options(): array
     {
         return [
-            'societies' => Society::query()->orderBy('name')->get(['id', 'name']),
+            'societies' => Society::query()->societiesOnly()->orderBy('name')->get(['id', 'name']),
             'zones' => Zone::query()->inFlowOrder()->get(['id', 'name']),
             'albums' => ImageFolder::query()->whereNull('user_id')->orderBy('name')->get(['id', 'name']),
             'videos' => Video::query()->latest('id')->limit(100)->get(['id', 'title']),

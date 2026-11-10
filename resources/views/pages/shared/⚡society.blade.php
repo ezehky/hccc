@@ -83,7 +83,8 @@ new class extends Component
     public function mount(?Society $record = null): void
     {
         if ($record?->exists) {
-            kPageGate('societies.societies-list');
+            // A zone's roll and executive sit behind the zones gate.
+            kPageGate($record->isZone() ? 'societies.zones' : 'societies.societies-list');
 
             $this->asParish = true;
             $this->society = $record->id;
@@ -121,7 +122,8 @@ new class extends Component
     public function active(): Society
     {
         if ($this->asParish) {
-            abort_unless(auth()->user()->isAdmin() && kGate('societies.societies-list'), 404);
+            $society = Society::query()->findOrFail($this->society);
+            abort_unless(auth()->user()->isAdmin() && kGate($society->isZone() ? 'societies.zones' : 'societies.societies-list'), 404);
         } else {
             app(SocietyService::class)->authorize(auth()->user(), (int) $this->society);
         }
@@ -211,7 +213,10 @@ new class extends Component
     #[Computed]
     public function otherSocieties(): Collection
     {
-        return Society::query()->active()->whereKeyNot($this->society)->orderBy('name')->get(['id', 'name']);
+        // A zone member moves on to another zone, a society member to another society.
+        return Society::query()->active()->whereKeyNot($this->society)
+            ->when($this->active->isZone(), fn ($query) => $query->zonesOnly(), fn ($query) => $query->societiesOnly())
+            ->orderBy('name')->get(['id', 'name']);
     }
 
     public function updatedSociety(): void
@@ -433,7 +438,11 @@ new class extends Component
             <flux:text class="mt-1">{{ __('The roll and the executive. Contact details are private to the officers trusted with the roster.') }}</flux:text>
         </div>
         @if ($asParish)
-            <flux:button :href="route('admin.parish.societies')" variant="ghost" icon="arrow-left" wire:navigate>{{ __('Back to societies') }}</flux:button>
+            @if ($this->active->isZone())
+                <flux:button :href="route('admin.parish.zones')" variant="ghost" icon="arrow-left" wire:navigate>{{ __('Back to zones') }}</flux:button>
+            @else
+                <flux:button :href="route('admin.parish.societies')" variant="ghost" icon="arrow-left" wire:navigate>{{ __('Back to societies') }}</flux:button>
+            @endif
         @elseif ($this->societies->count() > 1)
             <div class="w-full max-w-xs">
                 <flux:select wire:model.live="society" :label="__('Society')">
@@ -614,9 +623,16 @@ new class extends Component
     <flux:modal name="addMemberModal" class="md:w-xl">
         <form wire:submit="addMember" class="space-y-4">
             <flux:heading size="lg">{{ __('Add a member to :society', ['society' => $this->active->name]) }}</flux:heading>
+            @if ($this->active->isZone())
+                <flux:callout icon="information-circle" variant="secondary">
+                    <flux:callout.text>{{ __('A person lives in one zone. Adding them here moves them out of the zone they are in now.') }}</flux:callout.text>
+                </flux:callout>
+            @endif
             <livewire:livewire.person-picker slot="member" wire:key="picker-member-{{ $society }}" />
             <flux:error name="newMemberId" />
-            <flux:input type="date" wire:model="joinedOn" :max="kParishNow()->toDateString()" :label="__('Joined on')" />
+            @unless ($this->active->isZone())
+                <flux:input type="date" wire:model="joinedOn" :max="kParishNow()->toDateString()" :label="__('Joined on')" />
+            @endunless
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="primary">{{ __('Add member') }}</flux:button>

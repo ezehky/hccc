@@ -3,6 +3,7 @@
 use App\Enums\SocietyGroupEnum;
 use App\Models\Society;
 use App\Services\SocietyService;
+use App\Services\ZoneService;
 use App\Traits\WithRecordEditor;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Component;
@@ -11,6 +12,10 @@ use Livewire\Component;
  * Add or edit one society's directory entry - what the public page says about
  * it. The roll and the executive are not here: they are on the society's own
  * members screen, see pages::shared.society.
+ *
+ * Opened on a zone's society it is the zone's profile page: the category is
+ * fixed, the name is the zone's public name, and saving copies the name and
+ * status back onto the zone. A zone is only ever made from the Zones list.
  */
 new class extends Component
 {
@@ -20,9 +25,16 @@ new class extends Component
 
     public function mount(): void
     {
-        $this->loadEditor('societies.societies-list', $this->society);
+        $isZone = (bool) $this->society?->isZone();
 
-        kSetSiteTitle('societies', 'societies-list', $this->society ? 'edit' : 'new');
+        $this->loadEditor($isZone ? 'societies.zones' : 'societies.societies-list', $this->society);
+
+        kSetSiteTitle('societies', $isZone ? 'zones' : 'societies-list', $this->society ? 'edit' : 'new');
+    }
+
+    public function isZone(): bool
+    {
+        return (bool) $this->society?->isZone();
     }
 
     protected function editorModel(): string
@@ -50,7 +62,7 @@ new class extends Component
 
     protected function editorRules(): array
     {
-        return app(SocietyService::class)->formRules();
+        return app(SocietyService::class)->formRules(zone: $this->isZone());
     }
 
     protected function editorBeforeSave(Model $record, bool $creating): void
@@ -60,26 +72,45 @@ new class extends Component
         $record->slug = $service->slugFor($record);
         $record->description = $service->descriptionHtml($record->description);
     }
+
+    protected function editorAfterSave(Model $record, bool $creating): void
+    {
+        if ($record instanceof Society && $record->isZone()) {
+            app(ZoneService::class)->syncZoneFrom($record->load('zone'));
+        }
+    }
 };
 ?>
 
 <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <flux:heading level="1" size="xl">{{ $society ? __('Edit society') : __('Add society') }}</flux:heading>
-        <flux:button :href="route('admin.parish.societies')" variant="ghost" icon="arrow-left" wire:navigate>{{ __('Back to societies') }}</flux:button>
+        @if ($this->isZone())
+            <div>
+                <flux:heading level="1" size="xl">{{ __('Zone page') }}</flux:heading>
+                <flux:text class="mt-1">{{ $society->zone?->name }}</flux:text>
+            </div>
+            <flux:button :href="route('admin.parish.zones')" variant="ghost" icon="arrow-left" wire:navigate>{{ __('Back to zones') }}</flux:button>
+        @else
+            <flux:heading level="1" size="xl">{{ $society ? __('Edit society') : __('Add society') }}</flux:heading>
+            <flux:button :href="route('admin.parish.societies')" variant="ghost" icon="arrow-left" wire:navigate>{{ __('Back to societies') }}</flux:button>
+        @endif
     </div>
 
     <form wire:submit="save" class="space-y-6">
         <flux:card class="space-y-4">
-            <flux:heading size="sm">{{ __('The society') }}</flux:heading>
-            <div class="grid gap-4 sm:grid-cols-2">
-                <flux:input wire:model="form.name" :label="__('Name')" badge="required" :placeholder="__('e.g. Catholic Women Organisation')" />
-                <flux:select wire:model="form.society_group" :label="__('Category')">
-                    @foreach (SocietyGroupEnum::cases() as $case)
-                        <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
-                    @endforeach
-                </flux:select>
-            </div>
+            <flux:heading size="sm">{{ $this->isZone() ? __('The zone') : __('The society') }}</flux:heading>
+            @if ($this->isZone())
+                <flux:input wire:model="form.name" :label="__('Name shown on the site')" badge="required" :placeholder="__('e.g. St. Peter\'s')" :description:trailing="__('Type the zone number to show the number. The number itself is changed on the Zones list.')" />
+            @else
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <flux:input wire:model="form.name" :label="__('Name')" badge="required" :placeholder="__('e.g. Catholic Women Organisation')" />
+                    <flux:select wire:model="form.society_group" :label="__('Category')">
+                        @foreach (SocietyGroupEnum::selectable() as $case)
+                            <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                </div>
+            @endif
             <flux:input wire:model="form.summary" :label="__('Summary')" :placeholder="__('e.g. Women of the parish in prayer and service')" :description="__('One line, shown on the directory card.')" />
             <x-form.rich-text wire:model="form.description" name="form.description" :label="__('Approved description')" :placeholder="__('e.g. Who the society is, what it does and when it was founded')" />
             <x-parish.image-pick key="image" :value="$form['image'] ?? null" :label="__('Picture')" />
@@ -100,7 +131,7 @@ new class extends Component
         </flux:card>
 
         <x-util.floating-actions>
-            <x-dashboard.gate.button :gate="$pageGate" :level="$society ? $gateModify : $gateCreate" type="submit" variant="primary">{{ __('Save society') }}</x-dashboard.gate.button>
+            <x-dashboard.gate.button :gate="$pageGate" :level="$society ? $gateModify : $gateCreate" type="submit" variant="primary">{{ $this->isZone() ? __('Save zone') : __('Save society') }}</x-dashboard.gate.button>
         </x-util.floating-actions>
     </form>
 

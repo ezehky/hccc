@@ -1,10 +1,14 @@
 <x-layouts.site>
 <div>
-    <x-parish.page-intro :eyebrow="$society->society_group->label()" :title="$society->name" :crumbs="[__('Societies') => route('societies')]">
+    <x-parish.page-intro
+        :eyebrow="$society->isZone() ? ($society->zone?->display_name ? $society->zone->name : __('Zone')) : $society->society_group->label()"
+        :title="$society->name"
+        :crumbs="$society->isZone() ? [__('Zones') => route('zones')] : [__('Societies') => route('societies')]"
+    >
         {{ $society->summary }}
         @if ($society->public_contact)
             <x-slot:actions>
-                <flux:button :href="route('contact')" variant="primary" icon="envelope">{{ __('Contact society') }}</flux:button>
+                <flux:button :href="route('contact')" variant="primary" icon="envelope">{{ $society->isZone() ? __('Contact zone') : __('Contact society') }}</flux:button>
             </x-slot:actions>
         @endif
     </x-parish.page-intro>

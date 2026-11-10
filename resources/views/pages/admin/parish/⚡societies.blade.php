@@ -37,7 +37,7 @@ new class extends Component
     #[Computed]
     public function societies(): Collection
     {
-        return Society::query()->withCount(['members as roll_count' => fn ($query) => $query->onRoll(), 'officers as officer_count' => fn ($query) => $query->current()])->inFlowOrder()->orderBy('name')->get();
+        return Society::query()->societiesOnly()->withCount(['members as roll_count' => fn ($query) => $query->onRoll(), 'officers as officer_count' => fn ($query) => $query->current()])->inFlowOrder()->orderBy('name')->get();
     }
 
     protected function editorModel(): string
