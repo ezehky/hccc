@@ -4,6 +4,8 @@ use App\Enums\ProjectStageEnum;
 use App\Models\ImageFolder;
 use App\Models\Project;
 use App\Models\Video;
+use App\Services\BlogService;
+use App\Services\MarkdownService;
 use App\Traits\WithRecordEditor;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
@@ -80,7 +82,8 @@ new class extends Component
 
     protected function editorFill(Model $record): array
     {
-        return [...$record->only(['title', 'summary', 'content', 'image', 'accepts_donations', 'show_progress', 'image_folder_id', 'video_id', 'flow_order']),
+        return [...$record->only(['title', 'summary', 'image', 'accepts_donations', 'show_progress', 'image_folder_id', 'video_id', 'flow_order']),
+            'content' => app(MarkdownService::class)->richHtml($record->content),
             'project_stage' => $record->project_stage->value,
             'target_amount' => $record->target_amount !== null ? (float) $record->target_amount : null,
             'status' => $record->status->isActive(),
@@ -90,6 +93,7 @@ new class extends Component
     protected function editorBeforeSave(Model $record, bool $creating): void
     {
         $record->slug = $record->slug ?: kSlug($record->title).'-'.substr(md5(uniqid()), 0, 5);
+        $record->content = filled($record->content) ? app(BlogService::class)->sanitize($record->content) : null;
         $record->currency = $record->currency ?: config('parish.currency', 'NGN');
     }
 };
@@ -107,7 +111,7 @@ new class extends Component
         <flux:card class="space-y-4">
             <flux:input wire:model="form.title" :label="__('Title')" badge="required" :placeholder="__('e.g. New parish hall')" />
             <flux:input wire:model="form.summary" :label="__('Summary')" :placeholder="__('One line on what the project is')" />
-            <x-form.markdown-field wire:model="form.content" :label="__('Description and updates')" rows="6" markdown />
+            <x-form.rich-text wire:model="form.content" :label="__('Description and updates')" :placeholder="__('e.g. What the project is, why it matters and how it is going')" />
             <x-parish.image-pick key="image" :value="$form['image'] ?? null" />
             <div class="grid gap-4 sm:grid-cols-3">
                 <flux:select wire:model="form.project_stage" :label="__('Stage')">

@@ -2,8 +2,10 @@
 
 use App\Enums\ActivityActionEnum;
 use App\Enums\GateAccessEnum;
+use App\Enums\StatusMembership;
 use App\Enums\StatusUser;
 use App\Enums\VocationEnum;
+use App\Models\HarvestCommitteeMember;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Models\Zone;
@@ -157,6 +159,49 @@ new class extends Component
     public function activityLogs(): Collection
     {
         return app(ActivityLogService::class)->getActivityLogsForUser($this->user, limit: 12);
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // PARISH LIFE
+
+    /**
+     * Every society the person is or was in, the ones on the roll first.
+     */
+    #[Computed]
+    public function memberships(): Collection
+    {
+        return $this->user->memberships()->with('society:id,name', 'movedTo:id,name')
+            ->get()
+            ->sortBy(fn ($membership) => [$membership->membership_status === StatusMembership::ACTIVE ? 0 : 1, $membership->society?->name])
+            ->values();
+    }
+
+    /**
+     * Offices held, running terms first, then the most recent past ones.
+     */
+    #[Computed]
+    public function offices(): Collection
+    {
+        return $this->user->societyOffices()->with('society:id,name')
+            ->orderByRaw('ends_on is not null')
+            ->orderByDesc('starts_on')
+            ->get();
+    }
+
+    #[Computed]
+    public function committeeSeats(): Collection
+    {
+        return HarvestCommitteeMember::query()->where('user_id', $this->user->id)
+            ->with('harvestYear:id,year')
+            ->get()
+            ->sortByDesc(fn ($seat) => $seat->harvestYear?->year)
+            ->values();
+    }
+
+    #[Computed]
+    public function recentBookings(): Collection
+    {
+        return $this->user->massBookings()->with('intentionType:id,name')->latest()->limit(5)->get();
     }
 
     /**
@@ -589,6 +634,91 @@ new class extends Component
 
     <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.7fr)]">
         <div class="space-y-6">
+            {{-- Parish life: the same for a member and an admin, since staff are
+                 parishioners too. --}}
+            <flux:card class="space-y-6">
+                <div>
+                    <flux:heading level="2" size="lg">{{ __('Parish life') }}</flux:heading>
+                    <flux:text class="mt-1 text-sm">{{ __('Societies, offices, the harvest committee and Mass bookings.') }}</flux:text>
+                </div>
+
+                <div class="grid gap-6 lg:grid-cols-2">
+                    <div>
+                        <p class="text-xs font-semibold tracking-wide text-slate-400 uppercase">{{ __('Societies') }}</p>
+                        <ul class="mt-3 space-y-2.5 text-sm">
+                            @forelse ($this->memberships as $membership)
+                                <li class="flex items-start justify-between gap-3" wire:key="membership-{{ $membership->id }}">
+                                    <div class="min-w-0">
+                                        @if ($membership->society)
+                                            <a href="{{ route('admin.parish.societies.members', $membership->society_id) }}" class="font-medium text-slate-900 hover:text-lime-600 dark:text-white" wire:navigate>{{ $membership->society->name }}</a>
+                                        @endif
+                                        <p class="text-xs text-slate-500">
+                                            @if ($membership->joined_on){{ __('Joined :date', ['date' => $membership->joined_on->format('M Y')]) }}@endif
+                                            @if ($membership->movedTo) · {{ __('moved to :society', ['society' => $membership->movedTo->name]) }}@endif
+                                        </p>
+                                    </div>
+                                    <x-parish.status :enum="$membership->membership_status" />
+                                </li>
+                            @empty
+                                <li class="text-slate-500">{{ __('Not in any society.') }}</li>
+                            @endforelse
+                        </ul>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold tracking-wide text-slate-400 uppercase">{{ __('Offices held') }}</p>
+                        <ul class="mt-3 space-y-2.5 text-sm">
+                            @forelse ($this->offices as $office)
+                                <li class="flex items-start justify-between gap-3" wire:key="office-{{ $office->id }}">
+                                    <div class="min-w-0">
+                                        <p class="font-medium text-slate-900 dark:text-white">{{ $office->officer_role->label() }}</p>
+                                        <p class="text-xs text-slate-500">{{ $office->society?->name }} · {{ $office->starts_on->format('Y') }}–{{ $office->ends_on?->format('Y') ?? __('now') }}</p>
+                                    </div>
+                                    @if ($office->ends_on === null || $office->ends_on->isFuture() || $office->ends_on->isToday())
+                                        <flux:badge size="sm" color="lime">{{ __('Current') }}</flux:badge>
+                                    @else
+                                        <flux:badge size="sm" color="zinc">{{ __('Past') }}</flux:badge>
+                                    @endif
+                                </li>
+                            @empty
+                                <li class="text-slate-500">{{ __('No office held.') }}</li>
+                            @endforelse
+                        </ul>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold tracking-wide text-slate-400 uppercase">{{ __('Harvest committee') }}</p>
+                        <ul class="mt-3 space-y-2.5 text-sm">
+                            @forelse ($this->committeeSeats as $seat)
+                                <li class="flex items-center justify-between gap-3" wire:key="seat-{{ $seat->id }}">
+                                    <span class="font-medium text-slate-900 dark:text-white">{{ $seat->committee_role->label() }}</span>
+                                    <span class="text-xs text-slate-500">{{ __('Harvest :year', ['year' => $seat->harvestYear?->year]) }}</span>
+                                </li>
+                            @empty
+                                <li class="text-slate-500">{{ __('Never on the committee.') }}</li>
+                            @endforelse
+                        </ul>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold tracking-wide text-slate-400 uppercase">{{ __('Recent Mass bookings') }}</p>
+                        <ul class="mt-3 space-y-2.5 text-sm">
+                            @forelse ($this->recentBookings as $booking)
+                                <li class="flex items-start justify-between gap-3" wire:key="booking-{{ $booking->id }}">
+                                    <div class="min-w-0">
+                                        <p class="font-medium text-slate-900 dark:text-white">{{ $booking->intentionType?->name }}</p>
+                                        <p class="text-xs text-slate-500">{{ $booking->reference }} · {{ $booking->createdAtHuman() }}</p>
+                                    </div>
+                                    <x-parish.status :enum="$booking->status" />
+                                </li>
+                            @empty
+                                <li class="text-slate-500">{{ __('No Mass booked.') }}</li>
+                            @endforelse
+                        </ul>
+                    </div>
+                </div>
+            </flux:card>
+
             {{-- Activity --}}
             <flux:card>
                 <div class="flex items-start justify-between gap-4">
@@ -629,8 +759,11 @@ new class extends Component
 
                 @php($details = [
                     'Gender' => $profile?->gender?->label(),
+                    'Phone' => $user->phoneInternational(),
+                    'Work' => $profile?->work,
                     'City' => $profile?->city,
                     'Postal code' => $profile?->postal_code,
+                    'In Find Me' => $profile?->directory_listed ? __('Listed') : __('Not listed'),
                 ])
 
                 <dl class="divide-y divide-slate-100 text-sm dark:divide-slate-800">

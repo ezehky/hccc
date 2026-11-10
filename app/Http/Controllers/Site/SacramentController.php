@@ -36,8 +36,8 @@ class SacramentController extends Controller
 
         return view('site.sacraments.show', [
             'page' => $page,
-            'requirements' => $markdown->toHtml($page->requirements),
-            'preparation' => $markdown->toHtml($page->preparation),
+            'requirements' => $markdown->richHtml($page->requirements),
+            'preparation' => $markdown->richHtml($page->preparation),
         ]);
     }
 

@@ -78,7 +78,7 @@ new class extends Component
     {
         return [
             'name' => $this->columnMaker('Admin', locked: true, sortable: true),
-            'email' => $this->columnMaker('Email'),
+            'member_number' => $this->columnMaker('Member no.', sortable: true),
             'phone_number' => $this->columnMaker('Phone'),
             'roles' => $this->columnMaker('Role'),
             'status' => $this->columnMaker('Status', sortable: true),
@@ -92,7 +92,7 @@ new class extends Component
         $query = User::query()
             ->admins()
             ->with('roles')
-            ->when($this->search !== '', fn (Builder $inner) => $inner->searchMacro(['name', 'email', 'phone_number'], $this->search))
+            ->when($this->search !== '', fn (Builder $inner) => $inner->searchMacro(['name', 'member_number', 'email', 'phone_number'], $this->search))
             ->when($this->accountStatus !== '', fn (Builder $inner) => $inner->where('status', $this->accountStatus))
             ->when($this->roleState === 'none', fn (Builder $inner) => $inner->withoutLiveRole())
             ->when($this->roleState !== '' && $this->roleState !== 'none',
@@ -403,7 +403,7 @@ new class extends Component
             <flux:input
                 class="sm:min-w-64"
                 wire:model.live.debounce.350ms="search"
-                placeholder="Search name, email or phone"
+                placeholder="Search name, member no., email or phone"
                 icon="magnifying-glass"
             />
             <flux:select wire:model.live="roleState">
@@ -462,7 +462,7 @@ new class extends Component
                             </div>
                         </x-table.cell>
 
-                        <x-table.cell column="email">{{ $item->email }}</x-table.cell>
+                        <x-table.cell column="member_number" class="tabular-nums"><x-util.copy :value="$item->member_number" :label="__('Copy member number')" /></x-table.cell>
                         <x-table.cell column="phone_number">{{ $item->phoneInternational() ?: '—' }}</x-table.cell>
 
                         <x-table.cell column="roles">

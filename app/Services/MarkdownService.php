@@ -17,6 +17,20 @@ use Illuminate\Support\Str;
 class MarkdownService
 {
     /**
+     * A field that moved from the markdown box to the rich-text editor, as HTML.
+     *
+     * New values are editor HTML, already sanitised on save, and come back as
+     * they are. Values written before the move are still markdown, and are
+     * rendered - so neither the public page nor the editor needs them retyped.
+     */
+    public function richHtml(?string $value): string
+    {
+        $value = trim((string) $value);
+
+        return str_starts_with($value, '<') ? $value : $this->toHtml($value);
+    }
+
+    /**
      * Render markdown to HTML.
      */
     public function toHtml(?string $markdown): string

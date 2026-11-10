@@ -96,6 +96,7 @@ Route::prefix('parish')->name('parish.')->group(function () {
     Route::livewire('/history/new', 'pages::admin.parish.history-edit')->name('history.create');
     Route::livewire('/history/{milestone}/edit', 'pages::admin.parish.history-edit')->name('history.edit');
     Route::livewire('/sacraments', 'pages::admin.parish.sacraments')->name('sacraments');
+    Route::livewire('/sacraments/{sacrament}/edit', 'pages::admin.parish.sacrament-edit')->name('sacraments.edit');
     Route::livewire('/banns', 'pages::admin.parish.banns')->name('banns');
     Route::livewire('/knighthood-banns', 'pages::admin.parish.knighthood-banns')->name('knighthood-banns');
     Route::livewire('/teachings', 'pages::admin.parish.teachings')->name('teachings');

@@ -14,7 +14,7 @@
             @if ($project->image)
                 <img src="{{ $project->imageUrl() }}" alt="{{ $project->title }}" class="w-full rounded-2xl object-cover">
             @endif
-            <div class="markdown-prose">{!! $content !!}</div>
+            <div class="rich-prose">{!! $content !!}</div>
 
             @if ($project->video)
                 <div class="aspect-video overflow-hidden rounded-2xl">

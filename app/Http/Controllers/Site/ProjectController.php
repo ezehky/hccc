@@ -42,7 +42,7 @@ class ProjectController extends Controller
 
         return view('site.projects.show', [
             'project' => $project,
-            'content' => app(MarkdownService::class)->toHtml($project->content),
+            'content' => app(MarkdownService::class)->richHtml($project->content),
             'raised' => $project->show_progress && $project->target_amount
                 ? app(ParishPaymentService::class)->verifiedTotalFor($project, TransactionGroupEnum::PROJECT)
                 : null,

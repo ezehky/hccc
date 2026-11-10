@@ -2,7 +2,10 @@
 
 use App\Enums\GateAccessEnum;
 use App\Enums\StatusUser;
+use App\Enums\VocationEnum;
+use App\Models\Society;
 use App\Models\User;
+use App\Models\Zone;
 use App\Services\ImpersonationService;
 use App\Traits\WithDataTable;
 use App\Traits\WithUserRoleManager;
@@ -23,6 +26,15 @@ new class extends Component
 
     #[Url]
     public string $accountStatus = '';
+
+    #[Url]
+    public string $society = '';
+
+    #[Url]
+    public string $zone = '';
+
+    #[Url]
+    public string $vocation = '';
 
     public function mount(): void
     {
@@ -66,7 +78,6 @@ new class extends Component
             'name' => $this->columnMaker('Member', locked: true, sortable: true),
             'member_number' => $this->columnMaker('Member no.', sortable: true),
             'vocation' => $this->columnMaker('Vocation'),
-            'email' => $this->columnMaker('Email'),
             'phone_number' => $this->columnMaker('Phone'),
             'user_type' => $this->columnMaker('Type'),
             'status' => $this->columnMaker('Status', sortable: true),
@@ -79,7 +90,11 @@ new class extends Component
         $query = User::query()
             ->users()
             ->when($this->search !== '', fn (Builder $inner) => $inner->searchMacro(['name', 'member_number', 'email', 'phone_number'], $this->search))
-            ->when($this->accountStatus !== '', fn (Builder $inner) => $inner->where('status', $this->accountStatus));
+            ->when($this->accountStatus !== '', fn (Builder $inner) => $inner->where('status', $this->accountStatus))
+            // On the society's roll now - a member who left or moved on is not counted.
+            ->when($this->society !== '', fn (Builder $inner) => $inner->whereHas('memberships', fn (Builder $membership) => $membership->where('society_id', $this->society)->onRoll()))
+            ->when($this->zone !== '', fn (Builder $inner) => $inner->where('zone_id', $this->zone))
+            ->when($this->vocation !== '', fn (Builder $inner) => $inner->where('vocation', $this->vocation));
 
         return $this->applyDateRange($query);
     }
@@ -97,6 +112,9 @@ new class extends Component
         return [
             'search' => $this->filterMaker('Search'),
             'accountStatus' => $this->filterMaker('Status', StatusUser::forSelect()),
+            'society' => $this->filterMaker('Society', $this->societyOptions),
+            'zone' => $this->filterMaker('Zone', $this->zoneOptions),
+            'vocation' => $this->filterMaker('Vocation', VocationEnum::forSelect()),
         ];
     }
 
@@ -133,6 +151,32 @@ new class extends Component
     {
         $this->clearSelection();
         $this->resetPage();
+    }
+
+    public function updated(string $property): void
+    {
+        if (\in_array($property, ['society', 'zone', 'vocation'], true)) {
+            $this->clearSelection();
+            $this->resetPage();
+        }
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function societyOptions(): array
+    {
+        return Society::query()->inFlowOrder()->orderBy('name')->pluck('name', 'id')->all();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function zoneOptions(): array
+    {
+        return Zone::query()->inFlowOrder()->pluck('name', 'id')->all();
     }
 
     #[Computed]
@@ -231,14 +275,34 @@ new class extends Component
         </div>
 
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <x-form.date-field
-                mode="range"
-                wire:model.live="dateFrom"
-                end-model="dateTo"
-                with-presets
-                label="Joined between"
-                class="sm:max-w-md"
-            />
+            <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+                <x-form.date-field
+                    mode="range"
+                    wire:model.live="dateFrom"
+                    end-model="dateTo"
+                    with-presets
+                    label="Joined between"
+                    class="sm:w-72"
+                />
+                <flux:select wire:model.live="society" :label="__('Society')" class="sm:w-56">
+                    <option value="">{{ __('All societies') }}</option>
+                    @foreach ($this->societyOptions as $id => $name)
+                        <option value="{{ $id }}">{{ $name }}</option>
+                    @endforeach
+                </flux:select>
+                <flux:select wire:model.live="zone" :label="__('Zone')" class="sm:w-40">
+                    <option value="">{{ __('All zones') }}</option>
+                    @foreach ($this->zoneOptions as $id => $name)
+                        <option value="{{ $id }}">{{ $name }}</option>
+                    @endforeach
+                </flux:select>
+                <flux:select wire:model.live="vocation" :label="__('Vocation')" class="sm:w-44">
+                    <option value="">{{ __('All vocations') }}</option>
+                    @foreach (VocationEnum::forSelect() as $value => $label)
+                        <option value="{{ $value }}">{{ $label }}</option>
+                    @endforeach
+                </flux:select>
+            </div>
 
             <x-table.column-manager :columns="$this->tableColumnList" />
         </div>
@@ -279,9 +343,8 @@ new class extends Component
                             </div>
                         </x-table.cell>
 
-                        <x-table.cell column="member_number" class="tabular-nums">{{ $item->member_number ?? '—' }}</x-table.cell>
+                        <x-table.cell column="member_number" class="tabular-nums"><x-util.copy :value="$item->member_number" :label="__('Copy member number')" /></x-table.cell>
                         <x-table.cell column="vocation">{{ $item->vocation->label() }}</x-table.cell>
-                        <x-table.cell column="email">{{ $item->email ?? '—' }}</x-table.cell>
                         <x-table.cell column="phone_number">{{ $item->phoneInternational() ?: '—' }}</x-table.cell>
 
                         <x-table.cell column="user_type">

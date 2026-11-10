@@ -14,7 +14,7 @@
         <section>
             <h2 class="font-heading text-2xl font-bold text-ink dark:text-white">{{ __('Requirements') }}</h2>
             @if ($page->requirements)
-                <div class="markdown-prose mt-4">{!! $requirements !!}</div>
+                <div class="rich-prose mt-4">{!! $requirements !!}</div>
             @else
                 <p class="mt-2 text-sm text-slate-500">{{ __('The parish office will tell you what is needed.') }}</p>
             @endif
@@ -23,7 +23,7 @@
         @if ($page->preparation)
             <section>
                 <h2 class="font-heading text-2xl font-bold text-ink dark:text-white">{{ __('Preparation and timing') }}</h2>
-                <div class="markdown-prose mt-4">{!! $preparation !!}</div>
+                <div class="rich-prose mt-4">{!! $preparation !!}</div>
             </section>
         @endif
 
