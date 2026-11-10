@@ -37,7 +37,7 @@ new class extends Component
     #[Computed]
     public function societies(): Collection
     {
-        return Society::query()->withCount(['members as roll_count' => fn ($query) => $query->onRoll()])->with(['officers' => fn ($query) => $query->current()->with('user:id,name')])->inFlowOrder()->orderBy('name')->get();
+        return Society::query()->withCount(['members as roll_count' => fn ($query) => $query->onRoll(), 'officers as officer_count' => fn ($query) => $query->current()])->inFlowOrder()->orderBy('name')->get();
     }
 
     protected function editorModel(): string
@@ -127,8 +127,22 @@ new class extends Component
             <flux:table.rows>
                 @forelse ($this->societies as $society)
                     <flux:table.row wire:key="society-{{ $society->id }}">
-                        <flux:table.cell class="font-medium">{{ $society->name }}<span class="block text-xs text-slate-500">{{ $society->society_group->label() }}</span></flux:table.cell>
-                        <flux:table.cell class="text-sm">{{ $society->officers->map(fn ($officer) => $officer->user?->name.' ('.$officer->officer_role->label().')')->implode(', ') ?: '—' }}</flux:table.cell>
+                        <flux:table.cell>
+                            <div class="flex items-center gap-3">
+                                @if ($society->image)
+                                    <img src="{{ $society->imageUrl() }}" alt="{{ $society->name }}" class="h-9 w-9 shrink-0 rounded object-cover">
+                                @else
+                                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded bg-slate-100 text-slate-400 dark:bg-white/10">
+                                        <flux:icon.user-group variant="micro" />
+                                    </span>
+                                @endif
+                                <div>
+                                    <span class="font-medium">{{ $society->name }}</span>
+                                    <span class="block text-xs text-slate-500">{{ $society->society_group->label() }}</span>
+                                </div>
+                            </div>
+                        </flux:table.cell>
+                        <flux:table.cell class="tabular-nums">{{ $society->officer_count }}</flux:table.cell>
                         <flux:table.cell class="tabular-nums">{{ $society->roll_count }}</flux:table.cell>
                         <flux:table.cell><x-parish.status :enum="$society->status" /></flux:table.cell>
                         <flux:table.cell class="text-right">

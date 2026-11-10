@@ -141,7 +141,7 @@ class HomeController extends Controller
 
         return [
             'harvest' => $harvest,
-            'nextActivity' => $harvest ? $serviceInstance->nextActivity($harvest) : null,
+            'nextHarvestActivity' => $harvest ? $serviceInstance->nextActivity($harvest) : null,
         ];
     }
 

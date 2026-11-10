@@ -62,6 +62,8 @@
         </nav>
 
         <div class="flex shrink-0 items-center gap-2">
+            <x-site.page-translator />
+
             <a href="{{ route('search') }}" aria-label="{{ __('Search') }}" class="hidden h-10 w-10 place-items-center rounded-full border border-slate-200 text-navy-900 transition-colors hover:border-lime-400 hover:text-lime-600 focus-visible:outline-2 focus-visible:outline-lime-500 sm:grid">
                 <flux:icon.magnifying-glass class="size-[18px]" />
             </a>

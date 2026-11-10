@@ -6,7 +6,9 @@
      it in the footer of every public page without anyone coming back here. --}}
 @php($policies = App\Enums\PolicyTypeEnum::cases())
 @php($parish = (array) ($_configs['parish'] ?? []))
-@php($socials = array_filter((array) ($parish['socials'] ?? [])))
+@php($socials = collect((array) ($_configs['social-handles'] ?? []))
+    ->map(fn ($handle) => ['handle' => App\Enums\SocialHandleEnum::tryFrom((string) data_get($handle, 'platform')), 'url' => data_get($handle, 'url')])
+    ->filter(fn ($item) => $item['handle'] && filled($item['url']) && ! $item['handle']->isSupport()))
 
 <div class="mx-auto mt-16 w-full max-w-7xl px-4 sm:px-6">
     <x-site.newsletter />
@@ -65,15 +67,16 @@
 
         <div class="lg:ps-8">
             <p class="font-heading text-lg font-semibold text-white">{{ __('Follow Us') }}</p>
-            @if ($socials)
+            @if ($socials->isNotEmpty())
                 <div class="mt-4 flex flex-wrap gap-3">
-                    @foreach ($socials as $label => $url)
-                        @php($icon = 'images/socials/'.strtolower((string) $label).'-white.png')
-                        <a href="{{ $url }}" rel="noopener" target="_blank" aria-label="{{ kBreakText($label) }}" class="grid h-9 w-9 place-items-center rounded-full bg-white/10 transition-colors hover:bg-lime-500">
+                    @foreach ($socials as $social)
+                        @php($label = $social['handle']->label())
+                        @php($icon = 'images/socials/'.$social['handle']->icon().'-white.png')
+                        <a href="{{ $social['url'] }}" rel="noopener" target="_blank" aria-label="{{ $label }}" class="grid h-9 w-9 place-items-center rounded-full bg-white/10 transition-colors hover:bg-lime-500">
                             @if (file_exists(public_path($icon)))
-                                <img src="{{ asset($icon) }}" alt="{{ kBreakText($label) }}" class="h-4 w-4">
+                                <img src="{{ asset($icon) }}" alt="{{ $label }}" class="h-4 w-4">
                             @else
-                                <span class="text-xs font-semibold text-white">{{ str(kBreakText($label))->substr(0, 1)->upper() }}</span>
+                                <span class="text-xs font-semibold text-white">{{ str($label)->substr(0, 1)->upper() }}</span>
                             @endif
                         </a>
                     @endforeach

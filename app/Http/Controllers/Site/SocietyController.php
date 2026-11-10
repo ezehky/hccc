@@ -42,7 +42,7 @@ class SocietyController extends Controller
         return view('site.societies.show', [
             'society' => $society,
             // Executives are public by their office only - name and role, nothing else.
-            'executives' => $society->officers()->active()->with('user:id,name')->get(),
+            'executives' => $society->officers()->current()->with('user:id,name')->get(),
             'notices' => $service->notices($society->id)->limit(4)->get(),
             'events' => $service->upcomingEvents()->where('society_id', $society->id)->limit(4)->get(),
         ]);

@@ -309,7 +309,7 @@ new class extends Component
                             </div>
                         </x-table.cell>
 
-                        <x-table.cell column="description" class="max-w-md text-slate-500 dark:text-slate-400">
+                        <x-table.cell column="description" class="max-w-md min-w-64 whitespace-normal text-slate-500 dark:text-slate-400">
                             {{ $item->description ?: '—' }}
                         </x-table.cell>
 

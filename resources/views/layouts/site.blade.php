@@ -12,7 +12,9 @@
     <div class="flex min-h-screen flex-col">
         <x-site.header />
 
-        <main class="flex-1">
+        {{-- Public Livewire pages are forms. Google's translator rewrites the text
+             nodes Livewire morphs, so their content is kept out of it. --}}
+        <main class="notranslate flex-1" translate="no">
             {{ $slot }}
         </main>
 
