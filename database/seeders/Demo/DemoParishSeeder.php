@@ -2,8 +2,10 @@
 
 namespace Database\Seeders\Demo;
 
+use App\Enums\OfficeHourGroupEnum;
 use App\Enums\StatusDefault;
 use App\Models\HistoryMilestone;
+use App\Models\OfficeHour;
 use App\Services\BlogService;
 use App\Services\SiteConfigurationService;
 
@@ -26,6 +28,25 @@ class DemoParishSeeder extends DemoContentSeeder
     {
         $this->seedAbout();
         $this->seedHistory();
+        $this->seedOfficeHours();
+    }
+
+    protected function seedOfficeHours(): void
+    {
+        // Weekday 0 is Sunday.
+        $hours = [
+            OfficeHourGroupEnum::CATECHIST_OFFICE->value => [[0, '08:00', '12:00'], [1, '09:00', '16:00'], [2, '09:00', '16:00'], [3, '09:00', '16:00'], [4, '09:00', '16:00'], [5, '09:00', '16:00'], [6, '09:00', '13:00']],
+            OfficeHourGroupEnum::PARISH_OFFICE->value => [[2, '09:00', '17:00'], [3, '09:00', '17:00'], [4, '09:00', '17:00'], [5, '09:00', '17:00'], [6, '10:00', '14:00']],
+        ];
+
+        foreach ($hours as $group => $days) {
+            foreach ($days as [$weekday, $opens, $closes]) {
+                OfficeHour::query()->updateOrCreate(
+                    ['office_hour_group' => $group, 'office_service_id' => null, 'weekday' => $weekday],
+                    ['opens_at' => $opens, 'closes_at' => $closes],
+                );
+            }
+        }
     }
 
     protected function seedAbout(): void
