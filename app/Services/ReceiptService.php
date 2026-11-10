@@ -115,7 +115,7 @@ class ReceiptService
             'verified_by' => $transaction->verifiedBy?->name,
             'items' => $transaction->allocations->map(fn ($allocation) => [
                 'purpose' => $allocation->allocation_group->label(),
-                'detail' => collect([$allocation->society_name, $allocation->zone_name])->filter()->implode(' / ') ?: null,
+                'detail' => collect([$allocation->note, $allocation->society_name, $allocation->zone_name])->filter()->implode(' / ') ?: null,
                 'amount' => (float) $allocation->amount,
             ])->all() ?: [[
                 'purpose' => $transaction->transaction_group->label(),

@@ -135,7 +135,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'link' => route('admin.finance.bank-accounts'),
                     ],
                     'pledges' => [
-                        'label' => 'Parish pledges',
+                        'label' => 'Pledges & appeals',
                         'link' => route('admin.finance.pledges'),
                     ],
                     'transactions' => [
@@ -422,6 +422,8 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                 ]],
                 'support' => ['label' => 'Support Us', 'children' => [
                     'give' => ['label' => 'Give', 'link' => route('give')],
+                    'tithe' => ['label' => 'Tithe', 'link' => route('give', ['purpose' => 'tithe'])],
+                    'pledge' => ['label' => 'Pledge redemption', 'link' => route('give', ['purpose' => 'pledge'])],
                     'projects' => ['label' => 'Parish projects', 'link' => route('projects')],
                     'harvest' => ['label' => 'Harvest levy', 'link' => route('harvest')],
                 ]],

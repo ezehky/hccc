@@ -476,6 +476,7 @@ class ParishPaymentService
                 'zone_id' => $zone?->id,
                 'zone_name' => $zone?->name,
                 'pledge_id' => $allocation['pledge_id'] ?? null,
+                'note' => filled($allocation['note'] ?? null) ? mb_substr((string) $allocation['note'], 0, 190) : null,
             ]);
         }
     }

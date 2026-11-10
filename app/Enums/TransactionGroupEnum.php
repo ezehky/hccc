@@ -32,6 +32,9 @@ enum TransactionGroupEnum: string
     case DONATION = 'donation';
     case THANKSGIVING = 'thanksgiving';
 
+    /** Paying off a pledge to an appeal, or one the payer describes. */
+    case PLEDGE = 'pledge';
+
     public function isDeposit(): bool
     {
         return $this === self::DEPOSIT;
@@ -81,7 +84,7 @@ enum TransactionGroupEnum: string
      */
     public static function givingPurposes(): array
     {
-        return [self::DONATION, self::TITHE, self::THANKSGIVING, self::PROJECT];
+        return [self::DONATION, self::TITHE, self::THANKSGIVING, self::PROJECT, self::PLEDGE];
     }
 
     /**
@@ -91,7 +94,7 @@ enum TransactionGroupEnum: string
      */
     public static function parishPurposes(): array
     {
-        return [self::MASS_OFFERING, self::HARVEST_LEVY, self::TITHE, self::PROJECT, self::DONATION, self::THANKSGIVING];
+        return [self::MASS_OFFERING, self::HARVEST_LEVY, self::TITHE, self::PROJECT, self::DONATION, self::THANKSGIVING, self::PLEDGE];
     }
 
     public function label(bool $lowercase = false): string
@@ -99,6 +102,7 @@ enum TransactionGroupEnum: string
         $label = match ($this) {
             self::DONATION => 'Free-will donation',
             self::PROJECT => 'Project donation',
+            self::PLEDGE => 'Pledge redemption',
             default => kBreakText($this->name),
         };
 
@@ -119,6 +123,7 @@ enum TransactionGroupEnum: string
             self::MASS_OFFERING => 'purple',
             self::HARVEST_LEVY => 'amber',
             self::DONATION, self::THANKSGIVING => 'sky',
+            self::PLEDGE => 'indigo',
         };
     }
 }

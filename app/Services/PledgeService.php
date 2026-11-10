@@ -12,6 +12,7 @@ use App\Models\HarvestYear;
 use App\Models\ParishEvent;
 use App\Models\PaymentAllocation;
 use App\Models\Pledge;
+use App\Models\PledgeAppeal;
 use App\Models\Project;
 use App\Models\Society;
 use App\Models\Transaction;
@@ -108,6 +109,42 @@ class PledgeService
             ->values();
     }
 
+    /**
+     * A person's open pledges towards one target - what the redemption form
+     * offers once they have chosen what they are paying towards.
+     *
+     * @return Collection<int, array{pledge: Pledge, redeemed: float, balance: float}>
+     */
+    public function openForTarget(User $user, ?Model $target): Collection
+    {
+        return $this->openFor($user)
+            ->filter(fn (array $row) => $target === null
+                ? $row['pledge']->pledgeable_id === null
+                : $row['pledge']->pledgeable_type === $target->getMorphClass() && (int) $row['pledge']->pledgeable_id === (int) $target->getKey())
+            ->values();
+    }
+
+    /**
+     * What a payer can redeem a pledge towards: the open appeals, then the
+     * projects still collecting. Keyed "appeal:3" / "project:7", the way the
+     * form's dropdown names them.
+     *
+     * @return Collection<string, Model>
+     */
+    public function redemptionTargets(): Collection
+    {
+        // Plain collections: an Eloquent one merges by model id and would
+        // drop the 'appeal:' / 'project:' keys the dropdown is built on.
+        $appeals = PledgeAppeal::query()->active()->inFlowOrder()->get()->toBase()
+            ->mapWithKeys(fn (PledgeAppeal $appeal) => ['appeal:'.$appeal->id => $appeal]);
+
+        $projects = app(ParishContentService::class)->projects()->toBase()
+            ->filter(fn (Project $project) => $project->isCollecting())
+            ->mapWithKeys(fn (Project $project) => ['project:'.$project->id => $project]);
+
+        return $appeals->merge($projects);
+    }
+
     // ||||||||||||||||||||||||||||||||||||||||||||||||
     // WHO KEEPS THEM
 
@@ -126,6 +163,7 @@ class PledgeService
             $target instanceof HarvestYear, $target instanceof HarvestActivity => kGate('harvest', GateAccessEnum::MODIFY, $user),
             $target instanceof Project => kGate('parish.projects', GateAccessEnum::MODIFY, $user),
             $target instanceof ParishEvent => kGate('parish.events', GateAccessEnum::MODIFY, $user),
+            $target instanceof PledgeAppeal => kGate('finance', GateAccessEnum::MODIFY, $user),
             default => false,
         };
     }
@@ -219,6 +257,7 @@ class PledgeService
             'society_id' => $pledger instanceof Society ? $pledger->id : null,
             'zone_id' => $pledger instanceof Zone ? $pledger->id : null,
             'pledge_id' => $pledge->id,
+            'note' => 'Pledge: '.$this->targetLabel($target),
         ];
     }
 
@@ -227,6 +266,7 @@ class PledgeService
         return match (true) {
             $target instanceof Project => TransactionGroupEnum::PROJECT,
             $target instanceof HarvestYear, $target instanceof HarvestActivity => TransactionGroupEnum::HARVEST_LEVY,
+            $target instanceof PledgeAppeal => TransactionGroupEnum::PLEDGE,
             default => TransactionGroupEnum::DONATION,
         };
     }
