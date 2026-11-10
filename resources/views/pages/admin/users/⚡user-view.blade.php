@@ -550,7 +550,7 @@ new class extends Component
                 @endif
 
                 {{-- A member's uploads never appear in the admin library or picker, so
-                     these two links are the only way an administrator reaches them.
+                     this link is the only way an administrator reaches them.
                      Admins do not have a separate library of their own to look at. --}}
                 @if ($user->isUser())
                     <x-dashboard.gate.button
@@ -562,17 +562,6 @@ new class extends Component
                         wire:navigate
                     >
                         Image library
-                    </x-dashboard.gate.button>
-
-                    <x-dashboard.gate.button
-                        gate="content.video-library"
-                        level="view"
-                        icon="film"
-                        variant="filled"
-                        :href="route('admin.user-video-library', $user)"
-                        wire:navigate
-                    >
-                        Video library
                     </x-dashboard.gate.button>
                 @endif
 

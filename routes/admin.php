@@ -34,12 +34,9 @@ Route::livewire('/image-library', 'pages::shared.image-library')->name('image-li
 // or from the account page, never by browsing.
 Route::livewire('/image-library/{user}', 'pages::shared.image-library')->name('user-image-library');
 
-// Video library. Embeds rather than uploads, but the same screen in both
-// workspaces for the same reason — the service decides what each account sees.
+// Video library. Admin-only: members have no video library, so there is no
+// per-member route to go with it.
 Route::livewire('/video-library', 'pages::shared.video-library')->name('video-library');
-
-// The same again for one member's video references.
-Route::livewire('/video-library/{user}', 'pages::shared.video-library')->name('user-video-library');
 
 // Parish — Mass and intentions
 Route::prefix('mass')->name('mass.')->group(function () {

@@ -238,8 +238,11 @@
             <flux:button size="xs" type="button" icon="photo" variant="ghost" x-on:click="requestImage()" tooltip="Insert image" />
 
             {{-- The same, for the video library. The picker hands back a player URL
-                 the server built, which is the only kind the sanitiser keeps. --}}
-            <flux:button size="xs" type="button" icon="film" variant="ghost" x-on:click="requestVideo()" tooltip="Insert video" />
+                 the server built, which is the only kind the sanitiser keeps. Admin
+                 accounts only: members have no video library to pick from. --}}
+            @if (auth()->user()?->isAdmin())
+                <flux:button size="xs" type="button" icon="film" variant="ghost" x-on:click="requestVideo()" tooltip="Insert video" />
+            @endif
 
             {{-- Inserting is the only table control kept up here; the rest appear in
                  their own bar once the caret is inside a table. --}}

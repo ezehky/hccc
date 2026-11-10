@@ -295,7 +295,7 @@ new class extends Component
                                     </flux:menu.item>
 
                                     {{-- A member's uploads are private and absent from the
-                                         admin library, so these two are the only way in. --}}
+                                         admin library, so this is the only way in. --}}
                                     <x-dashboard.gate.menu-item
                                         gate="content.image-library"
                                         level="view"
@@ -304,16 +304,6 @@ new class extends Component
                                         wire:navigate
                                     >
                                         Image library
-                                    </x-dashboard.gate.menu-item>
-
-                                    <x-dashboard.gate.menu-item
-                                        gate="content.video-library"
-                                        level="view"
-                                        icon="film"
-                                        :href="route('admin.user-video-library', $item)"
-                                        wire:navigate
-                                    >
-                                        Video library
                                     </x-dashboard.gate.menu-item>
 
                                     <flux:menu.separator />

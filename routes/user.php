@@ -36,6 +36,5 @@ Route::livewire('/society/{society}/notices/{notice}/edit', 'pages::user.society
 // keeps one member's uploads out of another's picker.
 Route::livewire('/image-library', 'pages::shared.image-library')->name('image-library');
 
-// Video library. Embeds rather than uploads, but the same screen in both
-// workspaces for the same reason — the service decides what each account sees.
-Route::livewire('/video-library', 'pages::shared.video-library')->name('video-library');
+// No video library here. Videos are parish media, kept by admin accounts whose
+// role grants content.video-library (a media team is an admin role, not a member).

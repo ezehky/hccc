@@ -8,6 +8,7 @@ use App\Enums\PrayerCategoryEnum;
 use App\Enums\StatusActivity;
 use App\Enums\StatusDefault;
 use App\Enums\TeachingCategoryEnum;
+use App\Enums\UserTypeEnum;
 use App\Models\Clergy;
 use App\Models\ImageFolder;
 use App\Models\KnighthoodBann;
@@ -272,9 +273,14 @@ class ParishContentService
             ->latest('id');
     }
 
+    /**
+     * Public videos added by admin accounts - the parish's own. Members have no
+     * video library, and anything one added before that changed stays off the site.
+     */
     public function videos(): Builder
     {
         return Video::query()
+            ->whereHas('user', fn (Builder $query) => $query->where('user_type', UserTypeEnum::ADMIN))
             ->where('visibility', MediaVisibilityEnum::PUBLIC)
             ->where('status', StatusDefault::ACTIVE)
             ->latest('id');
