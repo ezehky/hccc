@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\PaymentVendorEnum;
 use App\Enums\TransactionGroupEnum;
 use App\Models\BankAccount;
 use App\Models\Pledge;
@@ -120,11 +119,28 @@ new #[Layout('layouts::site')] class extends Component
     #[Computed]
     public function vendors(): array
     {
-        return PaymentVendorEnum::checkoutOptions();
+        // Only the vendors holding this collection's split account, when it
+        // keeps one.
+        [$group, $holder] = $this->collection();
+
+        return app(ParishPaymentService::class)->vendorsFor($group, [['allocatable' => $holder]]);
     }
 
     #[Computed]
     public function transferAccount(): ?BankAccount
+    {
+        [$group, $holder] = $this->collection();
+
+        return app(ParishPaymentService::class)->transferAccountFor($group, [['allocatable' => $holder]]);
+    }
+
+    /**
+     * The purpose and holder the chosen gift is collected under - what both a
+     * transfer account and a split account are looked up by.
+     *
+     * @return array{0: TransactionGroupEnum, 1: ?Model}
+     */
+    protected function collection(): array
     {
         $group = TransactionGroupEnum::tryFrom($this->purpose) ?? TransactionGroupEnum::DONATION;
 
@@ -134,7 +150,20 @@ new #[Layout('layouts::site')] class extends Component
             default => null,
         };
 
-        return app(ParishPaymentService::class)->transferAccountFor($group, [['allocatable' => $holder]]);
+        // A redemption is recorded under the purpose share() gives it: its
+        // pledge's own when one is on record, else a project gift or a plain
+        // redemption - so the split looked up here is the one give() takes.
+        if ($this->isPledge()) {
+            $pledge = $this->chosenPledge();
+
+            $group = match (true) {
+                $pledge !== null => app(PledgeService::class)->groupFor($pledge->pledgeable),
+                $holder instanceof Project => TransactionGroupEnum::PROJECT,
+                default => TransactionGroupEnum::PLEDGE,
+            };
+        }
+
+        return [$group, $holder];
     }
 
     public function isPledge(): bool
@@ -158,13 +187,13 @@ new #[Layout('layouts::site')] class extends Component
      */
     public function updatedTarget(): void
     {
-        unset($this->myPledges, $this->transferAccount);
+        unset($this->myPledges, $this->transferAccount, $this->vendors);
         $this->pickPledge();
     }
 
     public function updatedPurpose(): void
     {
-        unset($this->myPledges, $this->transferAccount);
+        unset($this->myPledges, $this->transferAccount, $this->vendors);
         $this->pickPledge();
     }
 

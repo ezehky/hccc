@@ -51,6 +51,9 @@ return [
             // The "secret hash" set on the Flutterwave dashboard, echoed back in
             // the verif-hash header of every webhook.
             'webhook_hash' => env('FLUTTERWAVE_WEBHOOK_HASH'),
+
+            // The country a split account's bank is in, for its bank list.
+            'country' => env('FLUTTERWAVE_COUNTRY', 'NG'),
         ],
 
         'opay' => [

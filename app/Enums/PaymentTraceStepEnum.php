@@ -20,9 +20,13 @@ enum PaymentTraceStepEnum: string
     case REFUND = 'refund';
     case HEALTH = 'health';
 
+    /** Creating or changing a split account, or fetching its bank list. */
+    case SUBACCOUNT = 'subaccount';
+
     public function color(): string
     {
         return match ($this) {
+            self::SUBACCOUNT => 'orange',
             self::AUTHENTICATE, self::HEALTH => 'zinc',
             self::INITIALIZE => 'blue',
             self::VERIFY => 'green',

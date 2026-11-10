@@ -58,7 +58,15 @@ new class extends Component
     #[Computed]
     public function vendors(): array
     {
-        return PaymentVendorEnum::checkoutOptions();
+        if (! $this->chosen) {
+            return PaymentVendorEnum::checkoutOptions();
+        }
+
+        $service = app(PledgeService::class);
+
+        // Only the vendors holding the split account of what was pledged to,
+        // when it keeps one.
+        return app(ParishPaymentService::class)->vendorsFor($service->groupFor($this->chosen->pledgeable), [$service->allocationFor($this->chosen, 0)]);
     }
 
     #[Computed]

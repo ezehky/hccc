@@ -59,6 +59,13 @@ Route::prefix('finance')->name('finance.')->group(function () {
     Route::livewire('/ledger/new', 'pages::admin.parish.ledger-entry')->name('ledger.create');
     Route::livewire('/transfers', 'pages::admin.parish.transfers')->name('transfers');
     Route::livewire('/bank-accounts', 'pages::admin.parish.bank-accounts')->name('bank-accounts');
+
+    // Split accounts: where a card payment for a collection is shared with
+    // the society or office it belongs to. Its own gate - who is paid out, and
+    // into which bank account, is not something every finance role decides.
+    Route::livewire('/subaccounts', 'pages::admin.parish.subaccounts')->name('subaccounts');
+    Route::livewire('/subaccounts/new', 'pages::admin.parish.subaccount-edit')->name('subaccounts.create');
+    Route::livewire('/subaccounts/{subaccount}/edit', 'pages::admin.parish.subaccount-edit')->name('subaccounts.edit')->whereNumber('subaccount');
     Route::livewire('/pledges', 'pages::admin.parish.pledges')->name('pledges');
     Route::livewire('/receipts/{receipt}', 'pages::user.receipt')->name('receipt');
 });

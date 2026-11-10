@@ -1,10 +1,12 @@
 <?php
 
 use App\Enums\PaymentVendorEnum;
+use App\Enums\TransactionGroupEnum;
 use App\Models\BankAccount;
 use App\Models\IntentionType;
 use App\Models\MassOccurrence;
 use App\Services\MassBookingService;
+use App\Services\ParishPaymentService;
 use App\Services\MassScheduleService;
 use App\Traits\WithFormResponseMessage;
 use App\Traits\WithMassPicker;
@@ -141,7 +143,9 @@ new #[Layout('layouts::site')] class extends Component
     #[Computed]
     public function vendors(): array
     {
-        return PaymentVendorEnum::checkoutOptions();
+        // Only the vendors holding the catechist's office's split account for
+        // Mass offerings, when it keeps one.
+        return app(ParishPaymentService::class)->vendorsFor(TransactionGroupEnum::MASS_OFFERING);
     }
 
     #[Computed]

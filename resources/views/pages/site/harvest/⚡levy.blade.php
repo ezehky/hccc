@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\PaymentVendorEnum;
 use App\Enums\TransactionGroupEnum;
 use App\Models\BankAccount;
 use App\Models\HarvestYear;
@@ -66,7 +65,9 @@ new #[Layout('layouts::site')] class extends Component
     #[Computed]
     public function vendors(): array
     {
-        return PaymentVendorEnum::checkoutOptions();
+        // Only the vendors holding the harvest committee's split account, when
+        // it keeps one.
+        return app(ParishPaymentService::class)->vendorsFor(TransactionGroupEnum::HARVEST_LEVY, [['allocatable' => $this->harvest]]);
     }
 
     #[Computed]

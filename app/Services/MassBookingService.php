@@ -237,6 +237,13 @@ class MassBookingService
             return 'This booking is not waiting for a payment.';
         }
 
+        // The catechist's office may keep a split account for Mass offerings.
+        $split = app(ParishPaymentService::class)->splitFor(TransactionGroupEnum::MASS_OFFERING, [$this->allocationFor($booking)], $vendor);
+
+        if (\is_string($split)) {
+            return $split;
+        }
+
         $transaction = app(PaymentService::class)->checkout(
             $booking->user,
             $vendor,
@@ -246,6 +253,7 @@ class MassBookingService
             TransactionTypeEnum::CREDIT,
             TransactionWalletEnum::NONE,
             $booking,
+            subaccount: $split,
         );
 
         // A failed attempt is still the booking's latest payment, so the booking

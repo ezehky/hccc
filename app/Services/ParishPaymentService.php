@@ -13,6 +13,7 @@ use App\Enums\TransactionWalletEnum;
 use App\Events\PaymentSucceeded;
 use App\Models\BankAccount;
 use App\Models\PaymentAllocation;
+use App\Models\PaymentSubaccount;
 use App\Models\Society;
 use App\Models\Transaction;
 use App\Models\TransactionEvidence;
@@ -209,6 +210,14 @@ class ParishPaymentService
             return 'Card payment is not available right now.';
         }
 
+        // A collection with a split account of its own - a society's, the
+        // harvest committee's, the catechist's office's - is shared with it.
+        $split = $this->splitFor($group, $allocations, $vendor);
+
+        if (\is_string($split)) {
+            return $split;
+        }
+
         $result = app(Payment\PaymentService::class)->checkout(
             $user,
             $vendor,
@@ -218,6 +227,7 @@ class ParishPaymentService
             TransactionTypeEnum::CREDIT,
             TransactionWalletEnum::NONE,
             $against,
+            subaccount: $split,
         );
 
         // The allocation is written whether or not the vendor opened a checkout,
@@ -412,6 +422,34 @@ class ParishPaymentService
         $holder = $holder instanceof Model && method_exists($holder, 'bankAccounts') ? $holder : null;
 
         return app(BankAccountService::class)->forPayment($group, $holder);
+    }
+
+    // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+    // SPLIT ACCOUNTS
+
+    /**
+     * The card vendors a payment for this purpose can be offered. Where the
+     * collection is split, only the vendors holding its split account - every
+     * payment page asks here rather than for every vendor there is.
+     *
+     * @param  array<int, array<string, mixed>>  $allocations
+     * @return array<int, PaymentVendorEnum>
+     */
+    public function vendorsFor(TransactionGroupEnum $group, array $allocations = []): array
+    {
+        return app(Payment\PaymentSubaccountService::class)->vendorsFor($group, $allocations[0]['allocatable'] ?? null);
+    }
+
+    /**
+     * The split account a card payment through this vendor is shared with.
+     * Null when the collection has none; the reason when it has one, but not
+     * on this vendor.
+     *
+     * @param  array<int, array<string, mixed>>  $allocations
+     */
+    public function splitFor(TransactionGroupEnum $group, array $allocations, PaymentVendorEnum $vendor): PaymentSubaccount|string|null
+    {
+        return app(Payment\PaymentSubaccountService::class)->splitFor($group, $allocations[0]['allocatable'] ?? null, $vendor);
     }
 
     // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||

@@ -2,6 +2,7 @@
 
 use App\Enums\PaymentVendorEnum;
 use App\Enums\StatusTransferReview;
+use App\Enums\TransactionGroupEnum;
 use App\Models\MassBooking;
 use App\Models\Transaction;
 use App\Services\MassBookingService;
@@ -68,7 +69,7 @@ new class extends Component
     #[Computed]
     public function vendors(): array
     {
-        return PaymentVendorEnum::checkoutOptions();
+        return app(ParishPaymentService::class)->vendorsFor(TransactionGroupEnum::MASS_OFFERING);
     }
 
     protected function rules(): array

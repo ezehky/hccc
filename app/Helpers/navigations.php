@@ -134,6 +134,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'Bank accounts',
                         'link' => route('admin.finance.bank-accounts'),
                     ],
+                    'subaccounts' => [
+                        'label' => 'Split accounts',
+                        'link' => route('admin.finance.subaccounts'),
+                    ],
                     'pledges' => [
                         'label' => 'Pledges & appeals',
                         'link' => route('admin.finance.pledges'),
