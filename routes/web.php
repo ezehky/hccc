@@ -107,6 +107,10 @@ Route::get('/vacancies/{vacancy:slug}', [Site\VacancyController::class, 'show'])
 Route::get('/societies', [Site\SocietyController::class, 'index'])->name('societies');
 Route::get('/societies/{society:slug}', [Site\SocietyController::class, 'show'])->name('societies.show');
 
+// Find Me: only parishioners who turned it on from their profile, and only
+// what each of them ticked.
+Route::get('/find-me', Site\DirectoryController::class)->name('find-me');
+
 Route::get('/harvest', [Site\HarvestController::class, 'year'])->name('harvest');
 Route::get('/harvest/archive', [Site\HarvestController::class, 'archive'])->name('harvest.archive');
 Route::get('/harvest/{harvestYear}', [Site\HarvestController::class, 'year'])->name('harvest.year')->whereNumber('harvestYear');

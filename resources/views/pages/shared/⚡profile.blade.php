@@ -1,16 +1,19 @@
 <?php
 
 use App\Enums\ActivityActionEnum;
+use App\Enums\DirectoryShareEnum;
 use App\Enums\SocialHandleEnum;
 use App\Models\Image;
 use App\Models\User;
 use App\Services\AccountOtpService;
 use App\Services\ActivityLogService;
+use App\Services\DirectoryService;
 use App\Services\PasswordSecurityService;
 use App\Services\UserService;
 use App\Services\ImpersonationService;
 use App\Traits\WithFormResponseMessage;
 use App\Traits\WithPasswordTools;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -39,6 +42,14 @@ new class extends Component
      */
     public array $socials = [];
 
+    /**
+     * Find Me: whether this member is on the public page, and what it shows.
+     */
+    public bool $directory_listed = false;
+
+    /** @var array<int, string> DirectoryShareEnum values */
+    public array $directory_shares = [];
+
     public int $passwordStep = 1; // 1 = current password, 2 = otp, 3 = new password
 
     public string $current_password = '';
@@ -54,6 +65,7 @@ new class extends Component
         $this->user = auth()->user();
 
         $this->loadAuthorProfile();
+        $this->loadDirectoryListing();
 
         kSetSiteTitle('profile');
     }
@@ -169,6 +181,47 @@ new class extends Component
         $this->loadAuthorProfile();
 
         return $this->respondSuccess('Your author profile has been saved.');
+    }
+
+    /**
+     * Turn Find Me on or off, and choose what it shows. A member's own choice:
+     * only the account holder makes it, so it is refused while impersonating -
+     * publishing somebody's phone number is not a support task.
+     */
+    public function saveDirectoryListing(): bool
+    {
+        $this->respondError(__('Only members can be listed on Find Me.'), if: ! $this->user->isUser());
+        $this->respondError(
+            __('You cannot change what somebody shares publicly while viewing the site as them.'),
+            if: app(ImpersonationService::class)->isImpersonating(),
+        );
+
+        $this->validate([
+            'directory_listed' => ['boolean'],
+            'directory_shares' => ['array'],
+            'directory_shares.*' => [Rule::enum(DirectoryShareEnum::class)],
+        ]);
+
+        $changed = app(DirectoryService::class)->updateListing($this->user, $this->directory_listed, $this->directory_shares);
+
+        $this->respondPrimary(if: ! $changed);
+
+        $this->user->load('userProfile');
+        $this->loadDirectoryListing();
+
+        return $this->respondSuccess($this->directory_listed ? __('You are listed on Find Me.') : __('You are no longer listed on Find Me.'));
+    }
+
+    /**
+     * A member who has never saved a listing starts with the safe ticks - who
+     * they are, never how to reach them.
+     */
+    private function loadDirectoryListing(): void
+    {
+        $profile = $this->user->userProfile;
+
+        $this->directory_listed = (bool) $profile?->directory_listed;
+        $this->directory_shares = $profile?->directory_shares ?? DirectoryShareEnum::defaults();
     }
 
     /**
@@ -364,6 +417,32 @@ new class extends Component
                 </flux:text>
 
                 <flux:button type="submit" variant="primary">Save author profile</flux:button>
+            </form>
+        </flux:card>
+    @endif
+
+    {{-- Find Me. A member's own switch for the public directory: off until they
+         turn it on, and each detail beyond the name is ticked separately. --}}
+    @if ($user->isUser())
+        <flux:card class="space-y-6">
+            <div>
+                <flux:heading level="2" size="lg">{{ __('Find Me') }}</flux:heading>
+                <flux:text class="mt-1">
+                    {{ __('Let parishioners find you on the public Find a parishioner page, by your name or member number.') }}
+                    <flux:link :href="route('find-me')" target="_blank">{{ __('See the page') }}</flux:link>
+                </flux:text>
+            </div>
+
+            <form wire:submit="saveDirectoryListing" class="space-y-6">
+                <flux:switch wire:model.live="directory_listed" :label="__('List me on Find Me')" :description="__('Off means nobody can find you there, whatever is ticked below.')" />
+
+                <flux:checkbox.group wire:model="directory_shares" :label="__('Show besides my name')" @class(['opacity-50' => ! $directory_listed])>
+                    @foreach (DirectoryShareEnum::cases() as $share)
+                        <flux:checkbox :value="$share->value" :label="__($share->label())" :description="__($share->description())" :disabled="! $directory_listed" />
+                    @endforeach
+                </flux:checkbox.group>
+
+                <flux:button type="submit" variant="primary">{{ __('Save Find Me') }}</flux:button>
             </form>
         </flux:card>
     @endif

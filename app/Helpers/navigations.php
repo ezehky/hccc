@@ -401,6 +401,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     'history' => ['label' => 'Parish history', 'link' => route('about.history')],
                     'clergy' => ['label' => 'Clergy', 'link' => route('about.clergy')],
                     'societies' => ['label' => 'Societies', 'link' => route('societies')],
+                    'find-me' => ['label' => 'Find a parishioner', 'link' => route('find-me')],
                     'parish-office' => ['label' => 'Parish office', 'link' => route('parish-office')],
                     'catechist' => ['label' => 'Catechist office', 'link' => route('catechist-office')],
                     'harvest' => ['label' => 'Harvest & Bazaar', 'link' => route('harvest')],

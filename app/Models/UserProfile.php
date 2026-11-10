@@ -21,6 +21,10 @@ class UserProfile extends Model
             'gender' => GenderEnum::class,
             'settings' => AsArrayObject::class,
             'socials' => AsArrayObject::class,
+            'directory_listed' => 'boolean',
+            // A plain array rather than AsArrayObject: it is replaced whole on
+            // every save, and the Find Me search reads it with whereJsonContains.
+            'directory_shares' => 'array',
         ];
     }
 

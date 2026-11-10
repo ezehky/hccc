@@ -23,6 +23,10 @@ use App\Models\Prayer;
  * Confiteor are named by their opening line, for the parish to complete from
  * the Missal it uses.
  *
+ * A row marked 'replace' - the Stations of the Cross, in the parish's own
+ * text - is the one exception to leaving rows alone: it is updated when its
+ * title or body differs from the seeded version.
+ *
  * The exception is a row marked 'draft': text the parish wrote rather than
  * received - the examinations of conscience for children, young people and
  * married people - is seeded unpublished, for the parish priest to read and
@@ -37,8 +41,18 @@ class PrayerSeeder extends RichTextSeeder
         foreach ($this->book() as $categoryValue => $prayers) {
             foreach (array_values($prayers) as $index => $prayer) {
                 $row = Prayer::query()->firstOrNew(['slug' => $prayer['slug']]);
+                $content = $this->html($prayer['content']);
 
+                // A 'replace' row is brought up to the seeded text when it
+                // differs; any other row the parish may have edited is left alone.
                 if ($row->exists) {
+                    if (! ($prayer['replace'] ?? false) || ($row->title === $prayer['title'] && $row->content === $content)) {
+                        continue;
+                    }
+
+                    $row->fill(['title' => $prayer['title'], 'summary' => $prayer['summary'] ?? $row->summary, 'content' => $content]);
+                    $row->save();
+
                     continue;
                 }
 
@@ -46,7 +60,7 @@ class PrayerSeeder extends RichTextSeeder
                     'prayer_category' => PrayerCategoryEnum::from($categoryValue),
                     'title' => $prayer['title'],
                     'summary' => $prayer['summary'] ?? null,
-                    'content' => $this->html($prayer['content']),
+                    'content' => $content,
                     'prayer_days' => $prayer['days'] ?? null,
                     'flow_order' => ($index + 1) * 10,
                     'status' => StatusDefault::ACTIVE, // ($prayer['draft'] ?? false) ? StatusDefault::INACTIVE : StatusDefault::ACTIVE,
@@ -57,7 +71,7 @@ class PrayerSeeder extends RichTextSeeder
     }
 
     /**
-     * @return array<string, array<int, array{slug: string, title: string, summary?: string, content: string, days?: array<int, int>, draft?: bool}>>
+     * @return array<string, array<int, array{slug: string, title: string, summary?: string, content: string, days?: array<int, int>, draft?: bool, replace?: bool}>>
      */
     protected function book(): array
     {
@@ -769,86 +783,224 @@ class PrayerSeeder extends RichTextSeeder
     // STATIONS OF THE CROSS
 
     /**
-     * An opening, fourteen stations built on the same pattern, and a closing.
-     * Each station is its own page so the Way can be followed one step at a time.
+     * The parish's own Way of the Cross: Christ speaks, man responds, at each
+     * of the fourteen stations, with a verse of the Stabat Mater between them.
+     * An introduction, the fourteen stations as a page each - so the Way can
+     * be followed one step at a time - and the conclusion with the blessing.
+     *
+     * Marked 'replace': this is the text the parish prays, so a re-seed brings
+     * an older seeded version up to it. A row whose title and body already
+     * match is left untouched.
      */
     protected function stations(): array
     {
         $stations = [
-            1 => ['Jesus is condemned to death', 'Pilate washes his hands, and the innocent One is handed over. Jesus accepts the sentence in silence, for love of us.', 'Lord, when I am judged unfairly, give me your patience; and keep me from judging others.'],
-            2 => ['Jesus carries his Cross', 'The heavy beam is laid on shoulders torn by the scourging. Jesus embraces the Cross that will save the world.', 'Lord, help me to carry the crosses of my life without complaint, and to help others carry theirs.'],
-            3 => ['Jesus falls the first time', 'Weakened by suffering, Jesus falls beneath the weight. He rises and goes on.', 'Lord, when I fall into sin, lift me up and give me the strength to begin again.'],
-            4 => ['Jesus meets his Mother', 'Mary meets her Son on the way. Their eyes meet, and a sword pierces her heart.', 'Mother of Sorrows, stay with me in my suffering, and lead me always to your Son.'],
-            5 => ['Simon of Cyrene helps Jesus carry the Cross', 'A stranger coming in from the country is pressed into service, and shares the burden of the Lord.', 'Lord, open my eyes to those who need my help, and make me willing to give it.'],
-            6 => ['Veronica wipes the face of Jesus', 'A woman pushes through the crowd to wipe his face, and his image remains on her cloth.', 'Lord, imprint your face on my heart, and let me see you in the poor and the suffering.'],
-            7 => ['Jesus falls the second time', 'Jesus falls again, mocked by the crowd. Still he rises and goes on towards Calvary.', 'Lord, when I fall again into the same sins, do not let me lose hope in your mercy.'],
-            8 => ['Jesus meets the women of Jerusalem', 'The women weep for him, and Jesus, forgetting his own pain, tells them to weep for themselves and their children.', 'Lord, give me true sorrow for my sins, and a heart that cares for others even in my own trouble.'],
-            9 => ['Jesus falls the third time', 'Near the end of his strength, Jesus falls a third time, and rises to finish the work the Father gave him.', 'Lord, give me perseverance to the end, and never let me give up on the way to you.'],
-            10 => ['Jesus is stripped of his garments', 'His clothes are torn from him and divided among the soldiers. He who clothes the lilies is left with nothing.', 'Lord, free me from attachment to the things of this world, and clothe me in your grace.'],
-            11 => ['Jesus is nailed to the Cross', 'His hands and feet are pierced. He prays for those who crucify him: Father, forgive them.', 'Lord, nail my sins to your Cross, and teach me to forgive as you forgive.'],
-            12 => ['Jesus dies on the Cross', 'After three hours of agony Jesus commends his spirit to the Father and dies. The earth trembles.', '_Kneel for a moment in silence._ Lord, by your death you have given me life. Let me live and die for you.'],
-            13 => ['Jesus is taken down from the Cross', 'The body of Jesus is taken down and laid in the arms of his Mother.', 'Holy Mary, receive me as you received your Son, and keep me close to him.'],
-            14 => ['Jesus is laid in the tomb', 'Joseph of Arimathea and Nicodemus lay the body in a new tomb, and a stone is rolled across the entrance.', 'Lord, let me die to sin and be buried with you, so that I may rise with you to new life.'],
+            1 => [
+                'title' => 'Jesus is condemned to death',
+                'reading' => 'John 19:12-16',
+                'text' => 'Pilate sought to release him, but the Jews cried out, "If you release this man, you are not Caesar\'s friend; everyone who makes himself a king sets himself against Caesar." When Pilate heard these words, he brought Jesus out and said to the Jews, "Here is your King!" They cried out, "Away with him, away with him, crucify him!" Pilate said to them, "Shall I crucify your King?" The chief priests answered, "We have no king but Caesar!" Then he handed him over to them to be crucified.',
+                'christ' => 'In Pilate\'s hands, my friend, I see my Father\'s will. It is true that Pilate is unjust, but he is the lawful governor and he has power over me; and so the Son of God obeys a son of man. If I will bow to Pilate\'s rule, because this is my Father\'s will, can you refuse obedience to those whom I have placed over you?',
+                'man' => 'Lord Jesus, obedience cost you your life for me; it costs me an act of will - no more. And yet, how hard it is for me to bend. Remove the blinders from my eyes, that I may see that it is you whom I obey in all who govern me. Lord, it is you.',
+                'plea' => ['Have mercy on us, O Lord!', 'Have mercy on us.'],
+                'hymn' => "Through her heart his sorrow sharing,\nall his bitter anguish bearing,\nnow at length the sword had passed.",
+            ],
+            2 => [
+                'title' => 'Jesus takes his Cross',
+                'reading' => 'John 19:17',
+                'text' => 'So they took Jesus, and he went out, bearing his own cross, to the place of a skull, which is called in Hebrew Golgotha.',
+                'christ' => 'This cross, this chunk of tree, is what my Father chose for me. The crosses you must bear are largely products of your daily life: your weakness, dissatisfaction, insufficiency. And yet my Father, your Father, chose them too, for you. Receive them from his hands.',
+                'man' => 'Lord Jesus, I take my daily cross. I welcome the monotony, discomfort of all kinds, my disappointments, tensions, setbacks, cares, worries - all of them. I accept them. Remind me often that in carrying my cross, I am carrying yours with you.',
+                'plea' => ['Grant us your help, O Lord!', 'Grant us your help.'],
+                'hymn' => "Oh, how sad and sore distressed\nwas that Mother highly blessed\nof the sole-begotten One!",
+            ],
+            3 => [
+                'title' => 'Jesus falls the first time',
+                'reading' => 'Isaiah 50:5-7',
+                'text' => 'The Lord God has opened my ear, and I was not rebellious, I turned not backward. I gave my back to the smiters, and my cheeks to those who pulled out the beard; I hid not my face from shame and spitting. For the Lord God helps me; therefore I have not been confounded.',
+                'christ' => 'The God who made the universe and holds it in existence, the God who directs the movement of the cosmos - this God is, as man, too weak to bear a piece of timber. That is the will of my Father; I could not be your model otherwise. If you would be my follower, you also must accept without complaint your human limitations.',
+                'man' => 'Lord Jesus, how can I refuse? I willingly accept my weakness, irritation and my moods, my headaches and fatigue, my difficulties in work and at home, all my defects of body, mind and soul. These "handicaps" of my humanity are your will for me; I accept them gladly. After your fall you picked yourself up - now pick me up, Lord.',
+                'plea' => ['Grant us your help, O Lord!', 'Grant us your help.'],
+                'hymn' => "Christ above in torment hangs;\nshe beneath beholds the pangs\nof her dying, glorious Son.",
+            ],
+            4 => [
+                'title' => 'Jesus meets his Mother',
+                'reading' => 'Luke 2:34-35',
+                'text' => '"Behold, this child is set for the fall and rising of many in Israel, and for a sign that is spoken against; and a sword will pierce through your own soul also, that thoughts out of many hearts may be revealed."',
+                'christ' => 'My mother sees me whipped. She sees me kicked and driven like a beast. She sees me disgraced. But she does not utter a word of protest or complaint. She shares my martyrdom.',
+                'man' => 'Lord Jesus, it is harder to watch the pains of those we love than to bear our own. To carry my cross after you, I too must stand and watch the sufferings of my dear ones. I must watch the poverty of my people - their tattered clothes, malnutrition, no water, no electricity, and what is more, little hope for the future. And I must let them watch mine too. I do believe that for those who love you, all things work together unto good. They must.',
+                'plea' => ['Come to our aid, O Lord!', 'Come to our aid.'],
+                'hymn' => "Is there one who would not weep,\nwhelmed in miseries so deep,\nChrist's dear Mother to behold?",
+            ],
+            5 => [
+                'title' => 'Simon helps Jesus to carry his Cross',
+                'reading' => 'Mark 15:21',
+                'text' => 'And they compelled a passer-by, Simon of Cyrene, who was coming in from the country, the father of Alexander and Rufus, to carry his cross.',
+                'christ' => 'I am physically weak; I can no longer bear the cross alone. So they compel Simon to help me, and indeed he helps me. Why not you too? Lift the burden from another\'s back. Each time you do that, you lift the cross\'s awful weight that crushes me.',
+                'man' => 'Lord, make me realise that each time I pick up an object off the floor, assist my colleagues in some small task, each time I lend my hand in any way - it matters not to whom - my name is Simon, and the kindness I extend to them I really give to you.',
+                'plea' => ['Have mercy on us, O Lord!', 'Have mercy on us.'],
+                'hymn' => "Can the human heart refrain\nfrom partaking in her pain,\nin that Mother's pain untold?",
+            ],
+            6 => [
+                'title' => 'Veronica wipes the face of Jesus',
+                'reading' => 'Isaiah 53:1-3',
+                'text' => 'Who has believed what we have heard? And to whom has the arm of the Lord been revealed? For he grew up before him like a young plant, and like a root out of dry ground; he had no form or comeliness that we should look at him, and no beauty that we should desire him. He was despised and rejected by men; a man of sorrows, and acquainted with grief; and as one from whom men hide their faces he was despised, and we esteemed him not.',
+                'christ' => 'Can you be brave enough to wipe my bloody face? "Where is your face?" you may ask me. And I will answer: "Everywhere." At home whenever eyes fill up with tears; at work when tensions rise; in the classroom, on playgrounds, in the remote and dirty villages, the courts, the hospitals, the jails - wherever suffering exists, my face is there, and there I look for you to wipe away my blood and tears.',
+                'man' => 'Lord, this is hard. It needs courage and self-sacrifice; it is an uncomfortable job. But I will not run away from it. Come and act in me - and not in me alone, but in all men - so that we may reveal not your bloody but your glorious face on earth.',
+                'plea' => ['Have mercy on us, O Lord!', 'Have mercy on us.'],
+                'hymn' => "Bruised, derided, cursed, defiled,\nshe beheld her tender Child\nall with bloody scourges rent.",
+            ],
+            7 => [
+                'title' => 'Jesus falls again',
+                'reading' => 'Isaiah 53:4-6',
+                'text' => 'Surely he has borne our griefs and carried our sorrows; yet we esteemed him stricken, smitten by God, and afflicted. But he was wounded for our transgressions, he was bruised for our iniquities; upon him was the chastisement that made us whole, and with his stripes we are healed. All we like sheep have gone astray; we have turned every one to his own way; and the Lord has laid on him the iniquity of us all.',
+                'christ' => 'This seventh step, my child, is one that tests your will. From this fall learn to persevere in doing good. Never say, "I can\'t go on." Come to me and I will give you rest. Trust me and carry on.',
+                'man' => 'Difficulties remain difficult, Lord! When failure presses heavily on me and I am desolate and discouraged, stretch out your hand to lift me up. Alone, there is nothing I can do. With you, I can do all things - I will.',
+                'plea' => ['Come to our aid, O Lord!', 'Come to our aid.'],
+                'hymn' => "For the sins of his own nation\nsaw him hang in desolation,\ntill his spirit forth he sent.",
+            ],
+            8 => [
+                'title' => 'Jesus consoles the women',
+                'reading' => 'Luke 23:27-31',
+                'text' => 'And there followed him a great multitude of the people, and of women who bewailed and lamented him. But Jesus turning to them said, "Daughters of Jerusalem, do not weep for me, but weep for yourselves and for your children. For behold, the days are coming when they will say, \'Blessed are the barren, and the wombs that never bore, and the breasts that never gave suck!\' Then they will begin to say to the mountains, \'Fall on us\'; and to the hills, \'Cover us.\' For if they do this when the wood is green, what will happen when it is dry?"',
+                'christ' => 'How often have I longed to gather my children into one communion with me! But they refused, and now these women weep for me. I mourn for them and the sorrows that will come. My dear child, you can really be more gentle; you too can be kind.',
+                'man' => 'Lord, teach me, help me to learn. When I would snap at those who hurt me with their ridicule, those who misunderstand me, those whom I think hinder my progress with some misguided helpfulness, those who intrude upon my privacy, those who restrict my freedom and liberty - then help me curb my tongue. May gentleness become my cloak.',
+                'plea' => ['Have mercy on us, O Lord!', 'Have mercy on us.'],
+                'hymn' => "O thou Mother, fount of love,\ntouch my spirit from above,\nmake my heart with thine accord.",
+            ],
+            9 => [
+                'title' => 'Jesus falls the third time',
+                'reading' => 'Isaiah 53:8-10',
+                'text' => 'By oppression and judgement he was taken away; and as for his generation, who considered that he was cut off out of the land of the living, stricken for the transgression of my people? And they made his grave with the wicked and with a rich man in his death, although he had done no violence, and there was no deceit in his mouth. Yet it was the will of the Lord to bruise him; he has put him to grief; when he makes himself an offering for sin, he shall see his offspring, he shall prolong his days; the will of the Lord shall prosper in his hand.',
+                'christ' => 'I have fallen down again, completely drained of strength. My body cannot move, and yet my will is mine - and so is yours. My child, this one thing is certain: your body may be broken, but no force on earth and none in hell can take away your will. Your will is yours.',
+                'man' => 'My Lord, after a moment\'s rest you took off again and staggered on. I can do the same, because my will is mine. When all my strength is gone, and guilt and self-reproach press me to earth and seem to hold me fast, when I am pressed down by the thought that I am of a fallen race, protect me from the sin of Judas; save me from despair. Lord, never let me feel that any sin of mine is greater than your love. No matter what my past has been, I can begin anew.',
+                'plea' => ['Have mercy on us, O Lord!', 'Have mercy on us.'],
+                'hymn' => "Make me feel as thou hast felt;\nmake my soul to glow and melt\nwith the love of Christ my Lord.",
+            ],
+            10 => [
+                'title' => 'Jesus is stripped',
+                'reading' => 'John 19:23-24',
+                'text' => 'When the soldiers had crucified Jesus they took his garments and made four parts, one for each soldier; also his tunic. But the tunic was without seam, woven from top to bottom; so they said to one another, "Let us not tear it, but cast lots for it to see whose it shall be." This was to fulfil the scripture, "They parted my garments among them, and for my clothing they cast lots."',
+                'christ' => 'Behold the poorest king that ever lived. Before the creatures of my own hand I stand stripped. The cross, my deathbed, is not even my own. Possessing nothing, I own all - I own my Father\'s love. You too own everything; so do not worry about your food, your clothes and your life.',
+                'man' => 'Lord, strip me of the craving for prestige, position, wealth and privileges. Root out of me all traces of envy of my neighbour who has more than I. Release me from the vice of pride, my longing to exalt myself; teach me that there is something called humility. May I be poor in spirit, Lord.',
+                'plea' => ['Come to our aid, O Lord!', 'Come to our aid.'],
+                'hymn' => "Holy Mother, pierce me through;\nin my heart each wound renew\nof my Saviour crucified.",
+            ],
+            11 => [
+                'title' => 'Jesus is crucified',
+                'reading' => 'John 19:18-19',
+                'text' => 'There they crucified him, and with him two others, one on either side, and Jesus between them. Pilate also wrote a title and put it on the cross; it read, "Jesus of Nazareth, the King of the Jews."',
+                'christ' => 'My executioners pressed the nail into my hand until it stabbed my flesh. Then a heavy hammer-blow smashed, and pain exploded like a bomb of fire in my brain. Then they seized my other arm, and my legs, and each time agony again exploded - all for you.',
+                'man' => 'My God, am I worth all this? What can I give you in return? Here and now I accept, for the rest of my life, whatever sickness, torment or agony will come to me. You suffered to be my Redeemer; I will suffer to be a co-redeemer of my fellow men.',
+                'plea' => ['Give us your help, O Lord!', 'Give us your help.'],
+                'hymn' => "Let me share with thee his pain,\nwho for all my sins was slain,\nwho for me in torments died.",
+            ],
+            12 => [
+                'title' => 'Jesus dies',
+                'rubric' => 'All kneel silently for a moment.',
+                'reading' => 'John 19:28-30',
+                'text' => 'That the scripture might be fulfilled, Jesus said, "I thirst." A bowl full of vinegar stood there; so they put a sponge full of the vinegar on hyssop and held it to his mouth. When Jesus had received the vinegar, he said, "It is finished"; and he bowed his head and gave up his spirit.',
+                'christ' => 'Now the cross has become a pulpit. Listen to the good news I proclaim from it: "Father, forgive them." "You will be with me in paradise." "There is your mother; there, your son." "I thirst." "It is complete."',
+                'man' => 'Lord Jesus, what can I say or do? I offer you my death. I accept now the time and kind of death in store for me. I offer you my death for my own sins and for those of all my fellow men.',
+                'plea' => ['Forgive us our sins, O Lord!', 'Forgive us our sins.'],
+                'hymn' => "Let me mingle tears with thee,\nmourning him who mourned for me,\nall the days that I may live.",
+            ],
+            13 => [
+                'title' => 'Jesus is taken down from the Cross',
+                'reading' => 'John 19:38-39',
+                'text' => 'After this Joseph of Arimathea, who was a disciple of Jesus, but secretly, for fear of the Jews, asked Pilate that he might take away the body of Jesus, and Pilate gave him leave. So he came and took away his body. Nicodemus also, who had at first come to him by night, came bringing a mixture of myrrh and aloes, about a hundred pounds\' weight.',
+                'christ' => 'The sacrifice is done. Yes, my Mass is complete - but not my mother\'s, and not yours. Those you love will part from you, and grief will come to you. You too will die one day - a day you do not know. Are you prepared for it?',
+                'man' => 'Lord, help me to accept the partings that must come: from friends who go away, and most of all from my dear ones when you call them to eternal life. Help me to get ready, so that the day, whenever it comes, will not be a shock to me.',
+                'plea' => ['Have mercy on us, O Lord!', 'Have mercy on us.'],
+                'hymn' => "By the cross with thee to stay,\nthere with thee to weep and pray,\nis all I ask of thee to give.",
+            ],
+            14 => [
+                'title' => 'Jesus is buried',
+                'reading' => 'John 19:40-42',
+                'text' => 'They took the body of Jesus, and bound it in linen cloths with the spices, as is the burial custom of the Jews. Now in the place where he was crucified there was a garden, and in the garden a new tomb where no one had ever been laid. So because of the Jewish day of Preparation, as the tomb was close at hand, they laid Jesus there.',
+                'christ' => 'So ends my mortal life. But now another life begins - for Mary and for Magdalene, for Peter and John, for you. My work as man is done; my work within and through the Church must now commence. I look to you. You are my friend; you are my apostle.',
+                'man' => 'Lord Jesus, it is hard to be your apostle; the demands are great. You have completed your work; what is left is mine, that of my fellow men, that of your Church. The teachings you could not impart, let me impart. The sufferings you could not bear, let me bear. The work of love you could not do in your short life on earth, let me do - all through you, for you are all in all.',
+                'plea' => ['Come to our aid, O Lord!', 'Come to our aid.'],
+                'hymn' => "While my body here decays,\nmay my soul thy goodness praise,\nsafe in paradise with thee. Amen.",
+            ],
         ];
 
         $roman = [1 => 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV'];
 
         $prayers = [[
             'slug' => 'stations-of-the-cross-opening',
-            'title' => 'Stations of the Cross: Opening prayer',
-            'summary' => 'How the Way of the Cross is prayed, and the prayer to begin.',
+            'title' => 'Stations of the Cross: Introduction',
+            'summary' => 'How the Way of the Cross begins: Christ speaks, and man responds.',
+            'replace' => true,
             'content' => <<<'TXT'
             _The Stations are fourteen moments of the Passion, prayed station by station around the church - especially on the Fridays of Lent and on Good Friday. At each station the leader announces it and all genuflect at the versicle._
 
-            ## Opening prayer
-            My Lord Jesus Christ,
-            you have made this journey to die for me with unspeakable love,
-            and I have so many times ungratefully abandoned you.
-            But now I love you with my whole heart,
-            and because I love you, I repent sincerely for having ever offended you.
-            Pardon me, my God, and permit me to accompany you on this journey.
-            You go to die for love of me;
-            I wish also, my beloved Redeemer, to die for love of you. Amen.
+            In the name of the Father, and of the Son, and of the Holy Spirit. Amen.
 
-            ## Stabat Mater
-            _A verse may be sung between the stations:_
+            ## Christ speaks
+            These fourteen steps you are about to walk, you do not take alone. I am with you; we are truly one. And therefore my way of the cross, two thousand years ago, and your own "way" now are also one. Yet there is a difference: my life was incomplete until I crowned it with my death. Your fourteen steps will not be complete until you crown them with your life.
+
+            ## Man responds
+            My Lord Jesus Christ, you walked this road of suffering even to your death. You did this for me, and yet I have so often failed to love you by my sins. Now I want to love you with all my heart and to turn away from everything that offends you. Pardon me, my God. Allow me to follow you on this journey. You went out to die for love of me; give me the courage and the faith to be able to die for love of you whenever the right time comes. I want to live and die always united to you. Amen.
+
+            ## Hymn
             At the Cross her station keeping,
             stood the mournful Mother weeping,
             close to Jesus to the last.
             TXT,
         ]];
 
-        foreach ($stations as $number => [$title, $meditation, $prayer]) {
+        foreach ($stations as $number => $station) {
+            [$versicle, $response] = $station['plea'];
+            $rubric = isset($station['rubric']) ? "_{$station['rubric']}_\n\n" : '';
+
             $prayers[] = [
                 'slug' => "station-{$number}",
-                'title' => "Station {$roman[$number]}: {$title}",
+                'title' => "Station {$roman[$number]}: {$station['title']}",
+                'replace' => true,
                 'content' => <<<TXT
-                **V.** We adore you, O Christ, and we praise you.
+                {$rubric}**V.** We adore you, O Christ, and we praise you.
                 **R.** Because by your holy Cross you have redeemed the world.
 
-                {$meditation}
+                ## Reading: {$station['reading']}
+                {$station['text']}
 
-                {$prayer}
+                ## Christ speaks
+                {$station['christ']}
 
-                _Our Father, Hail Mary, Glory Be._
+                ## Man responds
+                {$station['man']}
 
-                **V.** Have mercy on us, O Lord.
-                **R.** Have mercy on us.
+                **V.** {$versicle}
+                **R.** {$response}
+
+                ## Hymn
+                {$station['hymn']}
                 TXT,
             ];
         }
 
         $prayers[] = [
             'slug' => 'stations-of-the-cross-closing',
-            'title' => 'Stations of the Cross: Closing prayer',
+            'title' => 'Stations of the Cross: Conclusion and blessing',
+            'replace' => true,
             'content' => <<<'TXT'
-            Lord Jesus Christ,
-            by your Passion and Death you have redeemed the world.
-            Grant that we who have followed you on the way of the Cross
-            may share in the glory of your Resurrection,
-            who live and reign for ever and ever. Amen.
+            ## Christ speaks
+            You remember what I told you at the beginning, when you joined me on the way of my cross? I said: "My life was incomplete until I crowned it with my death. Your fourteen steps will not be complete until you crown them with your life." Accept each moment that comes to you with faith and trust. All that happens to you has my mark on it. Seek me not in faraway places; I am very close to you. Your home, your working place, the streets, the markets, the playgrounds - these are altars where you offer love, and I am there with you. I want you to live your life. So now, take up your cross and follow me.
 
-            _It is customary to close with an Our Father, a Hail Mary and a Glory Be for the intentions of the Holy Father._
+            ## Prayer before a Crucifix
+            O good and gentle Jesus, before thy face I humbly kneel, and with the greatest fervour of spirit I beg and beseech thee to implant firmly into my heart lively sentiments of faith, hope and charity, true contrition for my sins, and a firm purpose of amendment; while I meditate on thy five most precious wounds, having ever before my eyes the words of David the prophet concerning thee, my Jesus: "They have pierced my hands and my feet; they have numbered all my bones."
+
+            ## Parce Domine
+            **V.** Parce, Domine,
+            **R.** parce populo tuo: ne in aeternum irascaris nobis. _(three times)_
+
+            Pie Jesu Domine, dona eis requiem sempiternam.
+
+            Jube, Domine, benedicere.
+
+            ## The blessing
+            May our Lord Jesus Christ, who was scourged for our sake, who carried his cross, and who was crucified for our sake, bless us in the name of the Father, and of the Son, and of the Holy Spirit.
+            **Amen.**
             TXT,
         ];
 

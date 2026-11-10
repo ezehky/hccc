@@ -46,6 +46,18 @@ new class extends Component
     }
 
     /**
+     * Someone was added with "add another" ticked: the modal stays open for the
+     * next person, and the listing and its counts take in the one just added.
+     */
+    #[On('personAdded')]
+    public function whenPersonAdded(int $id, string $slot): void
+    {
+        if ($slot === 'register') {
+            unset($this->users, $this->metrics);
+        }
+    }
+
+    /**
      * The listing as a table, for WithDataTable.
      */
     protected function tableColumns(): array
@@ -364,7 +376,7 @@ new class extends Component
                 <flux:heading size="lg">Add a parishioner</flux:heading>
                 <flux:text class="mt-1">Search first - they may already be on the register, perhaps through a society.</flux:text>
             </div>
-            <livewire:livewire.person-picker slot="register" />
+            <livewire:livewire.person-picker slot="register" :offer-another="true" />
         </div>
     </flux:modal>
 </div>

@@ -40,9 +40,19 @@ new class extends Component
     #[Locked]
     public array $vocations = [];
 
+    /**
+     * Offer "add another" on the new-person form. Only a screen whose whole job
+     * is adding people - the register itself - passes it; a society roll or an
+     * office wants the one person it asked for.
+     */
+    #[Locked]
+    public bool $offerAnother = false;
+
     public string $term = '';
 
     public bool $adding = false;
+
+    public bool $another = false;
 
     /** @var array<string, mixed> */
     public array $person = [];
@@ -145,6 +155,18 @@ new class extends Component
 
         $user = $service->register($this->person, auth()->user());
 
+        // Entering a family, or a society's paper roll, is one person after
+        // another: the form clears for the next instead of leaving the screen.
+        // The parent hears personAdded rather than personPicked, so it can
+        // refresh what it shows without going to the new account.
+        if ($this->offerAnother && $this->another) {
+            $this->reset('pickedId', 'term', 'adding', 'person');
+            unset($this->results);
+            $this->dispatch('personAdded', id: $user->id, slot: $this->slot);
+
+            return $this->respondSuccess(__(':name added to the register as :number. Add the next person.', ['name' => $user->name, 'number' => $user->member_number]));
+        }
+
         $this->adding = false;
         $this->pickedId = $user->id;
         $this->dispatch('personPicked', id: $user->id, slot: $this->slot);
@@ -210,7 +232,10 @@ new class extends Component
                         @endforeach
                     </flux:select>
                 </div>
-                <div class="flex justify-end gap-2">
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                    @if ($offerAnother)
+                        <flux:checkbox wire:model="another" :label="__('Add another person after this')" class="me-auto" />
+                    @endif
                     <flux:button size="sm" variant="ghost" wire:click="$set('adding', false)">{{ __('Cancel') }}</flux:button>
                     <flux:button size="sm" variant="primary" wire:click="register">{{ __('Add to the register') }}</flux:button>
                 </div>

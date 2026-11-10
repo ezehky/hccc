@@ -97,8 +97,9 @@
             <p class="mt-6 text-sm text-slate-500">{{ __('Feast days do not change Mass times by themselves. For the actual Masses on a date, see') }} <a href="{{ route('mass.times') }}" class="font-medium text-lime-700 underline">{{ __('Mass times') }}</a>.</p>
         @else
             <div class="grid gap-6 lg:grid-cols-[14rem_1fr]">
-                {{-- Side tabs --}}
-                <nav aria-label="{{ $title }}" class="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+                {{-- Side tabs. Held in view on a wide screen while the readings
+                     scroll, clear of the sticky site header. --}}
+                <nav aria-label="{{ $title }}" class="flex gap-2 overflow-x-auto lg:sticky lg:top-28 lg:flex-col lg:self-start lg:overflow-visible">
                     @foreach ($sidebar as $key => [$icon, $label])
                         <a href="{{ route($route, $key === 'day' ? ['view' => $key] : ['view' => $key, 'date' => $date]) }}" @if ($view === $key) aria-current="page" @endif @class(['flex shrink-0 items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors', 'bg-navy-900 text-white shadow-sm' => $view === $key, 'bg-white text-navy-900 hover:bg-slate-50' => $view !== $key])>
                             <flux:icon :icon="$icon" class="size-5" /> {{ $label }}
