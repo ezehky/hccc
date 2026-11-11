@@ -272,8 +272,9 @@ class UserService
                 : $blocked;
         }
 
-        // Check that this account belongs in this workspace at all
-        abort_unless($user->isType($type), 404);
+        // Check that this account belongs in this workspace at all. An admin also
+        // reaches the member workspace, for their own bookings and societies.
+        abort_unless($user->user_type->reaches($type), 404);
 
         // Email verification check. The keys are read with defaults rather than
         // indexed: an install whose site config has not been seeded yet must still
@@ -296,9 +297,9 @@ class UserService
         // Update the last seen timestamp for the user
         app(UserService::class, ['user' => $user])->updateLastSeen();
 
-        // Share the workspace navigation with every view. An account has exactly one
-        // type, so there is no workspace to switch to and nothing here offers one —
-        // the sidebar renders what this type reaches and nothing else.
+        // Share the workspace navigation with every view. The sidebar is the
+        // workspace's, not the account's: an admin in the member workspace sees
+        // the member menu, with a link back to administration.
         View::share([
             'dashboardRoute' => $type->dashboardRoute(),
             'currentType' => $type,

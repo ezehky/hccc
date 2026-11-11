@@ -144,9 +144,9 @@ new class extends Component
 
         $verify = (bool) $this->entry['verify'] && $this->canVerify;
 
-        // The payment belongs to the account found on the register. A staff
-        // account is never the owner of a parish receipt.
-        $owner = $this->payer?->isUser() ? $this->payer : null;
+        // The payment belongs to the account found on the register - a member's
+        // or an administrator's, who pays levies like any other parishioner.
+        $owner = $this->payer;
 
         $result = app(ParishPaymentService::class)->recordManual(
             ['name' => $this->entry['payer_name'], 'email' => $this->entry['payer_email'] ?: null, 'phone' => $this->entry['payer_phone'] ?: null],

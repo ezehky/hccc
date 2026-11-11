@@ -71,6 +71,16 @@ new class extends Component
     }
 
     /**
+     * Whether the parish has Find Me switched on. A listing chosen while it is
+     * off is kept, and shows again the day it comes back.
+     */
+    #[Computed]
+    public function findMeOpen(): bool
+    {
+        return app(DirectoryService::class)->isEnabled();
+    }
+
+    /**
      * Does this account get the author card?
      *
      * Only somebody who actually writes. A bio and a set of handles on an account
@@ -190,7 +200,6 @@ new class extends Component
      */
     public function saveDirectoryListing(): bool
     {
-        $this->respondError(__('Only members can be listed on Find Me.'), if: ! $this->user->isUser());
         $this->respondError(
             __('You cannot change what somebody shares publicly while viewing the site as them.'),
             if: app(ImpersonationService::class)->isImpersonating(),
@@ -421,31 +430,39 @@ new class extends Component
         </flux:card>
     @endif
 
-    {{-- Find Me. A member's own switch for the public directory: off until they
-         turn it on, and each detail beyond the name is ticked separately. --}}
-    @if ($user->isUser())
-        <flux:card class="space-y-6">
-            <div>
-                <flux:heading level="2" size="lg">{{ __('Find Me') }}</flux:heading>
-                <flux:text class="mt-1">
-                    {{ __('Let parishioners find you on the public Find a parishioner page, by your name or member number.') }}
+    {{-- Find Me. The account holder's own switch for the public directory: off
+         until they turn it on, and each detail beyond the name is ticked
+         separately. Administrators are parishioners too, so it is offered to
+         every account. --}}
+    <flux:card class="space-y-6">
+        <div>
+            <flux:heading level="2" size="lg">{{ __('Find Me') }}</flux:heading>
+            <flux:text class="mt-1">
+                {{ __('Let parishioners find you on the public Find a parishioner page, by your name or member number.') }}
+                @if ($this->findMeOpen)
                     <flux:link :href="route('find-me')" target="_blank">{{ __('See the page') }}</flux:link>
-                </flux:text>
-            </div>
+                @endif
+            </flux:text>
+        </div>
 
-            <form wire:submit="saveDirectoryListing" class="space-y-6">
-                <flux:switch wire:model.live="directory_listed" :label="__('List me on Find Me')" :description="__('Off means nobody can find you there, whatever is ticked below.')" />
+        @unless ($this->findMeOpen)
+            <flux:callout icon="information-circle" variant="secondary">
+                <flux:callout.text>{{ __('The parish has closed the Find a parishioner page for now. What you choose here is kept and shows again when it reopens.') }}</flux:callout.text>
+            </flux:callout>
+        @endunless
 
-                <flux:checkbox.group wire:model="directory_shares" :label="__('Show besides my name')" @class(['opacity-50' => ! $directory_listed])>
-                    @foreach (DirectoryShareEnum::cases() as $share)
-                        <flux:checkbox :value="$share->value" :label="__($share->label())" :description="__($share->description())" :disabled="! $directory_listed" />
-                    @endforeach
-                </flux:checkbox.group>
+        <form wire:submit="saveDirectoryListing" class="space-y-6">
+            <flux:switch wire:model.live="directory_listed" :label="__('List me on Find Me')" :description="__('Off means nobody can find you there, whatever is ticked below.')" />
 
-                <flux:button type="submit" variant="primary">{{ __('Save Find Me') }}</flux:button>
-            </form>
-        </flux:card>
-    @endif
+            <flux:checkbox.group wire:model="directory_shares" :label="__('Show besides my name')" @class(['opacity-50' => ! $directory_listed])>
+                @foreach (DirectoryShareEnum::cases() as $share)
+                    <flux:checkbox :value="$share->value" :label="__($share->label())" :description="__($share->description())" :disabled="! $directory_listed" />
+                @endforeach
+            </flux:checkbox.group>
+
+            <flux:button type="submit" variant="primary">{{ __('Save Find Me') }}</flux:button>
+        </form>
+    </flux:card>
 
     {{-- Change password --}}
     <flux:card class="space-y-6">

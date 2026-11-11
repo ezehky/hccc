@@ -192,9 +192,16 @@ new class extends Component
             </h1>
             <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">Here is the state of your workspace today.</p>
         </div>
-        <flux:button variant="primary" icon="user-plus" :href="route('admin.admins')" wire:navigate class="press w-full sm:w-auto">
-            Add user
-        </flux:button>
+        <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            {{-- The administrator's own bookings, pledges and societies: the
+                 member workspace, where every parishioner keeps theirs. --}}
+            <flux:button icon="heart" :href="route('user.dashboard')" wire:navigate class="press w-full sm:w-auto">
+                My parish life
+            </flux:button>
+            <flux:button variant="primary" icon="user-plus" :href="route('admin.admins')" wire:navigate class="press w-full sm:w-auto">
+                Add user
+            </flux:button>
+        </div>
     </section>
 
     <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7" aria-label="Parish today">
@@ -325,4 +332,8 @@ new class extends Component
             @endforelse
         </div>
     </flux:card>
+
+    {{-- An administrator is a parishioner too: their own zone and societies,
+         with the executive to call, as every member sees them. --}}
+    <livewire:livewire.my-communities />
 </div>

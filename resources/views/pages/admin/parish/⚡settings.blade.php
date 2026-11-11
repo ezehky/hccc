@@ -81,6 +81,8 @@ new class extends Component
             'parish.livestreams' => ['array', 'max:10'],
             'parish.livestreams.*.label' => ['required', 'string', 'max:60'],
             'parish.livestreams.*.url' => ['required', 'url', 'starts_with:https://', 'max:255'],
+            'parish.find_me_enabled' => ['boolean'],
+            'parish.find_me_list_all' => ['boolean'],
             ...$this->imagePickerRules(),
         ];
     }
@@ -129,6 +131,8 @@ new class extends Component
         unset($this->parish['confession_times'], $this->parish['livestream_url'], $this->parish['liturgy'], $this->parish['catechist_contact'], $this->parish['directions'], $this->parish['accessibility_contact']);
         $this->parish['confession_schedule'] = array_values($this->parish['confession_schedule'] ?? []);
         $this->parish['livestreams'] = array_values($this->parish['livestreams'] ?? []);
+        $this->parish['find_me_enabled'] = (bool) ($this->parish['find_me_enabled'] ?? true);
+        $this->parish['find_me_list_all'] = (bool) ($this->parish['find_me_list_all'] ?? false);
 
         $blog = app(BlogService::class);
 
@@ -176,6 +180,7 @@ new class extends Component
         'homepage' => ['label' => __('Homepage'), 'icon' => 'home', 'fields' => ['parish.welcome', 'parish.hero_quote', 'image_slots']],
         'worship' => ['label' => __('Worship'), 'icon' => 'sparkles', 'fields' => ['parish.confession_schedule', 'parish.livestreams']],
         'offices' => ['label' => __('Offices & care'), 'icon' => 'briefcase', 'fields' => ['parish.office_services', 'parish.catechist_note', 'parish.sick_call']],
+        'find-me' => ['label' => __('Find Me'), 'icon' => 'magnifying-glass', 'fields' => ['parish.find_me_enabled', 'parish.find_me_list_all']],
     ])
 
     <form wire:submit="save" class="space-y-6">
@@ -285,6 +290,18 @@ new class extends Component
             <flux:card class="space-y-4">
                 <flux:heading size="lg" class="font-heading font-bold">{{ __('Care of the sick') }}</flux:heading>
                 <x-form.rich-text wire:model="parish.sick_call" :label="__('Sick-call instructions (verified only)')" :placeholder="__('Who to call and what to have ready')" />
+            </flux:card>
+        </div>
+
+        {{-- Find Me --}}
+        <div x-show="tab === 'find-me'" x-cloak role="tabpanel" class="space-y-6">
+            <flux:card class="space-y-6">
+                <div>
+                    <flux:heading size="lg" class="font-heading font-bold">{{ __('Find a parishioner') }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('The public page where parishioners who chose to be listed can be found. Each person still decides on their own profile whether they are listed and what is shown.') }}</flux:text>
+                </div>
+                <flux:switch wire:model.live="parish.find_me_enabled" :label="__('Open the Find a parishioner page')" :description="__('Off closes the page and removes it from the menu. The choices people made on their profiles are kept for when it reopens.')" />
+                <flux:switch wire:model="parish.find_me_list_all" :label="__('Show everyone listed from the start')" :description="__('On, every listed parishioner is shown when the page opens and the society and zone filters work on their own. Off, nobody is shown until a name or member number is searched, which makes the list harder to copy.')" :disabled="! ($parish['find_me_enabled'] ?? true)" />
             </flux:card>
         </div>
 

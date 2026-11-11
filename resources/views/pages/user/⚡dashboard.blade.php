@@ -12,9 +12,13 @@ use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 /**
- * The parishioner's own view: upcoming Mass bookings and appointments, payments
- * waiting on verification, and receipts. Everything here starts from the
- * signed-in account - there is no parish total, and nobody else's intention.
+ * The parishioner's own view: their zone and societies with the executive to
+ * call, upcoming Mass bookings and appointments, payments waiting on
+ * verification, and receipts. Everything here starts from the signed-in
+ * account - there is no parish total, and nobody else's intention.
+ *
+ * An administrator lands here from My parish life and sees the same page: it
+ * is their account as a parishioner.
  */
 new class extends Component
 {
@@ -115,7 +119,7 @@ new class extends Component
     <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
             <flux:heading size="xl" class="font-heading font-bold">{{ kGreeting(str($user->name)->before(' ')->toString()) }}</flux:heading>
-            <flux:text class="mt-1">{{ __('Your bookings, appointments and receipts at :parish.', ['parish' => data_get($_configs, 'name')]) }}</flux:text>
+            <flux:text class="mt-1">{{ __('Your societies, bookings, appointments and receipts at :parish.', ['parish' => data_get($_configs, 'name')]) }}</flux:text>
         </div>
         <div class="flex flex-wrap gap-2">
             <flux:button :href="route('mass.book')" variant="primary" icon="book-open" wire:navigate>{{ __('Book a Mass') }}</flux:button>
@@ -134,6 +138,8 @@ new class extends Component
             <x-slot name="actions"><flux:button size="sm" :href="$item['href']" wire:navigate>{{ $item['cta'] }}</flux:button></x-slot>
         </flux:callout>
     @endforeach
+
+    <livewire:livewire.my-communities />
 
     <div class="grid gap-6 xl:grid-cols-2">
         <flux:card class="space-y-4">

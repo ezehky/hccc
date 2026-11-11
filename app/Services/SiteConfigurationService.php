@@ -238,6 +238,11 @@ class SiteConfigurationService
                 // One button per channel on the Videos page: a label and an
                 // https link (YouTube, Facebook, Mixlr ...).
                 'livestreams' => [],
+                // The public Find a parishioner page. Closed, its route is a 404
+                // and its menu link goes. list_all shows every listed person
+                // before a search; off, nobody is shown until somebody searches.
+                'find_me_enabled' => true,
+                'find_me_list_all' => false,
             ],
             'site-images' => [
                 'hero' => '',

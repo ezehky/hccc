@@ -134,6 +134,12 @@ Change it before the kit becomes a real project.
   why the hour expiry is checked there. Any new screen that *changes* an account rather
   than showing it needs `abort_if(app(ImpersonationService::class)->isImpersonating(), 404)`
   in `mount()`, the way the security, delete-account and download-data screens do.
+- **An admin is a parishioner too.** `UserTypeEnum::reaches()` lets an admin into the
+  member workspace ("My parish life") for their own bookings, pledges, receipts and
+  societies; a member never reaches the admin one. Do not guard a parish feature with
+  `isUser()` — an admin can hold a society office, sit on the roll, book a Mass and be
+  listed on Find Me. Only the member *account* screens (security, delete, download)
+  refuse an admin, whose account lives on the admin profile.
 - **`UserTypeEnum::dashboardRoute()` returns a URL, not a route name.** Pass it to
   `redirect()->to()`; `redirect()->route()` throws.
 - **Anonymized accounts are soft-deleted, so every ordinary query misses them.** The

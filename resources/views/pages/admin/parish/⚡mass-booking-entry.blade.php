@@ -174,7 +174,7 @@ new class extends Component
             $verify,
             $this->entry['received_at'],
             $this->entry['reference'] ?: null,
-            $this->payer?->isUser() ? $this->payer : null,
+            $this->payer,
         );
 
         $this->respondError(\is_string($result) ? __($result) : '', \is_string($result));

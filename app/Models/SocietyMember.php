@@ -65,6 +65,6 @@ class SocietyMember extends Model
     #[Scope]
     protected function onRoll(Builder $query): void
     {
-        $query->whereIn('membership_status', [StatusMembership::ACTIVE, StatusMembership::SUSPENDED]);
+        $query->whereIn('membership_status', StatusMembership::onRoll());
     }
 }

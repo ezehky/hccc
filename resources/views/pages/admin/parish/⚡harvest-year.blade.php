@@ -192,7 +192,7 @@ new class extends Component
         <flux:button :href="route('harvest.year', $harvest->year)" icon="arrow-top-right-on-square" target="_blank">{{ __('Public page') }}</flux:button>
     </div>
 
-    <flux:radio.group wire:model.live="tab" variant="segmented" class="max-w-2xl">
+    <flux:radio.group wire:model.live="tab" variant="segmented" class="w-fit max-w-full overflow-x-auto">
         <flux:radio value="programme" :label="__('Programme')" />
         <flux:radio value="committee" :label="__('Committee')" />
         <flux:radio value="levies" :label="__('Levies')" />

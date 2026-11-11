@@ -83,8 +83,10 @@
                     aria-label="{{ __('My account') }}"
                 />
             @else
-                <flux:button :href="route('login')" variant="ghost" size="sm" icon="user-circle" class="hidden md:inline-flex 2xl:hidden" aria-label="{{ __('Sign in') }}" />
-                <flux:button :href="route('login')" variant="ghost" size="sm" class="hidden whitespace-nowrap 2xl:inline-flex">{{ __('Sign in') }}</flux:button>
+                {{-- One link: the icon alone where space is short, the words beside it on a wide screen. --}}
+                <flux:button :href="route('login')" variant="ghost" size="sm" icon="user-circle" class="hidden whitespace-nowrap md:inline-flex" aria-label="{{ __('Sign in') }}">
+                    <span class="hidden 2xl:inline">{{ __('Sign in') }}</span>
+                </flux:button>
             @endauth
 
             <flux:button

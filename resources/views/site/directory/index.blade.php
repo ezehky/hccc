@@ -5,18 +5,48 @@
     </x-parish.page-intro>
 
     <div class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
-        <form method="GET" action="{{ route('find-me') }}" class="mb-8 flex gap-3 lg:max-w-2xl" role="search">
-            <flux:input name="search" :value="$search" icon="magnifying-glass" :placeholder="__('e.g. Ngozi Okeke or HCC-000123')" :aria-label="__('Search by name or member number')" class="flex-1" />
-            <flux:button type="submit" variant="primary">{{ __('Search') }}</flux:button>
+        <form method="GET" action="{{ route('find-me') }}" class="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end" role="search">
+            <flux:input name="search" :value="$search" icon="magnifying-glass" :label="__('Name or member number')" :placeholder="__('e.g. Ngozi Okeke or HCC-000123')" class="sm:col-span-2 lg:col-span-1" />
+            @if ($societies->isNotEmpty())
+                <flux:select name="society" :label="__('Society')">
+                    <flux:select.option value="">{{ __('Any society') }}</flux:select.option>
+                    @foreach ($societies as $item)
+                        <flux:select.option :value="$item->id" :selected="$societyId === $item->id">{{ $item->name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            @endif
+            @if ($zones->isNotEmpty())
+                <flux:select name="zone" :label="__('Zone')">
+                    <flux:select.option value="">{{ __('Any zone') }}</flux:select.option>
+                    @foreach ($zones as $item)
+                        <flux:select.option :value="$item->id" :selected="$zoneId === $item->id">{{ $item->publicName() }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            @endif
+            <div class="flex gap-2">
+                <flux:button type="submit" variant="primary" class="flex-1 lg:flex-none">{{ __('Search') }}</flux:button>
+                @if ($search !== '' || $societyId || $zoneId)
+                    <flux:button :href="route('find-me')" variant="ghost">{{ __('Clear') }}</flux:button>
+                @endif
+            </div>
         </form>
 
         @if ($results === null)
+            {{-- Nothing searched yet, or a term too short to be a search. A society
+                 or zone on its own narrows a search rather than being one, unless
+                 the parish lists everybody. --}}
             <x-parish.empty icon="magnifying-glass" :title="__('Search for someone by name or member number')">
-                {{ __('Type at least :count characters. Nobody is shown until you search.', ['count' => $minSearch]) }}
+                @if ($search !== '')
+                    {{ __('Type at least :count characters.', ['count' => $minSearch]) }}
+                @elseif ($societyId || $zoneId)
+                    {{ __('Add a name or member number to search within that society or zone.') }}
+                @else
+                    {{ __('Type at least :count characters. Nobody is shown until you search.', ['count' => $minSearch]) }}
+                @endif
             </x-parish.empty>
         @elseif ($entries->isEmpty())
             <x-parish.empty icon="user" :title="__('Nobody listed matches that')">
-                {{ __('They may not have turned on Find Me. The parish office can help you reach them.') }}
+                {{ __('They may not have turned on Find Me, or may not show their society or zone. The parish office can help you reach them.') }}
             </x-parish.empty>
         @else
             <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

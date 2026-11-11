@@ -215,6 +215,26 @@ class User extends Authenticatable implements HasLocalePreference, HasPasskeys
     }
 
     /**
+     * This person as a contact under a post they hold - a society executive, a
+     * harvest committee seat. Shown to the people that post serves, which is
+     * why the phone and email come out here and not on the public Find Me page.
+     *
+     * @return array{id: int, name: string, initials: string, photo: ?string, role: string, phone: ?string, email: ?string}
+     */
+    public function contactCard(string $role): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => trim(($this->vocation?->title() ? $this->vocation->title().' ' : '').$this->name),
+            'initials' => $this->initials(),
+            'photo' => $this->avatar ? $this->avatarUrl() : null,
+            'role' => $role,
+            'phone' => $this->phoneInternational(),
+            'email' => $this->email,
+        ];
+    }
+
+    /**
      * The language mail and notifications are sent in. Laravel asks this on its
      * own for anything addressed to the account, so a queued email is written in
      * the recipient's language rather than in whoever triggered it.

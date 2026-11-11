@@ -2,6 +2,8 @@
 
 use App\Enums\CategoryGroupEnum;
 use App\Services\AccountDataExportService;
+use App\Services\DirectoryService;
+use App\Services\SocietyService;
 use App\Services\ZoneService;
 
 /**
@@ -19,12 +21,27 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
     // BUILD ONCE PER REQUEST: the tree resolves every route, so memoize it.
     static $construct = null;
 
+    if ($construct === null) {
+        // The offices behind My zone and My society, asked once rather than per item.
+        $offices = auth()->check() ? app(SocietyService::class)->societiesFor(auth()->user()) : collect();
+        $officeZone = $offices->first(fn ($society) => $society->isZone());
+        $officeSociety = $offices->first(fn ($society) => ! $society->isZone());
+    }
+
     $construct ??= [
         'admin' => [
             'dashboard' => [
                 'label' => 'Overview',
                 'link' => route('admin.dashboard'),
                 'icon' => 'home',
+            ],
+            // An administrator is a parishioner too. Their own bookings, pledges,
+            // receipts and societies are in the member workspace, the same
+            // screens every member uses. Never gated: see GateService::EXEMPT.
+            'my-parish' => [
+                'label' => 'My parish life',
+                'link' => route('user.dashboard'),
+                'icon' => 'heart',
             ],
             'config' => [
                 'label' => 'Configuration',
@@ -355,21 +372,39 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                 'link' => route('user.pledges'),
                 'icon' => 'hand-raised',
             ],
-            // Only for an account holding an office in a society. The page refuses
-            // everybody else on its own; this just keeps the menu honest.
+            // Only for an account holding an office there - the same question
+            // the page asks on the way in, so the link and the page never
+            // disagree. A zone and the societies share one screen; the zone
+            // gets its own item because a member only ever has the one.
+            'zone' => [
+                'label' => 'My zone',
+                'link' => $officeZone ? route('user.society', ['society' => $officeZone->id]) : null,
+                'icon' => 'map-pin',
+                'check' => $officeZone !== null,
+            ],
             'society' => [
                 'label' => 'My society',
-                'link' => route('user.society'),
+                'link' => $officeSociety ? route('user.society', ['society' => $officeSociety->id]) : null,
                 'icon' => 'user-group',
-                'check' => auth()->check() && auth()->user()->societyOffices()->current()->exists(),
+                'check' => $officeSociety !== null,
+            ],
+            // An administrator's profile, security and account live on the admin
+            // profile. Here they get the way back instead of a second copy.
+            'administration' => [
+                'label' => 'Administration',
+                'link' => route('admin.dashboard'),
+                'icon' => 'shield-check',
+                'check' => (bool) auth()->user()?->isAdmin(),
             ],
             'profile' => [
                 'label' => 'Profile',
                 'link' => route('user.profile'),
                 'icon' => 'user-circle',
+                'check' => ! auth()->user()?->isAdmin(),
             ],
             'account' => [
                 'label' => 'Account',
+                'check' => ! auth()->user()?->isAdmin(),
                 'children' => [
                     'account-settings' => [
                         'label' => 'Preferences',
@@ -403,7 +438,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     'clergy' => ['label' => 'Clergy', 'link' => route('about.clergy')],
                     'societies' => ['label' => 'Societies', 'link' => route('societies')],
                     'zones' => ['label' => 'Zones', 'link' => route('zones'), 'check' => app(ZoneService::class)->hasPublicZones()],
-                    'find-me' => ['label' => 'Find a parishioner', 'link' => route('find-me')],
+                    'find-me' => ['label' => 'Find a parishioner', 'link' => route('find-me'), 'check' => app(DirectoryService::class)->isEnabled()],
                     'parish-office' => ['label' => 'Parish office', 'link' => route('parish-office')],
                     'catechist' => ['label' => 'Catechist office', 'link' => route('catechist-office')],
                     'harvest' => ['label' => 'Harvest & Bazaar', 'link' => route('harvest')],

@@ -34,6 +34,12 @@ enum StatusMembership: int
      */
     case NON_MEMBER = 6;
 
+    /**
+     * On the roll but still proving themselves - a newcomer the society or zone
+     * is getting to know before taking them in fully.
+     */
+    case PROBATION = 7;
+
     public function isActive(): bool
     {
         return $this === self::ACTIVE;
@@ -64,13 +70,36 @@ enum StatusMembership: int
         return $this === self::NON_MEMBER;
     }
 
+    public function isProbation(): bool
+    {
+        return $this === self::PROBATION;
+    }
+
     /**
-     * Still counted on the society's roll. A suspension is a pause, not a
-     * departure; everything else after ACTIVE has left the active roll.
+     * In the order an officer reads them: the standings on the roll first, then
+     * the ways off it.
+     *
+     * @return array<int, self>
      */
+    public static function ordered(): array
+    {
+        return [self::ACTIVE, self::PROBATION, self::SUSPENDED, self::RETIRED, self::SENT_FORTH, self::NON_MEMBER, self::BANNED];
+    }
+
+    /**
+     * Still counted on the society's roll. Probation is a trial, a suspension
+     * a pause - neither is a departure; every other standing has left the roll.
+     *
+     * @return array<int, self>
+     */
+    public static function onRoll(): array
+    {
+        return [self::ACTIVE, self::PROBATION, self::SUSPENDED];
+    }
+
     public function isOnRoll(): bool
     {
-        return \in_array($this, [self::ACTIVE, self::SUSPENDED], true);
+        return \in_array($this, self::onRoll(), true);
     }
 
     public function label(bool $lowercase = false): string
@@ -78,6 +107,7 @@ enum StatusMembership: int
         $label = match ($this) {
             self::SENT_FORTH => 'Sent forth',
             self::NON_MEMBER => 'No longer a member',
+            self::PROBATION => 'On probation',
             default => kBreakText($this->name),
         };
 
@@ -93,6 +123,7 @@ enum StatusMembership: int
             self::RETIRED => 'sky',
             self::SENT_FORTH => 'violet',
             self::NON_MEMBER => 'zinc',
+            self::PROBATION => 'yellow',
         };
     }
 }

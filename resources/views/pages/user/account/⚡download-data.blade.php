@@ -21,6 +21,11 @@ new class extends Component
         // session must not be able to take one over.
         abort_if(app(ImpersonationService::class)->isImpersonating(), 404);
 
+        // An administrator's account is kept from the admin profile. They reach
+        // the member workspace for their parish life, not for a second set of
+        // account controls.
+        abort_if(auth()->user()->isAdmin(), 404);
+
         $this->user = auth()->user();
 
         // The switch closes the route, not only the tab. A link left reachable behind

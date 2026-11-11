@@ -39,7 +39,10 @@ use Illuminate\Validation\Rule;
  *    then they retire the previous executive.
  *
  * Nobody here gives a staff role. A role opens the admin workspace, and only
- * an administrator - who may be the parish priest - hands one out.
+ * an administrator - who may be the parish priest - hands one out. The
+ * reverse does hold: an administrator is a parishioner too, may hold an office
+ * like anybody else, and has that office's say on top of whatever their role
+ * gives them over every society.
  */
 #[Singleton]
 class SocietyService
@@ -98,8 +101,8 @@ class SocietyService
      */
     public function canManageMembers(User $user, Society|int $society): bool
     {
-        if ($user->isAdmin()) {
-            return kGate('societies.societies-list', GateAccessEnum::MODIFY, $user);
+        if ($user->isAdmin() && kGate('societies.societies-list', GateAccessEnum::MODIFY, $user)) {
+            return true;
         }
 
         return SocietyOfficer::query()
@@ -152,8 +155,8 @@ class SocietyService
      */
     public function leads(User $user, Society|int $society): bool
     {
-        if ($user->isAdmin()) {
-            return kGate('societies.societies-list', GateAccessEnum::CREATE, $user);
+        if ($user->isAdmin() && kGate('societies.societies-list', GateAccessEnum::CREATE, $user)) {
+            return true;
         }
 
         return (bool) $this->currentOffice($user, $society)?->officer_role->carriesSociety();
@@ -165,8 +168,8 @@ class SocietyService
      */
     public function canDelegate(User $user, Society|int $society): bool
     {
-        if ($user->isAdmin()) {
-            return kGate('societies.societies-list', GateAccessEnum::MODIFY, $user);
+        if ($user->isAdmin() && kGate('societies.societies-list', GateAccessEnum::MODIFY, $user)) {
+            return true;
         }
 
         return (bool) $this->currentOffice($user, $society)?->officer_role->isPresident();
@@ -188,10 +191,6 @@ class SocietyService
             return $this->canAppoint($by, $society)
                 ? 'As a former president or secretary you can appoint only the new president and secretary. They appoint the rest of the executive.'
                 : 'Only the society\'s president or secretary, or the parish, can appoint its officers.';
-        }
-
-        if (! $person->isUser()) {
-            return 'Officers are member accounts. A staff account already has its own workspace.';
         }
 
         $starts = CarbonImmutable::parse($startsOn);
@@ -319,8 +318,53 @@ class SocietyService
      */
     public function currentExecutive(Society $society): Collection
     {
-        return $society->officers()->current()->with('user:id,name,member_number,avatar')->get()
+        return $society->officers()->current()->with('user:id,name,member_number,avatar,email,phone_number,phone_dial_code,vocation')->get()
             ->sortBy(fn (SocietyOfficer $office) => $office->officer_role->rank())
+            ->values();
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // WHERE A MEMBER BELONGS
+
+    /**
+     * Every active society and zone this person is on the roll of, with the
+     * executive they would ring: the zone first, then the societies by name.
+     *
+     * The executive's phone and email are shown to the society's own members,
+     * who need them - the roster's contact details still stay with the
+     * officers trusted with them.
+     *
+     * @return Collection<int, array{society: Society, url: string, standing: string, office: ?string, officer: bool, executive: array<int, array<string, mixed>>}>
+     */
+    public function communitiesFor(User $user): Collection
+    {
+        $memberships = SocietyMember::query()
+            ->where('user_id', $user->id)
+            ->onRoll()
+            ->whereHas('society', fn ($query) => $query->active())
+            ->with(['society.officers' => fn ($query) => $query->current()->with('user:id,name,email,phone_number,phone_dial_code,vocation,avatar')])
+            ->get();
+
+        return $memberships
+            ->sortBy(fn (SocietyMember $membership) => ($membership->society->isZone() ? '0' : '1').mb_strtolower($membership->society->name))
+            ->map(function (SocietyMember $membership) use ($user) {
+                $society = $membership->society;
+                $officers = $society->officers->sortBy(fn (SocietyOfficer $office) => $office->officer_role->rank());
+                $own = $officers->firstWhere('user_id', $user->id);
+
+                return [
+                    'society' => $society,
+                    'url' => route($society->isZone() ? 'zones.show' : 'societies.show', $society->slug),
+                    'standing' => $membership->membership_status->label(),
+                    'office' => $own?->officer_role->label(),
+                    'officer' => $own !== null,
+                    'executive' => $officers
+                        ->filter(fn (SocietyOfficer $office) => $office->user)
+                        ->map(fn (SocietyOfficer $office) => $office->user->contactCard($office->officer_role->label()))
+                        ->values()
+                        ->all(),
+                ];
+            })
             ->values();
     }
 
@@ -330,13 +374,23 @@ class SocietyService
     /**
      * Put a person on the society's roll. A person who was on it before and
      * left comes back on their old row, so the society has one history of them.
+     * On probation, they are on the roll as a newcomer still being tried.
      */
-    public function addMember(Society $society, User $person, User $by, ?string $joinedOn = null, bool $quiet = false): SocietyMember|string
+    public function addMember(Society $society, User $person, User $by, ?string $joinedOn = null, bool $quiet = false, bool $probation = false): SocietyMember|string
     {
         // A zone's roll is whoever lives in it. Adding somebody is moving them
         // into the zone, and ZoneService moves their roll rows to match.
         if ($society->isZone()) {
-            return app(ZoneService::class)->moveResident($person, $society->zone_id, $by, $quiet);
+            // Probation is for a newcomer - somebody already living in the zone
+            // keeps the standing they have.
+            $arriving = $person->zone_id !== $society->zone_id;
+            $member = app(ZoneService::class)->moveResident($person, $society->zone_id, $by, $quiet);
+
+            if ($probation && $arriving && $member instanceof SocietyMember) {
+                $member->update(['membership_status' => StatusMembership::PROBATION]);
+            }
+
+            return $member ?? "{$person->name} could not be moved into {$society->name}.";
         }
 
         $member = SocietyMember::query()->firstOrNew(['society_id' => $society->id, 'user_id' => $person->id]);
@@ -350,7 +404,7 @@ class SocietyService
         }
 
         $member->fill([
-            'membership_status' => StatusMembership::ACTIVE,
+            'membership_status' => $probation ? StatusMembership::PROBATION : StatusMembership::ACTIVE,
             'moved_to_society_id' => null,
             'left_on' => null,
             'status_note' => null,

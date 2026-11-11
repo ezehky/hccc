@@ -44,6 +44,22 @@ enum UserTypeEnum: string
         return $this === self::ADMIN;
     }
 
+    /**
+     * May an account of this type open $workspace?
+     *
+     * An administrator is a parishioner as well - they belong to a zone, sit in
+     * societies, book Masses and pay levies - so they reach the member workspace
+     * for their own parish life, on top of their own. A member never reaches
+     * the admin one.
+     */
+    public function reaches(self $workspace): bool
+    {
+        return match ($this) {
+            self::ADMIN => true,
+            self::USER => $workspace->isUser(),
+        };
+    }
+
     public function dashboardRoute(): string
     {
         return match ($this) {

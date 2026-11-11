@@ -36,9 +36,11 @@ class GateService
      *
      * The dashboard is the workspace's front door and the profile is where a denied
      * page redirects to — gate either and a refused administrator has nowhere to
-     * land, or bounces between two redirects.
+     * land, or bounces between two redirects. My parish life is the link into the
+     * member workspace, which is the admin's own account as a parishioner and
+     * nothing a role could grant or withhold.
      */
-    public const EXEMPT = ['dashboard', 'profile'];
+    public const EXEMPT = ['dashboard', 'profile', 'my-parish'];
 
     /**
      * The gate that hands out gates.

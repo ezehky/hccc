@@ -2,7 +2,6 @@
 
 use App\Enums\GateAccessEnum;
 use App\Enums\StatusMassBooking;
-use App\Enums\UserTypeEnum;
 use App\Models\MassBooking;
 use App\Models\User;
 use App\Services\MassBookingService;
@@ -129,8 +128,8 @@ new class extends Component
         $this->checkGate(GateAccessEnum::MODIFY);
         $this->validate(['linkUserId' => ['required', 'integer']], ['linkUserId.required' => __('Find the person first.')]);
 
-        $user = User::query()->whereKey($this->linkUserId)->where('user_type', UserTypeEnum::USER)->first();
-        $this->respondError(__('Only a member account can hold a booking.'), ! $user, field: 'linkUserId');
+        $user = User::query()->registered()->whereKey($this->linkUserId)->first();
+        $this->respondError(__('Only a registered account can hold a booking.'), ! $user, field: 'linkUserId');
 
         app(MassBookingService::class)->linkToUser(MassBooking::query()->findOrFail($this->actionId), $user);
 

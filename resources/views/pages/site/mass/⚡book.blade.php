@@ -269,8 +269,6 @@ new #[Layout('layouts::site')] class extends Component
             return $this->redirectRoute('login', navigate: true);
         }
 
-        abort_unless(auth()->user()->isUser(), 403, __('Staff enter bookings from the dashboard.'));
-
         // The same submission twice - a double click, a retried request - is the
         // same booking, not two.
         if ($existing = cache()->get("mass-booking-submission:{$this->submissionKey}")) {

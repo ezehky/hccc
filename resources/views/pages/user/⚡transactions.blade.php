@@ -1,19 +1,13 @@
 <?php
 
-use App\Enums\PaymentVendorEnum;
 use App\Enums\StatusTransaction;
 use App\Enums\TransactionGroupEnum;
+use App\Enums\TransactionTypeEnum;
 use App\Models\Transaction;
 use App\Models\User;
-use App\Services\ImpersonationService;
-use App\Services\Payment\PaymentService;
-use App\Services\TransactionService;
 use App\Traits\WithDataTable;
-use App\Traits\WithFormResponseMessage;
-use Flux\Flux;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -21,7 +15,7 @@ use Livewire\WithPagination;
 
 new class extends Component
 {
-    use WithDataTable, WithFormResponseMessage, WithPagination;
+    use WithDataTable, WithPagination;
 
     public User $user;
 
@@ -30,11 +24,6 @@ new class extends Component
 
     #[Url]
     public string $status = '';
-
-    // Add funds
-    public string $deposit_amount = '';
-
-    public string $deposit_vendor = '';
 
     public function mount(): void
     {
@@ -56,7 +45,7 @@ new class extends Component
             'reference' => $this->columnMaker('Reference', locked: true, sortable: true),
             'description' => $this->columnMaker('Description'),
             'amount' => $this->columnMaker('Amount', sortable: true, summary: 'sum', money: true),
-            'balance' => $this->columnMaker('Balance after', exportable: false),
+            'receipt' => $this->columnMaker('Receipt', exportable: false),
             'status' => $this->columnMaker('Status', sortable: true),
             'created_at' => $this->columnMaker('Date', sortable: true),
         ];
@@ -73,7 +62,7 @@ new class extends Component
         // selection — hands it to the trait as one.
         $query = Transaction::query()
             ->where('user_id', $this->user->id)
-            ->with(['charges', 'balance'])
+            ->with(['charges', 'receipt'])
             ->when($this->group !== '', fn (Builder $inner) => $inner->where('transaction_group', $this->group))
             ->when($this->status !== '', fn (Builder $inner) => $inner->where('status', (int) $this->status));
 
@@ -91,9 +80,20 @@ new class extends Component
     protected function tableFilters(): array
     {
         return [
-            'group' => $this->filterMaker('Type', TransactionGroupEnum::forSelect()),
+            'group' => $this->filterMaker('Type', collect($this->groups())->mapWithKeys(fn (TransactionGroupEnum $case) => [$case->value => $case->label()])->all()),
             'status' => $this->filterMaker('Status', StatusTransaction::forSelect()),
         ];
+    }
+
+    /**
+     * What a member's payment can be for. The kit's wallet cases - deposit,
+     * withdrawal, purchase - never describe money given to the parish.
+     *
+     * @return array<int, TransactionGroupEnum>
+     */
+    protected function groups(): array
+    {
+        return [...TransactionGroupEnum::parishPurposes(), TransactionGroupEnum::REFUND];
     }
 
     protected function tableDateLabel(): string
@@ -143,86 +143,6 @@ new class extends Component
         return $this->transactions;
     }
 
-    #[Computed]
-    public function balance(): float
-    {
-        return app(TransactionService::class)->balanceFor($this->user);
-    }
-
-    // ||||||||||||||||||||||||||||||||||||||||||||||||
-    // ADD FUNDS
-
-    /**
-     * The vendors a deposit can go through, the configured default first. Empty
-     * hides the button: with no vendor configured there is nothing to offer.
-     *
-     * @return array<int, PaymentVendorEnum>
-     */
-    #[Computed]
-    public function checkoutOptions(): array
-    {
-        return PaymentVendorEnum::checkoutOptions();
-    }
-
-    /**
-     * An impersonating admin sees the statement but never pays from it — a real
-     * card charged in somebody else's name is exactly what impersonation must
-     * not be able to do.
-     */
-    #[Computed]
-    public function canDeposit(): bool
-    {
-        return $this->checkoutOptions !== [] && ! app(ImpersonationService::class)->isImpersonating();
-    }
-
-    protected function rules(): array
-    {
-        return [
-            'deposit_amount' => ['required', 'numeric', 'min:1', 'max:100000000'],
-            'deposit_vendor' => ['required', Rule::in(array_map(fn (PaymentVendorEnum $vendor) => $vendor->value, $this->checkoutOptions))],
-        ];
-    }
-
-    protected function validationAttributes(): array
-    {
-        return [
-            'deposit_amount' => 'amount',
-            'deposit_vendor' => 'payment method',
-        ];
-    }
-
-    public function openDeposit(): void
-    {
-        $this->resetValidation();
-        $this->reset('deposit_amount');
-        $this->deposit_vendor = $this->checkoutOptions[0]->value ?? '';
-
-        Flux::modal('depositModal')->show();
-    }
-
-    /**
-     * Write the deposit as PROCESSING and send the member to the vendor. The
-     * balance only moves once the vendor confirms it, through the callback, a
-     * webhook, or the reconcile sweep — whichever is first.
-     */
-    public function deposit()
-    {
-        abort_if(app(ImpersonationService::class)->isImpersonating(), 404);
-
-        $this->validate();
-
-        $result = app(PaymentService::class)->checkout(
-            $this->user,
-            PaymentVendorEnum::from($this->deposit_vendor),
-            (float) $this->deposit_amount,
-            'Wallet top-up',
-        );
-
-        $this->respondError($result, \is_string($result));
-
-        return $this->redirect($result->gateway->gateway_url);
-    }
-
     /**
      * @return array<int, array{label: string, value: string, icon: string, tone: string}>
      */
@@ -234,9 +154,21 @@ new class extends Component
             ->pending()
             ->count();
 
+        // What was confirmed, less anything refunded - not a balance: the parish
+        // holds no money for anybody, it receives it.
+        $given = (float) Transaction::query()
+            ->where('user_id', $this->user->id)
+            ->confirmed()
+            ->where('transaction_type', TransactionTypeEnum::CREDIT)
+            ->sum('amount') - (float) Transaction::query()
+            ->where('user_id', $this->user->id)
+            ->confirmed()
+            ->where('transaction_type', TransactionTypeEnum::DEBIT)
+            ->sum('amount');
+
         return [
-            $this->metricMaker('Balance', kMoneyFormat($this->balance, decodeHtml: true), 'banknotes', tone: 'emerald'),
-            $this->metricMaker('Transactions', $this->user->transactions()->count(), 'receipt-percent', tone: 'sky'),
+            $this->metricMaker('Total given', kMoneyFormat($given, decodeHtml: true), 'banknotes', tone: 'emerald'),
+            $this->metricMaker('Payments', $this->user->transactions()->count(), 'receipt-percent', tone: 'sky'),
             $this->metricMaker('Awaiting review', $pending, 'clock', tone: $pending > 0 ? 'amber' : 'slate'),
         ];
     }
@@ -253,20 +185,14 @@ new class extends Component
     <flux:card class="space-y-5">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-                <flux:heading level="2" size="lg">Your statement</flux:heading>
-                <flux:text class="mt-1">Every movement on your account, newest first.</flux:text>
+                <flux:heading level="2" size="lg">Your payments</flux:heading>
+                <flux:text class="mt-1">Everything you have paid to the parish, newest first, with its receipt once confirmed.</flux:text>
             </div>
-
-            @if ($this->canDeposit)
-                <flux:button variant="primary" icon="plus" wire:click="openDeposit" class="lg:order-last">
-                    Add funds
-                </flux:button>
-            @endif
 
             <div class="flex flex-col gap-3 sm:flex-row">
                 <flux:select wire:model.live="group" class="sm:min-w-44">
                     <flux:select.option value="">All types</flux:select.option>
-                    @foreach (TransactionGroupEnum::cases() as $case)
+                    @foreach ($this->groups() as $case)
                         <flux:select.option value="{{ $case->value }}">{{ $case->label() }}</flux:select.option>
                     @endforeach
                 </flux:select>
@@ -283,7 +209,7 @@ new class extends Component
             <x-dashboard.workspace-no-record
                 icon="receipt-percent"
                 label="Nothing here yet"
-                text="Once money moves on your account, every movement shows up on this page."
+                text="Once you pay for a Mass, a levy or a donation, it shows up on this page."
             />
         @else
             <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -350,8 +276,12 @@ new class extends Component
                                 @endif
                             </x-table.cell>
 
-                            <x-table.cell column="balance">
-                                {!! $item->balance ? kMoneyFormat($item->balance->balance_after) : '—' !!}
+                            <x-table.cell column="receipt">
+                                @if ($item->receipt)
+                                    <flux:button size="sm" variant="ghost" icon="document-text" :href="route('user.receipt', $item->receipt)" wire:navigate>{{ $item->receipt->number }}</flux:button>
+                                @else
+                                    <span class="text-slate-400">—</span>
+                                @endif
                             </x-table.cell>
 
                             <x-table.cell column="status">
@@ -379,33 +309,4 @@ new class extends Component
             </flux:table>
         @endif
     </flux:card>
-
-    {{-- Add funds --}}
-    @if ($this->canDeposit)
-        <flux:modal name="depositModal" class="max-w-md">
-            <form wire:submit="deposit" class="space-y-4">
-                <flux:heading size="lg">Add funds</flux:heading>
-
-                <flux:text>
-                    You will be taken to the payment provider to pay. Your balance updates as
-                    soon as they confirm it.
-                </flux:text>
-
-                <x-form.money-field wire:model="deposit_amount" label="Amount" />
-
-                <flux:radio.group wire:model="deposit_vendor" label="Pay with" variant="cards" class="flex-col">
-                    @foreach ($this->checkoutOptions as $vendor)
-                        <flux:radio value="{{ $vendor->value }}" label="{{ $vendor->label() }}" />
-                    @endforeach
-                </flux:radio.group>
-
-                <div class="flex justify-end gap-3">
-                    <flux:modal.close>
-                        <flux:button variant="ghost" type="button">Cancel</flux:button>
-                    </flux:modal.close>
-                    <flux:button type="submit" variant="primary">Continue to payment</flux:button>
-                </div>
-            </form>
-        </flux:modal>
-    @endif
 </div>

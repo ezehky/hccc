@@ -57,6 +57,8 @@ new class extends Component
 
     public ?string $joinedOn = null;
 
+    public bool $onProbation = false;
+
     // Changing a standing
     public ?int $standingFor = null;
 
@@ -94,14 +96,16 @@ new class extends Component
 
             abort_if($societies->isEmpty(), 404);
 
+            // A society unless the link asked for the zone: My zone and My
+            // society are two menu items over this one screen.
             if (! $societies->contains('id', $this->society)) {
-                $this->society = $societies->first()->id;
+                $this->society = ($societies->first(fn (Society $item) => ! $item->isZone()) ?? $societies->first())->id;
             }
         }
 
         $this->joinedOn = $this->appointFrom = $this->standDownOn = kParishNow()->toDateString();
 
-        kSetSiteTitle('society');
+        kSetSiteTitle(Society::query()->find($this->society)?->isZone() ? 'zone' : 'society');
     }
 
     // ||||||||||||||||||||||||||||||||||||||||||||||||
@@ -110,9 +114,16 @@ new class extends Component
     #[Computed]
     public function societies(): Collection
     {
-        return $this->asParish
-            ? collect([Society::query()->findOrFail($this->society)])
-            : app(SocietyService::class)->societiesFor(auth()->user());
+        if ($this->asParish) {
+            return collect([Society::query()->findOrFail($this->society)]);
+        }
+
+        // Only the same kind as the one open - a member has one zone, and it has
+        // its own menu item, so the switcher is for societies alone.
+        $all = app(SocietyService::class)->societiesFor(auth()->user());
+        $zone = (bool) $all->firstWhere('id', $this->society)?->isZone();
+
+        return $all->filter(fn (Society $item) => $item->isZone() === $zone)->values();
     }
 
     /**
@@ -262,7 +273,7 @@ new class extends Component
     {
         $this->respondError(__('Only the officers trusted with the roster can add members.'), ! $this->canManageMembers);
 
-        $this->reset('newMemberId');
+        $this->reset('newMemberId', 'onProbation');
         $this->joinedOn = kParishNow()->toDateString();
         $this->resetValidation();
 
@@ -276,9 +287,10 @@ new class extends Component
         $this->validate([
             'newMemberId' => ['required', 'integer', 'exists:users,id'],
             'joinedOn' => ['nullable', 'date', 'before_or_equal:today'],
+            'onProbation' => ['boolean'],
         ], ['newMemberId.required' => __('Find the person first, or add them to the register.')]);
 
-        $result = app(SocietyService::class)->addMember($this->active, User::query()->findOrFail($this->newMemberId), auth()->user(), $this->joinedOn);
+        $result = app(SocietyService::class)->addMember($this->active, User::query()->findOrFail($this->newMemberId), auth()->user(), $this->joinedOn, probation: $this->onProbation);
         $this->respondError(\is_string($result) ? __($result) : '', \is_string($result));
 
         Flux::modal('addMemberModal')->close();
@@ -435,7 +447,6 @@ new class extends Component
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
             <flux:heading size="xl" class="font-heading font-bold">{{ $this->active->name }}</flux:heading>
-            <flux:text class="mt-1">{{ __('The roll and the executive. Contact details are private to the officers trusted with the roster.') }}</flux:text>
         </div>
         @if ($asParish)
             @if ($this->active->isZone())
@@ -454,7 +465,7 @@ new class extends Component
         @endif
     </div>
 
-    <flux:radio.group wire:model.live="tab" variant="segmented" class="max-w-md">
+    <flux:radio.group wire:model.live="tab" variant="segmented" class="w-fit max-w-full overflow-x-auto">
         <flux:radio value="members" :label="__('Members')" />
         <flux:radio value="executive" :label="__('Executive')" />
         <flux:radio value="accounts" :label="__('Accounts')" />
@@ -471,7 +482,7 @@ new class extends Component
                     <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" :placeholder="__('Search by name or member number')" />
                     <flux:select wire:model.live="standing">
                         <flux:select.option value="roll">{{ __('On the roll') }}</flux:select.option>
-                        @foreach (StatusMembership::cases() as $case)
+                        @foreach (StatusMembership::ordered() as $case)
                             <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
                         @endforeach
                         <flux:select.option value="all">{{ __('Everyone, ever') }}</flux:select.option>
@@ -525,12 +536,13 @@ new class extends Component
         </flux:card>
     @elseif ($tab === 'executive')
         <flux:card class="space-y-4">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <flux:text>{{ __('At a change of executive, the outgoing president or secretary appoints the new president and secretary; they appoint the rest and retire the previous executive. The president decides which other officers manage the roster.') }}</flux:text>
-                @if ($this->canAppoint)
-                    <flux:button variant="primary" icon="user-plus" wire:click="startAppoint" class="shrink-0">{{ __('Appoint officer') }}</flux:button>
-                @endif
-            </div>
+            {{-- The handover rules (who appoints whom) are SocietyService's; the
+                 page only offers what it allows. --}}
+            @if ($this->canAppoint)
+                <div class="flex justify-end">
+                    <flux:button variant="primary" icon="user-plus" wire:click="startAppoint">{{ __('Appoint officer') }}</flux:button>
+                </div>
+            @endif
 
             @if ($this->leads && $this->previousExecutive->isNotEmpty())
                 <flux:callout icon="arrow-path" color="amber">
@@ -542,33 +554,32 @@ new class extends Component
                 </flux:callout>
             @endif
 
-            <div class="divide-y divide-slate-200 rounded-lg border border-slate-200 dark:divide-white/10 dark:border-white/10">
-                @forelse ($this->executive as $office)
-                    <div class="flex flex-wrap items-center justify-between gap-3 p-3" wire:key="office-{{ $office->id }}">
-                        <div class="flex min-w-0 items-center gap-3">
-                            <x-dashboard.avatar :user="$office->user" />
-                            <div class="min-w-0">
-                                <p class="font-medium">{{ $office->user->name }}</p>
-                                <p class="text-xs text-slate-500">{{ $office->officer_role->label() }} · {{ $office->termLabel() }}</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            @if ($office->officer_role->carriesSociety())
-                                <flux:badge size="sm" color="lime">{{ __('Manages the roster') }}</flux:badge>
-                            @elseif ($this->canDelegate)
-                                <flux:switch :checked="$office->can_manage_members" wire:click="toggleManages({{ $office->id }})" :label="__('Manages the roster')" />
-                            @elseif ($office->can_manage_members)
-                                <flux:badge size="sm" color="lime">{{ __('Manages the roster') }}</flux:badge>
+            @if ($this->executive->isEmpty())
+                <flux:text>{{ __('No officers are serving at the moment.') }}</flux:text>
+            @else
+                <div class="grid gap-3 sm:grid-cols-2">
+                    @foreach ($this->executive as $office)
+                        @php($roster = $office->officer_role->carriesSociety() || $office->can_manage_members)
+                        <div class="space-y-2" wire:key="office-{{ $office->id }}">
+                            <x-parish.contact-card :contact="$office->user->contactCard($office->officer_role->label().' · '.$office->termLabel())" />
+                            @if ($roster || $this->canDelegate || $this->leads)
+                                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                                    @if ($this->canDelegate && ! $office->officer_role->carriesSociety())
+                                        <flux:switch :checked="$office->can_manage_members" wire:click="toggleManages({{ $office->id }})" :label="__('Manages the roster')" />
+                                    @elseif ($roster)
+                                        <flux:badge size="sm" color="lime">{{ __('Manages the roster') }}</flux:badge>
+                                    @else
+                                        <span></span>
+                                    @endif
+                                    @if ($this->leads)
+                                        <flux:button size="sm" variant="ghost" wire:click="startStandDown({{ $office->id }})">{{ __('End term') }}</flux:button>
+                                    @endif
+                                </div>
                             @endif
-                            @if ($this->leads)
-                                <flux:button size="sm" variant="ghost" wire:click="startStandDown({{ $office->id }})">{{ __('End term') }}</flux:button>
-                            @endif
                         </div>
-                    </div>
-                @empty
-                    <p class="p-4 text-sm text-slate-500">{{ __('No officers are serving at the moment.') }}</p>
-                @endforelse
-            </div>
+                    @endforeach
+                </div>
+            @endif
 
             @if ($this->pastOfficers->isNotEmpty())
                 <flux:heading size="sm" class="pt-2">{{ __('Past officers') }}</flux:heading>
@@ -595,7 +606,7 @@ new class extends Component
     @else
         <flux:card class="space-y-4">
             <div class="flex items-center justify-between gap-3">
-                <flux:text>{{ __('Announcements go live only after the parish has approved them. Editing a live one sends a revision for approval; the live wording stays until then.') }}</flux:text>
+                <flux:text>{{ __('Announcements go live once the parish approves them.') }}</flux:text>
                 <flux:button variant="primary" icon="plus" :href="route('user.society.notice.create', $this->active->id)" wire:navigate class="shrink-0">{{ __('New announcement') }}</flux:button>
             </div>
             @forelse ($this->notices as $row)
@@ -633,6 +644,7 @@ new class extends Component
             @unless ($this->active->isZone())
                 <flux:input type="date" wire:model="joinedOn" :max="kParishNow()->toDateString()" :label="__('Joined on')" />
             @endunless
+            <flux:checkbox wire:model="onProbation" :label="__('Start on probation')" />
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="primary">{{ __('Add member') }}</flux:button>
@@ -644,7 +656,7 @@ new class extends Component
         <form wire:submit="saveStanding" class="space-y-4">
             <flux:heading size="lg">{{ __('Change standing') }}</flux:heading>
             <flux:select wire:model.live="newStatus" :label="__('Standing')">
-                @foreach (StatusMembership::cases() as $case)
+                @foreach (StatusMembership::ordered() as $case)
                     <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
                 @endforeach
             </flux:select>

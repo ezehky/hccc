@@ -43,6 +43,31 @@ class HarvestService
     }
 
     /**
+     * The current year's committee as people to contact, chairman first. Every
+     * parishioner pays into the harvest, so every parishioner gets the numbers.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function committeeContacts(?HarvestYear $year = null): array
+    {
+        $year ??= $this->current();
+
+        if (! $year) {
+            return [];
+        }
+
+        return $year->committee()
+            ->active()
+            ->inFlowOrder()
+            ->with('user:id,name,email,phone_number,phone_dial_code,vocation,avatar')
+            ->get()
+            ->filter(fn (HarvestCommitteeMember $seat) => $seat->user)
+            ->map(fn (HarvestCommitteeMember $seat) => $seat->user->contactCard($seat->committee_role->label()))
+            ->values()
+            ->all();
+    }
+
+    /**
      * Make one year current and every other year not. Done in one transaction so
      * there is never a moment with two current years, or none.
      */
