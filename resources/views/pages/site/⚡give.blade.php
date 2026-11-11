@@ -338,6 +338,14 @@ new #[Layout('layouts::site')] class extends Component
             'pledge' => __('Pay towards a pledge you made to :parish. If your pledge is on record, you will see what is left on it.', ['parish' => data_get($_configs, 'name')]),
             default => __('Thank you for supporting the life and mission of :parish. Every gift is recorded and receipted once it is verified.', ['parish' => data_get($_configs, 'name')]),
         } }}
+        @auth
+            <x-slot:actions>
+                @if ($purpose === 'pledge')
+                    <flux:button :href="route('user.pledges')" icon="hand-raised" wire:navigate>{{ __('My pledges') }}</flux:button>
+                @endif
+                <flux:button :href="route('user.transactions')" icon="receipt-percent" wire:navigate>{{ __('My giving') }}</flux:button>
+            </x-slot:actions>
+        @endauth
     </x-parish.page-intro>
 
     <div class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">

@@ -2,6 +2,11 @@
 <div>
     <x-parish.page-intro :eyebrow="__('Parish')" :title="__('Find a parishioner')">
         {{ __('Parishioners who chose to be listed, with only what each of them chose to share. To be found here yourself, sign in and turn on Find Me on your profile.') }}
+        @auth
+            <x-slot:actions>
+                <flux:button :href="route('user.profile')" icon="user-circle">{{ __('My Find Me listing') }}</flux:button>
+            </x-slot:actions>
+        @endauth
     </x-parish.page-intro>
 
     <div class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">

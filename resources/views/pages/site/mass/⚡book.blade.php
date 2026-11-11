@@ -328,6 +328,11 @@ new #[Layout('layouts::site')] class extends Component
 <div>
     <x-parish.page-intro :title="__('Book a Mass')" :crumbs="[__('Mass & Liturgy') => route('mass')]" :image="data_get($_configs, 'site-images.hero') ?: null">
         {{ __('Offer a Holy Mass for your loved ones, special intentions or thanksgiving.') }}
+        @auth
+            <x-slot:actions>
+                <flux:button :href="route('user.mass-bookings')" icon="book-open" wire:navigate>{{ __('My Mass bookings') }}</flux:button>
+            </x-slot:actions>
+        @endauth
     </x-parish.page-intro>
 
     <div class="mx-auto w-full max-w-5xl px-4 pb-10 sm:px-6">

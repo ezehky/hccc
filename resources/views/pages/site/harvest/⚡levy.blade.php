@@ -141,6 +141,11 @@ new #[Layout('layouts::site')] class extends Component
 <div>
     <x-parish.page-intro :eyebrow="__('Harvest :year', ['year' => $harvest->year])" :title="__('Harvest levy & contribution')" :crumbs="[__('Harvest') => route('harvest.year', $harvest->year)]">
         {{ __('Pay your society or zone levy, or make a personal contribution to the harvest.') }}
+        @auth
+            <x-slot:actions>
+                <flux:button :href="route('user.transactions')" icon="receipt-percent" wire:navigate>{{ __('My payments') }}</flux:button>
+            </x-slot:actions>
+        @endauth
     </x-parish.page-intro>
 
     <div class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">

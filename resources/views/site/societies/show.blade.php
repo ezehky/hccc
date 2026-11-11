@@ -6,9 +6,15 @@
         :crumbs="$society->isZone() ? [__('Zones') => route('zones')] : [__('Societies') => route('societies')]"
     >
         {{ $society->summary }}
-        @if ($society->public_contact)
+        @php($isOfficer = auth()->check() && app(\App\Services\SocietyService::class)->isOfficer(auth()->user(), $society))
+        @if ($society->public_contact || $isOfficer)
             <x-slot:actions>
-                <flux:button :href="route('contact')" variant="primary" icon="envelope">{{ $society->isZone() ? __('Contact zone') : __('Contact society') }}</flux:button>
+                @if ($isOfficer)
+                    <flux:button :href="route('user.society', ['society' => $society->id])" icon="user-group">{{ $society->isZone() ? __('Manage zone') : __('Manage society') }}</flux:button>
+                @endif
+                @if ($society->public_contact)
+                    <flux:button :href="route('contact')" variant="primary" icon="envelope">{{ $society->isZone() ? __('Contact zone') : __('Contact society') }}</flux:button>
+                @endif
             </x-slot:actions>
         @endif
     </x-parish.page-intro>

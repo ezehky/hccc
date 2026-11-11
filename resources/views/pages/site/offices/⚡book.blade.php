@@ -111,6 +111,11 @@ new #[Layout('layouts::site')] class extends Component
 <div>
     <x-parish.page-intro :eyebrow="__('Offices')" :title="__('Book an appointment')" :crumbs="[__('Parish office') => route('parish-office')]">
         {{ __('Choose who you need to see and a free time. Your reason is private to the office.') }}
+        @auth
+            <x-slot:actions>
+                <flux:button :href="route('user.appointments')" icon="calendar-days" wire:navigate>{{ __('My appointments') }}</flux:button>
+            </x-slot:actions>
+        @endauth
     </x-parish.page-intro>
 
     <div class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
