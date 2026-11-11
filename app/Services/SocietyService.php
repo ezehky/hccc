@@ -87,6 +87,22 @@ class SocietyService
     }
 
     /**
+     * Whether a staff role gives this account the level over the society from
+     * the parish side. A zone sits behind the zones gate, a society behind the
+     * societies one - the same split the admin screens make.
+     */
+    public function parishMay(User $user, Society|int $society, GateAccessEnum $level): bool
+    {
+        if (! $user->isAdmin()) {
+            return false;
+        }
+
+        $society = $society instanceof Society ? $society : Society::query()->find($society);
+
+        return $society !== null && kGate($society->isZone() ? 'societies.zones' : 'societies.societies-list', $level, $user);
+    }
+
+    /**
      * Stop here unless the account holds an office in this society. A 404 rather
      * than a 403, so a guessed id says nothing about what exists.
      */
@@ -101,7 +117,7 @@ class SocietyService
      */
     public function canManageMembers(User $user, Society|int $society): bool
     {
-        if ($user->isAdmin() && kGate('societies.societies-list', GateAccessEnum::MODIFY, $user)) {
+        if ($this->parishMay($user, $society, GateAccessEnum::MODIFY)) {
             return true;
         }
 
@@ -155,7 +171,7 @@ class SocietyService
      */
     public function leads(User $user, Society|int $society): bool
     {
-        if ($user->isAdmin() && kGate('societies.societies-list', GateAccessEnum::CREATE, $user)) {
+        if ($this->parishMay($user, $society, GateAccessEnum::CREATE)) {
             return true;
         }
 
@@ -168,7 +184,7 @@ class SocietyService
      */
     public function canDelegate(User $user, Society|int $society): bool
     {
-        if ($user->isAdmin() && kGate('societies.societies-list', GateAccessEnum::MODIFY, $user)) {
+        if ($this->parishMay($user, $society, GateAccessEnum::MODIFY)) {
             return true;
         }
 
@@ -185,7 +201,7 @@ class SocietyService
      * a person who is not yet a member of the society is added to it, because
      * an officer of a society is always one of its members.
      */
-    public function appoint(Society $society, User $person, SocietyOfficerEnum $role, string $startsOn, User $by, bool $canManageMembers = false): SocietyOfficer|string
+    public function appoint(Society $society, User $person, SocietyOfficerEnum $role, string $startsOn, User $by, bool $canManageMembers = false, bool $canManageAccounts = false): SocietyOfficer|string
     {
         if (! $this->canAppoint($by, $society, $role)) {
             return $this->canAppoint($by, $society)
@@ -195,7 +211,11 @@ class SocietyService
 
         $starts = CarbonImmutable::parse($startsOn);
 
-        return DB::transaction(function () use ($society, $person, $role, $starts, $by, $canManageMembers) {
+        // Handing out the accounts is the president's call, even when the
+        // secretary is the one appointing.
+        $canManageAccounts = $canManageAccounts && $this->canDelegate($by, $society);
+
+        return DB::transaction(function () use ($society, $person, $role, $starts, $by, $canManageMembers, $canManageAccounts) {
             if ($role->isSingleSeat()) {
                 SocietyOfficer::query()
                     ->current()
@@ -216,6 +236,7 @@ class SocietyService
                 'officer_role' => $role,
                 'starts_on' => $starts->toDateString(),
                 'can_manage_members' => $canManageMembers,
+                'can_manage_accounts' => $canManageAccounts,
                 'appointed_by' => $by->id,
             ]);
 
@@ -223,6 +244,29 @@ class SocietyService
 
             return $office;
         });
+    }
+
+    /**
+     * End several terms of one society on the same day, all or none.
+     *
+     * @param  array<int, int>  $officeIds
+     */
+    public function endTerms(Society $society, array $officeIds, string $endsOn, User $by): int|string
+    {
+        if (! $this->leads($by, $society)) {
+            return "Only the society's current president or secretary, or the parish, can end an officer's term.";
+        }
+
+        // Taken from this society's current terms, so an id from elsewhere is simply not found.
+        $offices = $society->officers()->current()->whereKey($officeIds)->with('user:id,name')->get();
+
+        if ($offices->isEmpty()) {
+            return 'Choose at least one officer.';
+        }
+
+        DB::transaction(fn () => $offices->each(fn (SocietyOfficer $office) => $this->endTerm($office, $endsOn, $by)));
+
+        return $offices->count();
     }
 
     /**
@@ -243,20 +287,46 @@ class SocietyService
     }
 
     /**
-     * Name an officer as one who may manage the roster, or take it back. The
-     * president and the secretary always may, so the switch means nothing on
-     * their own rows.
+     * What a president can hand an officer on top of their office. The roster
+     * comes with the president's and secretary's office, and the accounts with
+     * the president's, so those rows ignore what is sent for them.
+     *
+     * @return array<string, string>
      */
-    public function setManagesMembers(SocietyOfficer $office, bool $allowed, User $by): ?string
+    public function grantableAccess(): array
+    {
+        return [
+            'members' => 'Manage the roster',
+            'accounts' => 'Manage the bank accounts',
+        ];
+    }
+
+    /**
+     * Set what an officer may do beyond their office, in one step.
+     *
+     * @param  array<int, string>  $access  keys of grantableAccess()
+     */
+    public function setAccess(SocietyOfficer $office, array $access, User $by): ?string
     {
         if (! $this->canDelegate($by, $office->society_id)) {
-            return 'Only the current president can decide who manages the roster.';
+            return 'Only the current president can decide what other officers manage.';
         }
 
-        $office->can_manage_members = $allowed;
+        $office->can_manage_members = \in_array('members', $access, true);
+        $office->can_manage_accounts = \in_array('accounts', $access, true);
+
+        if ($office->isClean()) {
+            return null;
+        }
+
         $office->save();
 
-        $this->log(ActivityActionEnum::UPDATE, "{$office->user?->name} ".($allowed ? 'may now' : 'may no longer').' manage the roster of '.$office->society?->name, $office);
+        $granted = collect($this->grantableAccess())
+            ->filter(fn ($label, $key) => \in_array($key, $access, true))
+            ->map(fn ($label) => strtolower($label))
+            ->implode(', ');
+
+        $this->log(ActivityActionEnum::UPDATE, "{$office->user?->name} in {$office->society?->name} may now: ".($granted ?: 'nothing beyond their office'), $office);
 
         return null;
     }

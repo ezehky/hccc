@@ -48,6 +48,13 @@ new class extends Component
 
     public string $search = '';
 
+    // Filtering the past officers
+    public string $pastSearch = '';
+
+    public string $pastRole = '';
+
+    public string $pastYear = '';
+
     /** Opened from the admin societies list rather than from the account's own offices. */
     #[Locked]
     public bool $asParish = false;
@@ -75,12 +82,22 @@ new class extends Component
 
     public ?string $appointFrom = null;
 
-    public bool $appointManages = false;
+    /** @var array<int, string> keys of SocietyService::grantableAccess() */
+    public array $appointAccess = [];
+
+    // An officer's access beyond their office
+    public ?int $accessFor = null;
+
+    /** @var array<int, string> */
+    public array $access = [];
 
     // Standing an officer down
     public ?int $standDownId = null;
 
     public ?string $standDownOn = null;
+
+    /** @var array<int, string> the current terms ticked to end together */
+    public array $endIds = [];
 
     public function mount(?Society $record = null): void
     {
@@ -210,9 +227,59 @@ new class extends Component
     }
 
     #[Computed]
-    public function pastOfficers(): Collection
+    public function pastOfficers()
     {
-        return $this->active->officers()->past()->with('user:id,name,member_number')->orderByDesc('ends_on')->limit(50)->get();
+        return $this->active->officers()->past()
+            ->with('user:id,name,member_number')
+            ->when($this->pastSearch, fn ($query) => $query->whereHas('user', fn ($query) => $query
+                ->where('name', 'like', '%'.$this->pastSearch.'%')
+                ->orWhere('member_number', 'like', '%'.$this->pastSearch.'%')))
+            ->when(SocietyOfficerEnum::tryFrom($this->pastRole), fn ($query, $role) => $query->where('officer_role', $role))
+            // A year shows everybody in office at any point in it, not only those who left then.
+            ->when(ctype_digit($this->pastYear), fn ($query) => $query
+                ->whereDate('starts_on', '<=', $this->pastYear.'-12-31')
+                ->whereDate('ends_on', '>=', $this->pastYear.'-01-01'))
+            ->orderByDesc('ends_on')
+            ->paginate(10, pageName: 'pastPage');
+    }
+
+    /**
+     * Whether there is any history at all - so a filter that matches nobody
+     * keeps its inputs on screen instead of hiding the whole section.
+     */
+    #[Computed]
+    public function hasPastOfficers(): bool
+    {
+        return $this->active->officers()->past()->exists();
+    }
+
+    public function updatedPastSearch(): void
+    {
+        $this->resetPage('pastPage');
+    }
+
+    public function updatedPastRole(): void
+    {
+        $this->resetPage('pastPage');
+    }
+
+    public function updatedPastYear(): void
+    {
+        $this->resetPage('pastPage');
+    }
+
+    /**
+     * Every year a past term ran in, newest first.
+     *
+     * @return array<int, int>
+     */
+    #[Computed]
+    public function pastYears(): array
+    {
+        $first = $this->active->officers()->past()->min('starts_on');
+        $last = $this->active->officers()->past()->max('ends_on');
+
+        return $first && $last ? range((int) substr($last, 0, 4), (int) substr($first, 0, 4)) : [];
     }
 
     #[Computed]
@@ -232,7 +299,7 @@ new class extends Component
 
     public function updatedSociety(): void
     {
-        unset($this->active, $this->members, $this->executive, $this->pastOfficers, $this->previousExecutive, $this->notices, $this->canManageMembers, $this->canAppoint, $this->appointableRoles, $this->leads, $this->canDelegate);
+        unset($this->active, $this->members, $this->executive, $this->pastOfficers, $this->hasPastOfficers, $this->pastYears, $this->previousExecutive, $this->notices, $this->canManageMembers, $this->canAppoint, $this->appointableRoles, $this->leads, $this->canDelegate);
         $this->resetPage();
     }
 
@@ -343,7 +410,7 @@ new class extends Component
     {
         $this->respondError(__('Only the society\'s president or secretary, or the parish, can appoint its officers.'), ! $this->canAppoint);
 
-        $this->reset('appointeeId', 'appointManages');
+        $this->reset('appointeeId', 'appointAccess');
         $this->appointRole = $this->appointableRoles[0]->value;
         $this->appointFrom = kParishNow()->toDateString();
         $this->resetValidation();
@@ -365,12 +432,13 @@ new class extends Component
             SocietyOfficerEnum::from($this->appointRole),
             $this->appointFrom,
             auth()->user(),
-            $this->appointManages,
+            \in_array('members', $this->appointAccess, true),
+            \in_array('accounts', $this->appointAccess, true),
         );
         $this->respondError(\is_string($result) ? __($result) : '', \is_string($result));
 
         Flux::modal('appointModal')->close();
-        unset($this->executive, $this->pastOfficers, $this->previousExecutive, $this->members, $this->appointableRoles, $this->leads, $this->canDelegate);
+        unset($this->executive, $this->pastOfficers, $this->hasPastOfficers, $this->pastYears, $this->previousExecutive, $this->members, $this->appointableRoles, $this->leads, $this->canDelegate);
 
         return $this->respondSuccess(__(':name appointed :role.', ['name' => $result->user->name, 'role' => $result->officer_role->label()]));
     }
@@ -395,9 +463,37 @@ new class extends Component
         $this->respondError(__($reason ?? ''), $reason !== null);
 
         Flux::modal('standDownModal')->close();
-        unset($this->executive, $this->pastOfficers, $this->previousExecutive);
+        unset($this->executive, $this->pastOfficers, $this->hasPastOfficers, $this->pastYears, $this->previousExecutive);
 
         return $this->respondSuccess(__('Term ended.'));
+    }
+
+    public function startEndTerms(): void
+    {
+        $this->respondError(__("Only the society's current president or secretary, or the parish, can end an officer's term."), ! $this->leads);
+
+        $this->reset('endIds');
+        $this->standDownOn = kParishNow()->toDateString();
+        $this->resetValidation();
+
+        Flux::modal('endTermsModal')->show();
+    }
+
+    public function endTerms(): bool
+    {
+        $this->validate([
+            'endIds' => ['required', 'array', 'min:1'],
+            'endIds.*' => ['integer'],
+            'standDownOn' => ['required', 'date'],
+        ], ['endIds.required' => __('Tick at least one officer.')]);
+
+        $result = app(SocietyService::class)->endTerms($this->active, array_map('intval', $this->endIds), $this->standDownOn, auth()->user());
+        $this->respondError(\is_string($result) ? __($result) : '', \is_string($result));
+
+        Flux::modal('endTermsModal')->close();
+        unset($this->executive, $this->pastOfficers, $this->hasPastOfficers, $this->pastYears, $this->previousExecutive, $this->leads, $this->canDelegate, $this->canAppoint);
+
+        return $this->respondSuccess(trans_choice(':count term ended.|:count terms ended.', $result));
     }
 
     public function retirePrevious(): bool
@@ -405,21 +501,49 @@ new class extends Component
         $result = app(SocietyService::class)->retirePreviousExecutive($this->active, auth()->user());
         $this->respondError(\is_string($result) ? __($result) : '', \is_string($result));
 
-        unset($this->executive, $this->pastOfficers, $this->previousExecutive);
+        unset($this->executive, $this->pastOfficers, $this->hasPastOfficers, $this->pastYears, $this->previousExecutive);
 
         return $this->respondSuccess(trans_choice(':count officer of the previous executive retired.|:count officers of the previous executive retired.', $result));
     }
 
-    public function toggleManages(int $officerId): bool
+    #[Computed]
+    public function accessOffice(): ?SocietyOfficer
     {
+        return $this->accessFor ? $this->active->officers()->current()->with('user:id,name')->find($this->accessFor) : null;
+    }
+
+    public function startAccess(int $officerId): void
+    {
+        $this->respondError(__('Only the current president can decide what other officers manage.'), ! $this->canDelegate);
+
         $office = $this->active->officers()->current()->findOrFail($officerId);
 
-        $reason = app(SocietyService::class)->setManagesMembers($office, ! $office->can_manage_members, auth()->user());
+        $this->accessFor = $office->id;
+        $this->access = array_keys(array_filter([
+            'members' => $office->can_manage_members,
+            'accounts' => $office->can_manage_accounts,
+        ]));
+        unset($this->accessOffice);
+
+        Flux::modal('accessModal')->show();
+    }
+
+    public function saveAccess(): bool
+    {
+        $this->validate([
+            'access' => ['array'],
+            'access.*' => [Rule::in(array_keys(app(SocietyService::class)->grantableAccess()))],
+        ]);
+
+        $office = $this->active->officers()->current()->findOrFail($this->accessFor);
+
+        $reason = app(SocietyService::class)->setAccess($office, $this->access, auth()->user());
         $this->respondError(__($reason ?? ''), $reason !== null);
 
+        Flux::modal('accessModal')->close();
         unset($this->executive);
 
-        return $this->respondSuccess($office->can_manage_members ? __(':name can now manage the roster.', ['name' => $office->user->name]) : __(':name no longer manages the roster.', ['name' => $office->user->name]));
+        return $this->respondSuccess(__('Access updated for :name.', ['name' => $office->user->name]));
     }
 
     // ||||||||||||||||||||||||||||||||||||||||||||||||
@@ -538,9 +662,14 @@ new class extends Component
         <flux:card class="space-y-4">
             {{-- The handover rules (who appoints whom) are SocietyService's; the
                  page only offers what it allows. --}}
-            @if ($this->canAppoint)
-                <div class="flex justify-end">
-                    <flux:button variant="primary" icon="user-plus" wire:click="startAppoint">{{ __('Appoint officer') }}</flux:button>
+            @if ($this->canAppoint || ($this->leads && $this->executive->isNotEmpty()))
+                <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    @if ($this->leads && $this->executive->isNotEmpty())
+                        <flux:button icon="user-minus" wire:click="startEndTerms" class="w-full sm:w-auto">{{ __('End terms') }}</flux:button>
+                    @endif
+                    @if ($this->canAppoint)
+                        <flux:button variant="primary" icon="user-plus" wire:click="startAppoint" class="w-full sm:w-auto">{{ __('Appoint officer') }}</flux:button>
+                    @endif
                 </div>
             @endif
 
@@ -559,20 +688,35 @@ new class extends Component
             @else
                 <div class="grid gap-3 sm:grid-cols-2">
                     @foreach ($this->executive as $office)
-                        @php($roster = $office->officer_role->carriesSociety() || $office->can_manage_members)
+                        {{-- Who holds what is the leaders' business; other officers see only the cards. --}}
+                        @php($seesAccess = $this->leads || $this->canDelegate)
+                        @php($roster = $seesAccess && $office->managesMembers())
+                        @php($accounts = $seesAccess && $office->managesAccounts())
+                        @php($canGrant = $this->canDelegate && ! $office->officer_role->isPresident())
                         <div class="space-y-2" wire:key="office-{{ $office->id }}">
                             <x-parish.contact-card :contact="$office->user->contactCard($office->officer_role->label().' · '.$office->termLabel())" />
-                            @if ($roster || $this->canDelegate || $this->leads)
-                                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-                                    @if ($this->canDelegate && ! $office->officer_role->carriesSociety())
-                                        <flux:switch :checked="$office->can_manage_members" wire:click="toggleManages({{ $office->id }})" :label="__('Manages the roster')" />
-                                    @elseif ($roster)
-                                        <flux:badge size="sm" color="lime">{{ __('Manages the roster') }}</flux:badge>
-                                    @else
-                                        <span></span>
-                                    @endif
-                                    @if ($this->leads)
-                                        <flux:button size="sm" variant="ghost" wire:click="startStandDown({{ $office->id }})">{{ __('End term') }}</flux:button>
+                            @if ($roster || $accounts || $canGrant || $this->leads)
+                                <div class="flex items-center justify-between gap-2 px-1">
+                                    <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                                        @if ($roster)
+                                            <flux:badge size="sm" color="lime" icon="user-group">{{ __('Roster') }}</flux:badge>
+                                        @endif
+                                        @if ($accounts)
+                                            <flux:badge size="sm" color="lime" icon="building-library">{{ __('Accounts') }}</flux:badge>
+                                        @endif
+                                    </div>
+                                    @if ($canGrant || $this->leads)
+                                        <flux:dropdown position="bottom" align="end">
+                                            <flux:button size="sm" variant="ghost" icon="ellipsis-horizontal" :aria-label="__('Actions for :name', ['name' => $office->user->name])" />
+                                            <flux:menu>
+                                                @if ($canGrant)
+                                                    <flux:menu.item icon="key" wire:click="startAccess({{ $office->id }})">{{ __('Manage access') }}</flux:menu.item>
+                                                @endif
+                                                @if ($this->leads)
+                                                    <flux:menu.item icon="calendar-days" variant="danger" wire:click="startStandDown({{ $office->id }})">{{ __('End term') }}</flux:menu.item>
+                                                @endif
+                                            </flux:menu>
+                                        </flux:dropdown>
                                     @endif
                                 </div>
                             @endif
@@ -581,15 +725,39 @@ new class extends Component
                 </div>
             @endif
 
-            @if ($this->pastOfficers->isNotEmpty())
-                <flux:heading size="sm" class="pt-2">{{ __('Past officers') }}</flux:heading>
-                <div class="divide-y divide-slate-200 text-sm dark:divide-white/10">
-                    @foreach ($this->pastOfficers as $office)
-                        <div class="flex justify-between gap-3 py-2" wire:key="past-{{ $office->id }}">
-                            <span>{{ $office->user?->name }} <span class="text-slate-500">· {{ $office->officer_role->label() }}</span></span>
-                            <span class="whitespace-nowrap text-slate-500">{{ $office->termLabel() }}</span>
+            @if ($this->hasPastOfficers)
+                <div class="space-y-3 border-t border-slate-200 pt-4 dark:border-white/10">
+                    <flux:heading size="sm">{{ __('Past officers') }}</flux:heading>
+                    <div class="grid gap-3 sm:grid-cols-3 sm:max-w-3xl">
+                        <flux:input wire:model.live.debounce.300ms="pastSearch" icon="magnifying-glass" :placeholder="__('Search by name or member number')" />
+                        <flux:select wire:model.live="pastRole">
+                            <flux:select.option value="">{{ __('Every office') }}</flux:select.option>
+                            @foreach (SocietyOfficerEnum::cases() as $case)
+                                <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        <flux:select wire:model.live="pastYear">
+                            <flux:select.option value="">{{ __('Every year') }}</flux:select.option>
+                            @foreach ($this->pastYears as $year)
+                                <flux:select.option :value="$year">{{ $year }}</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                    </div>
+                    @if ($this->pastOfficers->isEmpty())
+                        <flux:text class="py-2">{{ __('No past officers match.') }}</flux:text>
+                    @else
+                        <div class="divide-y divide-slate-200 text-sm dark:divide-white/10">
+                            @foreach ($this->pastOfficers as $office)
+                                <div class="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3" wire:key="past-{{ $office->id }}">
+                                    <span class="min-w-0">{{ $office->user?->name }} <span class="text-slate-500">· {{ $office->officer_role->label() }}</span></span>
+                                    <span class="whitespace-nowrap text-xs text-slate-500 sm:text-sm">{{ $office->termLabel() }}</span>
+                                </div>
+                            @endforeach
                         </div>
-                    @endforeach
+                        @if ($this->pastOfficers->hasPages())
+                            <flux:pagination :paginator="$this->pastOfficers" />
+                        @endif
+                    @endif
                 </div>
             @endif
         </flux:card>
@@ -689,13 +857,75 @@ new class extends Component
                 </flux:select>
                 <flux:input type="date" wire:model="appointFrom" :label="__('From')" />
             </div>
-            @unless (SocietyOfficerEnum::tryFrom($appointRole)?->carriesSociety())
-                <flux:switch wire:model="appointManages" :label="__('May manage the roster')" :description="__('See contact details and add members.')" />
+            @php($appointing = SocietyOfficerEnum::tryFrom($appointRole))
+            @unless ($appointing?->isPresident())
+                <flux:checkbox.group wire:model="appointAccess" :label="__('Access')">
+                    @unless ($appointing?->carriesSociety())
+                        <flux:checkbox value="members" :label="__('Manage the roster')" :description="__('See contact details and add members.')" />
+                    @endunless
+                    @if ($this->canDelegate)
+                        <flux:checkbox value="accounts" :label="__('Manage the bank accounts')" :description="__('Add, change and remove bank accounts.')" />
+                    @endif
+                </flux:checkbox.group>
             @endunless
             <flux:text size="sm">{{ __('Whoever holds this office now has their term ended the day before.') }}</flux:text>
             <div class="flex justify-end gap-2">
                 <flux:modal.close><flux:button variant="ghost" type="button">{{ __('Cancel') }}</flux:button></flux:modal.close>
                 <flux:button type="submit" variant="primary">{{ __('Appoint') }}</flux:button>
+            </div>
+        </form>
+    </flux:modal>
+
+    <flux:modal name="accessModal" class="w-full md:w-md">
+        <form wire:submit="saveAccess" class="space-y-5">
+            <div>
+                <flux:heading size="lg">{{ __('Manage access') }}</flux:heading>
+                @if ($this->accessOffice)
+                    <flux:text class="mt-1">{{ $this->accessOffice->user?->name }} · {{ $this->accessOffice->officer_role->label() }}</flux:text>
+                @endif
+            </div>
+            {{-- The president and secretary hold the roster by office, so it is shown ticked and fixed. --}}
+            @if ($this->accessOffice?->officer_role->carriesSociety())
+                <flux:checkbox checked disabled :label="__('Manage the roster')" :description="__('Comes with this office.')" />
+            @endif
+            <flux:checkbox.group wire:model="access">
+                @unless ($this->accessOffice?->officer_role->carriesSociety())
+                    <flux:checkbox value="members" :label="__('Manage the roster')" :description="__('See contact details, add members and change their standing.')" />
+                @endunless
+                <flux:checkbox value="accounts" :label="__('Manage the bank accounts')" :description="__('Add, change and remove bank accounts.')" />
+            </flux:checkbox.group>
+            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <flux:modal.close><flux:button variant="ghost" type="button" class="w-full sm:w-auto">{{ __('Cancel') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="primary" class="w-full sm:w-auto">{{ __('Save') }}</flux:button>
+            </div>
+        </form>
+    </flux:modal>
+
+    <flux:modal name="endTermsModal" class="w-full md:w-lg">
+        <form wire:submit="endTerms" wire:confirm="{{ __('End the selected terms? They stay on the record as past officers.') }}" class="space-y-5">
+            <flux:heading size="lg">{{ __('End terms') }}</flux:heading>
+            <div x-data="{ all: @js($this->executive->pluck('id')->map(fn ($id) => (string) $id)->all()) }" class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    {{-- Counted in the browser: ticking needs no round trip, so the server's copy lags until save. --}}
+                    <flux:text size="sm"><span x-text="$wire.endIds.length"></span> {{ __('selected') }}</flux:text>
+                    <flux:button size="sm" variant="ghost" type="button"
+                        x-on:click="$wire.endIds = $wire.endIds.length === all.length ? [] : [...all]">
+                        <span x-text="$wire.endIds.length === all.length ? @js(__('Clear')) : @js(__('Select all'))"></span>
+                    </flux:button>
+                </div>
+                <flux:checkbox.group wire:model="endIds" class="max-h-80 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200 dark:divide-white/10 dark:border-white/10">
+                    @foreach ($this->executive as $office)
+                        <div class="p-3" wire:key="end-{{ $office->id }}">
+                            <flux:checkbox :value="(string) $office->id" :label="$office->user?->name" :description="$office->officer_role->label().' · '.$office->termLabel()" />
+                        </div>
+                    @endforeach
+                </flux:checkbox.group>
+                <flux:error name="endIds" />
+            </div>
+            <flux:input type="date" wire:model="standDownOn" :label="__('Last day in office')" />
+            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <flux:modal.close><flux:button variant="ghost" type="button" class="w-full sm:w-auto">{{ __('Cancel') }}</flux:button></flux:modal.close>
+                <flux:button type="submit" variant="danger" class="w-full sm:w-auto">{{ __('End terms') }}</flux:button>
             </div>
         </form>
     </flux:modal>

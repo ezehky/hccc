@@ -35,7 +35,7 @@ class InventoryService
     public function canManage(User $user, Model $owner): bool
     {
         return match (true) {
-            $owner instanceof Society => ($user->isAdmin() && kGate('societies.societies-list', GateAccessEnum::MODIFY, $user))
+            $owner instanceof Society => app(SocietyService::class)->parishMay($user, $owner, GateAccessEnum::MODIFY)
                 || app(SocietyService::class)->leads($user, $owner)
                 || SocietyOfficer::query()->current()->where('society_id', $owner->id)->where('user_id', $user->id)->get()
                     ->contains(fn (SocietyOfficer $office) => $office->officer_role->keepsAccounts()),
@@ -54,7 +54,7 @@ class InventoryService
 
         return match (true) {
             $owner instanceof Society => app(SocietyService::class)->isOfficer($user, $owner)
-                || ($user->isAdmin() && kGate('societies.societies-list', GateAccessEnum::VIEW, $user)),
+                || app(SocietyService::class)->parishMay($user, $owner, GateAccessEnum::VIEW),
             $owner instanceof HarvestYear, $owner instanceof HarvestActivity => $user->isAdmin() && kGate('harvest', GateAccessEnum::VIEW, $user),
             $owner instanceof Project => $user->isAdmin() && kGate('parish.projects', GateAccessEnum::VIEW, $user),
             $owner instanceof ParishEvent => $user->isAdmin() && kGate('parish.events', GateAccessEnum::VIEW, $user),

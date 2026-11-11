@@ -27,6 +27,7 @@ class SocietyOfficer extends Model
             'starts_on' => 'immutable_date',
             'ends_on' => 'immutable_date',
             'can_manage_members' => 'boolean',
+            'can_manage_accounts' => 'boolean',
         ];
     }
 
@@ -52,6 +53,15 @@ class SocietyOfficer extends Model
     public function managesMembers(): bool
     {
         return $this->officer_role->carriesSociety() || $this->can_manage_members;
+    }
+
+    /**
+     * The society's bank accounts. Carried by the president; granted to
+     * anybody else by the president.
+     */
+    public function managesAccounts(): bool
+    {
+        return $this->officer_role->isPresident() || $this->can_manage_accounts;
     }
 
     public function termLabel(): string

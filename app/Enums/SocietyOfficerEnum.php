@@ -72,8 +72,10 @@ enum SocietyOfficerEnum: string
     }
 
     /**
-     * The offices that keep the society's money and stock: the president and
-     * the financial secretary hold its bank accounts and its inventory.
+     * The offices that keep the society's stock: the president, the financial
+     * secretary and the treasurer hold its inventory. Its bank accounts are
+     * the president's, and whoever else the president names
+     * (SocietyOfficer::managesAccounts()).
      */
     public function keepsAccounts(): bool
     {

@@ -69,8 +69,8 @@ class BankAccountService
      *
      *  - the parish's: finance staff; the Mass-offering account also whoever
      *    runs Mass bookings, which is the catechist's office;
-     *  - a society's: its current officers who keep its money, and its current
-     *    president and secretary;
+     *  - a society's or a zone's: its current president, and whichever other
+     *    current officers the president names (SocietyOfficer::managesAccounts());
      *  - a harvest year's: harvest staff.
      */
     public function canManage(User $user, ?Model $owner, ?TransactionGroupEnum $purpose = null): bool
@@ -80,10 +80,9 @@ class BankAccountService
                 kGate('finance.bank-accounts', GateAccessEnum::MODIFY, $user)
                 || ($purpose === TransactionGroupEnum::MASS_OFFERING && kGate('mass.bookings', GateAccessEnum::MODIFY, $user))
             ),
-            $owner instanceof Society => ($user->isAdmin() && kGate('societies.societies-list', GateAccessEnum::MODIFY, $user))
+            $owner instanceof Society => app(SocietyService::class)->parishMay($user, $owner, GateAccessEnum::MODIFY)
                 || SocietyOfficer::query()->current()->where('society_id', $owner->id)->where('user_id', $user->id)->get()
-                    ->contains(fn (SocietyOfficer $office) => $office->officer_role->keepsAccounts())
-                || app(SocietyService::class)->leads($user, $owner),
+                    ->contains(fn (SocietyOfficer $office) => $office->managesAccounts()),
             $owner instanceof HarvestYear => $user->isAdmin() && kGate('harvest', GateAccessEnum::MODIFY, $user),
             default => false,
         };
