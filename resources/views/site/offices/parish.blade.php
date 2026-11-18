@@ -43,7 +43,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-6 text-sm dark:border-white/10 dark:bg-slate-900">
                 <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Find us') }}</h2>
                 <p class="mt-2 whitespace-pre-line">{{ ($_configs['address'] ?? null) ?: __('The address has not been published yet.') }}</p>
-                <a href="{{ route('contact') }}" class="mt-3 inline-block font-medium text-lime-700 dark:text-lime-300">{{ __('Contact details') }} &rarr;</a>
+                <a href="{{ route('contact') }}" class="mt-3 inline-block font-medium text-brand-700 dark:text-brand-300">{{ __('Contact details') }} &rarr;</a>
             </div>
         </aside>
     </div>

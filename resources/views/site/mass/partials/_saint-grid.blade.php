@@ -9,11 +9,11 @@
                 @if ($entry->saint_image)
                     <img src="{{ $entry->saint_image }}" alt="{{ $entry->saint_name ?? $entry->title }}" loading="lazy" class="h-20 w-16 shrink-0 rounded-md object-cover">
                 @else
-                    <span class="grid h-20 w-16 shrink-0 place-items-center rounded-md bg-lime-50 text-lime-500"><flux:icon.sparkles class="size-6" /></span>
+                    <span class="grid h-20 w-16 shrink-0 place-items-center rounded-md bg-brand-50 text-brand-500"><flux:icon.sparkles class="size-6" /></span>
                 @endif
                 <span class="min-w-0">
                     <span class="block text-xs text-slate-500">{{ $entry->liturgical_date->format('j F') }}</span>
-                    <span class="block font-heading text-lg leading-snug font-semibold text-navy-900 group-hover:text-lime-700">{{ $entry->saint_name }}</span>
+                    <span class="block font-heading text-lg leading-snug font-semibold text-navy-900 group-hover:text-brand-700">{{ $entry->saint_name }}</span>
                     @unless ($entry->day_rank->isWeekday())
                         <x-parish.status :enum="$entry->day_rank" class="mt-1" />
                     @endunless

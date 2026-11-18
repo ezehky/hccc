@@ -88,7 +88,7 @@ new class extends Component
             <flux:table.rows>
                 @forelse ($this->years as $year)
                     <flux:table.row wire:key="year-{{ $year->id }}">
-                        <flux:table.cell class="font-medium"><a href="{{ route('admin.harvest.year', $year) }}" wire:navigate class="text-lime-700 hover:underline dark:text-lime-300">{{ $year->year }}</a> @if ($year->is_current->boolValue())<flux:badge size="sm" color="green">{{ __('Current') }}</flux:badge>@endif</flux:table.cell>
+                        <flux:table.cell class="font-medium"><a href="{{ route('admin.harvest.year', $year) }}" wire:navigate class="text-brand-700 hover:underline dark:text-brand-300">{{ $year->year }}</a> @if ($year->is_current->boolValue())<flux:badge size="sm" color="green">{{ __('Current') }}</flux:badge>@endif</flux:table.cell>
                         <flux:table.cell>{{ $year->theme ?? '—' }}</flux:table.cell>
                         <flux:table.cell><x-parish.status :enum="$year->harvest_stage" /></flux:table.cell>
                         <flux:table.cell class="tabular-nums">{{ $year->activities_count }}</flux:table.cell>

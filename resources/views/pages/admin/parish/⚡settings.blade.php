@@ -199,7 +199,7 @@ new class extends Component
                     role="tab"
                     x-on:click="show('{{ $key }}')"
                     :aria-selected="tab === '{{ $key }}'"
-                    :class="tab === '{{ $key }}' ? 'bg-lime-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-900/5 dark:text-slate-300 dark:hover:bg-white/10'"
+                    :class="tab === '{{ $key }}' ? 'bg-brand-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-900/5 dark:text-slate-300 dark:hover:bg-white/10'"
                     class="relative flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors"
                 >
                     <flux:icon :name="$item['icon']" variant="micro" />

@@ -22,7 +22,7 @@
                 <ol class="grid gap-4 md:grid-cols-4">
                     @foreach ($milestones as $milestone)
                         <li class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-slate-900">
-                            <p class="font-heading text-2xl font-bold text-lime-700 dark:text-lime-300">{{ $milestone->dateLabel() }}</p>
+                            <p class="font-heading text-2xl font-bold text-brand-700 dark:text-brand-300">{{ $milestone->dateLabel() }}</p>
                             <p class="mt-1 font-medium text-ink dark:text-white">{{ $milestone->title }}</p>
                         </li>
                     @endforeach

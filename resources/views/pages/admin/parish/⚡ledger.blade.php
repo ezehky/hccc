@@ -241,7 +241,7 @@ new class extends Component
                         <flux:table.cell><flux:badge size="sm" :color="$payment->status->color()">{{ $payment->status->isConfirmed() ? __('Verified') : $payment->status->label() }}</flux:badge></flux:table.cell>
                         <flux:table.cell>
                             @if ($payment->receipt)
-                                <a href="{{ route('admin.finance.receipt', $payment->receipt) }}" wire:navigate class="text-sm font-medium text-lime-700 hover:underline dark:text-lime-300">{{ $payment->receipt->number }}</a>
+                                <a href="{{ route('admin.finance.receipt', $payment->receipt) }}" wire:navigate class="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">{{ $payment->receipt->number }}</a>
                             @elseif ($payment->status->isConfirmed() && ! $payment->transaction_group->isRefund())
                                 <span class="text-xs text-amber-700">{{ __('Pending') }}</span>
                             @else

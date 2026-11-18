@@ -4,7 +4,7 @@
         <x-parish.page-intro :eyebrow="__('Parish')" :title="__('Harvest & Bazaar')" />
         <div class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
             <x-parish.empty icon="sparkles" :title="__('This year\'s harvest has not been announced yet')">
-                <a href="{{ route('harvest.archive') }}" class="font-medium text-lime-700 underline dark:text-lime-300">{{ __('See previous harvests') }}</a>
+                <a href="{{ route('harvest.archive') }}" class="font-medium text-brand-700 underline dark:text-brand-300">{{ __('See previous harvests') }}</a>
             </x-parish.empty>
         </div>
     @else
@@ -26,8 +26,8 @@
                 @endif
 
                 @if ($next)
-                    <div class="rounded-2xl bg-lime-50 p-6 dark:bg-lime-500/10">
-                        <p class="text-xs font-semibold tracking-wider text-lime-800 uppercase dark:text-lime-300">{{ __('Next') }}</p>
+                    <div class="rounded-2xl bg-brand-50 p-6 dark:bg-brand-500/10">
+                        <p class="text-xs font-semibold tracking-wider text-brand-800 uppercase dark:text-brand-300">{{ __('Next') }}</p>
                         <a href="{{ route('harvest.activity', [$harvest->year, $next->slug]) }}" class="mt-1 block font-heading text-xl font-bold text-ink hover:underline dark:text-white">{{ $next->title }}</a>
                         <p class="text-sm text-slate-600 dark:text-slate-300">{{ $next->activity_date?->format('l j F Y') }}@if ($next->start_time), {{ kParishTime($next->start_time) }}@endif</p>
                     </div>
@@ -42,7 +42,7 @@
                             @foreach ($programme as $activity)
                                 <li class="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                                     <div>
-                                        <p class="text-xs font-medium text-lime-700 dark:text-lime-300">{{ $activity->harvest_stage->label() }}</p>
+                                        <p class="text-xs font-medium text-brand-700 dark:text-brand-300">{{ $activity->harvest_stage->label() }}</p>
                                         <a href="{{ route('harvest.activity', [$harvest->year, $activity->slug]) }}" class="font-medium text-ink hover:underline dark:text-white">{{ $activity->title }}</a>
                                         @if ($activity->society || $activity->zone)
                                             <p class="text-xs text-slate-500">{{ collect([$activity->society?->name, $activity->zone?->name])->filter()->implode(' · ') }}</p>
@@ -93,7 +93,7 @@
 
                 @if ($progress !== null)
                     <div class="rounded-2xl bg-ink p-5 text-sm text-slate-200">
-                        <p class="text-xs font-semibold tracking-wider text-lime-300 uppercase">{{ __('Verified so far') }}</p>
+                        <p class="text-xs font-semibold tracking-wider text-brand-300 uppercase">{{ __('Verified so far') }}</p>
                         <p class="mt-1 font-heading text-2xl font-bold text-white">{!! kMoneyFormat($progress, convert: false) !!}</p>
                         <p class="mt-1 text-xs text-slate-400">{{ __('Counts verified payments only.') }}</p>
                     </div>

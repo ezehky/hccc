@@ -58,7 +58,7 @@ enum LiturgicalColourEnum: string
     {
         return match ($this) {
             self::GREEN => 'bg-green-50 text-green-900 border-green-200',
-            self::WHITE => 'bg-lime-50 text-lime-900 border-lime-200',
+            self::WHITE => 'bg-brand-50 text-brand-900 border-brand-200',
             self::RED => 'bg-red-50 text-red-800 border-red-200',
             self::VIOLET => 'bg-violet-50 text-violet-900 border-violet-200',
             self::ROSE => 'bg-pink-50 text-pink-900 border-pink-200',

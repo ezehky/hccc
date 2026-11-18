@@ -16,7 +16,7 @@
                     {{ $page?->status->isActive() && $page->summary ? $page->summary : ($sacrament->isHolyOrders() ? __('Information and referral for those discerning a vocation.') : __('Requirements will be published by the parish office.')) }}
                 </p>
                 @if ($page?->status->isActive())
-                    <a href="{{ route('sacraments.show', $sacrament->value) }}" class="mt-4 text-sm font-medium text-lime-700 hover:text-lime-800 dark:text-lime-300">{{ __('View requirements') }} &rarr;</a>
+                    <a href="{{ route('sacraments.show', $sacrament->value) }}" class="mt-4 text-sm font-medium text-brand-700 hover:text-brand-800 dark:text-brand-300">{{ __('View requirements') }} &rarr;</a>
                 @else
                     <span class="mt-4 text-sm text-slate-400">{{ __('Ask at the parish office') }}</span>
                 @endif

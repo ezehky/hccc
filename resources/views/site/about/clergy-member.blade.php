@@ -12,7 +12,7 @@
                     <p class="text-base font-medium text-slate-700 dark:text-slate-200">{{ $person->position }}</p>
                 @endif
                 @if ($person->tenure())
-                    <p class="mt-1 text-sm font-medium text-lime-700 dark:text-lime-300">{{ $person->tenure() }}</p>
+                    <p class="mt-1 text-sm font-medium text-brand-700 dark:text-brand-300">{{ $person->tenure() }}</p>
                 @endif
                 @if (filled($person->bio))
                     {{-- Sanitised on save, like every rich-text body. --}}
@@ -24,16 +24,16 @@
         {{-- The neighbours in the same group, in the order the parish set. --}}
         <nav aria-label="{{ $listLabel }}" class="mt-8 flex items-center justify-between gap-4 border-t border-slate-200 pt-6 dark:border-white/10">
             @if ($previous)
-                <a href="{{ route('about.clergy.show', $previous) }}" class="inline-flex items-center gap-2 text-sm font-medium text-lime-700 hover:underline dark:text-lime-300">
+                <a href="{{ route('about.clergy.show', $previous) }}" class="inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
                     <flux:icon.arrow-left variant="micro" /> {{ $previous->displayName() }}
                 </a>
             @else
-                <a href="{{ $rankLink }}" class="inline-flex items-center gap-2 text-sm font-medium text-lime-700 hover:underline dark:text-lime-300">
+                <a href="{{ $rankLink }}" class="inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
                     <flux:icon.arrow-left variant="micro" /> {{ __('All :rank', ['rank' => strtolower(__($person->clergy_rank->pluralLabel()))]) }}
                 </a>
             @endif
             @if ($next)
-                <a href="{{ route('about.clergy.show', $next) }}" class="inline-flex items-center gap-2 text-sm font-medium text-lime-700 hover:underline dark:text-lime-300">
+                <a href="{{ route('about.clergy.show', $next) }}" class="inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
                     {{ $next->displayName() }} <flux:icon.arrow-right variant="micro" />
                 </a>
             @endif

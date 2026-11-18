@@ -16,15 +16,15 @@
 
         <div class="rounded-2xl border border-slate-200 bg-white p-6 text-sm dark:border-white/10 dark:bg-slate-900">
             <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Parish office') }}</h2>
-            @if (filled($_configs['phone'] ?? null))<p class="mt-2"><a href="tel:{{ $_configs['phone'] }}" class="font-medium text-lime-700 dark:text-lime-300">{{ $_configs['phone'] }}</a></p>@endif
-            @if (filled($_configs['email'] ?? null))<p><a href="mailto:{{ $_configs['email'] }}" class="font-medium break-all text-lime-700 dark:text-lime-300">{{ $_configs['email'] }}</a></p>@endif
+            @if (filled($_configs['phone'] ?? null))<p class="mt-2"><a href="tel:{{ $_configs['phone'] }}" class="font-medium text-brand-700 dark:text-brand-300">{{ $_configs['phone'] }}</a></p>@endif
+            @if (filled($_configs['email'] ?? null))<p><a href="mailto:{{ $_configs['email'] }}" class="font-medium break-all text-brand-700 dark:text-brand-300">{{ $_configs['email'] }}</a></p>@endif
             <div class="mt-3"><x-parish.hours :hours="$officeHours" /></div>
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white p-6 text-sm dark:border-white/10 dark:bg-slate-900">
             <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Catechist office') }}</h2>
             @foreach ($catechists as $catechist)
-                <p class="mt-2"><span class="font-medium">{{ $catechist->name }}</span>@if ($phone = $catechist->phoneInternational()) · <a href="tel:{{ $phone }}" class="font-medium text-lime-700 dark:text-lime-300">{{ $phone }}</a>@endif</p>
+                <p class="mt-2"><span class="font-medium">{{ $catechist->name }}</span>@if ($phone = $catechist->phoneInternational()) · <a href="tel:{{ $phone }}" class="font-medium text-brand-700 dark:text-brand-300">{{ $phone }}</a>@endif</p>
             @endforeach
             <div class="mt-3"><x-parish.hours :hours="$catechistHours" /></div>
         </div>

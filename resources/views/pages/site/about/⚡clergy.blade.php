@@ -177,7 +177,7 @@ new #[Layout('layouts::site')] class extends Component
                     @class([
                         'rounded-full border px-4 py-1.5 text-sm font-medium transition-colors',
                         'border-navy-900 bg-navy-900 text-white' => $option === $rankCase,
-                        'border-slate-200 bg-white text-navy-900 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900 dark:text-white' => $option !== $rankCase,
+                        'border-slate-200 bg-white text-navy-900 hover:border-brand-400 dark:border-white/10 dark:bg-slate-900 dark:text-white' => $option !== $rankCase,
                     ])
                 >{{ __($option->pluralLabel()) }}</a>
             @endforeach
@@ -217,7 +217,7 @@ new #[Layout('layouts::site')] class extends Component
                         @if ($this->past->isEmpty())
                             <div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600 dark:border-white/15 dark:text-slate-300">
                                 {{ __('No one matches that search.') }}
-                                <button type="button" wire:click="clearFilters" class="ml-1 font-medium text-lime-700 hover:underline dark:text-lime-300">{{ __('Clear search') }}</button>
+                                <button type="button" wire:click="clearFilters" class="ml-1 font-medium text-brand-700 hover:underline dark:text-brand-300">{{ __('Clear search') }}</button>
                             </div>
                         @else
                             <div class="grid gap-6 md:grid-cols-2" wire:loading.class="opacity-60" wire:target="q,order">
@@ -246,14 +246,14 @@ new #[Layout('layouts::site')] class extends Component
         {{-- Walk the ranks in order: Pope, archbishops, bishops, priests, other. --}}
         <nav aria-label="{{ __('Other ranks') }}" class="mt-10 flex items-center justify-between gap-4 border-t border-slate-200 pt-6 dark:border-white/10">
             @if ($previous)
-                <a href="{{ $this->rankLink($previous) }}" class="inline-flex items-center gap-2 text-sm font-medium text-lime-700 hover:underline dark:text-lime-300">
+                <a href="{{ $this->rankLink($previous) }}" class="inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
                     <flux:icon.arrow-left variant="micro" /> {{ __($previous->pluralLabel()) }}
                 </a>
             @else
                 <span></span>
             @endif
             @if ($next)
-                <a href="{{ $this->rankLink($next) }}" class="inline-flex items-center gap-2 text-sm font-medium text-lime-700 hover:underline dark:text-lime-300">
+                <a href="{{ $this->rankLink($next) }}" class="inline-flex items-center gap-2 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
                     {{ __($next->pluralLabel()) }} <flux:icon.arrow-right variant="micro" />
                 </a>
             @endif

@@ -14,7 +14,7 @@
     class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/95 shadow-[0_1px_12px_rgba(19,41,74,0.06)] backdrop-blur supports-backdrop-filter:bg-white/85"
 >
     <div class="mx-auto flex w-full max-w-[90rem] items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-500">
+        <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500">
             <img
                 src="{{ $_configs['logo'] }}"
                 alt="{{ $_configs['name'] }} Logo"
@@ -31,9 +31,9 @@
                         <button
                             type="button"
                             @class([
-                                'flex items-center gap-0.5 rounded-md px-2 py-2 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-lime-500',
-                                'text-lime-600' => $active,
-                                'text-navy-900 hover:text-lime-600' => ! $active,
+                                'flex items-center gap-0.5 rounded-md px-2 py-2 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-brand-500',
+                                'text-brand-600' => $active,
+                                'text-navy-900 hover:text-brand-600' => ! $active,
                             ])
                         >
                             {{ __($section['label']) }}
@@ -50,9 +50,9 @@
                     <a
                         href="{{ $section['link'] }}"
                         @class([
-                            'rounded-md px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-lime-500',
-                            'bg-lime-500 text-white shadow-sm' => $active,
-                            'text-navy-900 hover:text-lime-600' => ! $active,
+                            'rounded-md px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-brand-500',
+                            'bg-brand-500 text-white shadow-sm' => $active,
+                            'text-navy-900 hover:text-brand-600' => ! $active,
                         ])
                     >
                         {{ __($section['label']) }}
@@ -64,11 +64,11 @@
         <div class="flex shrink-0 items-center gap-2">
             <x-site.page-translator />
 
-            <a href="{{ route('search') }}" aria-label="{{ __('Search') }}" class="hidden h-10 w-10 place-items-center rounded-full border border-slate-200 text-navy-900 transition-colors hover:border-lime-400 hover:text-lime-600 focus-visible:outline-2 focus-visible:outline-lime-500 sm:grid">
+            <a href="{{ route('search') }}" aria-label="{{ __('Search') }}" class="hidden h-10 w-10 place-items-center rounded-full border border-slate-200 text-navy-900 transition-colors hover:border-brand-400 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-brand-500 sm:grid">
                 <flux:icon.magnifying-glass class="size-[18px]" />
             </a>
 
-            <a href="{{ route('mass.book') }}" class="hidden items-center gap-2 rounded-lg bg-gradient-to-b whitespace-nowrap from-lime-400 to-lime-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(209,149,38,0.35)] transition hover:from-lime-500 hover:to-lime-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 active:scale-[0.98] sm:inline-flex">
+            <a href="{{ route('mass.book') }}" class="hidden items-center gap-2 rounded-lg bg-gradient-to-b whitespace-nowrap from-brand-400 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(209,149,38,0.35)] transition hover:from-brand-500 hover:to-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:scale-[0.98] sm:inline-flex">
                 <flux:icon.calendar-days class="size-[18px]" />
                 {{ __('Book a Mass') }}
             </a>
@@ -124,7 +124,7 @@
                 @foreach ($sections as $section)
                     @if (! empty($section['children']))
                         <div class="pt-3">
-                            <p class="px-2 pb-1 text-xs font-semibold tracking-wider text-lime-700 uppercase">{{ __($section['label']) }}</p>
+                            <p class="px-2 pb-1 text-xs font-semibold tracking-wider text-brand-700 uppercase">{{ __($section['label']) }}</p>
                             @foreach ($section['children'] as $child)
                                 <a href="{{ $child['link'] }}" class="block rounded-md px-2 py-2.5 text-[15px] text-slate-700 hover:bg-slate-900/5">{{ __($child['label']) }}</a>
                             @endforeach

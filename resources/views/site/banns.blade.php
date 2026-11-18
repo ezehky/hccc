@@ -17,7 +17,7 @@
             <ul class="space-y-4">
                 @foreach ($banns as $bann)
                     <li id="{{ $bann->slug }}" class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-900">
-                        <p class="font-heading text-xl font-bold text-ink dark:text-white">{{ $bann->groom_name }} <span class="text-lime-700">&amp;</span> {{ $bann->bride_name }}</p>
+                        <p class="font-heading text-xl font-bold text-ink dark:text-white">{{ $bann->groom_name }} <span class="text-brand-700">&amp;</span> {{ $bann->bride_name }}</p>
                         <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
                             {{ collect([$bann->groom_parish, $bann->bride_parish])->filter()->implode(' · ') }}
                         </p>

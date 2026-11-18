@@ -34,7 +34,7 @@
                                 @elseif ($mass->isMoved())
                                     <span class="font-medium text-amber-700 dark:text-amber-300">{{ __('Moved from :time', ['time' => kParishTime($mass->original_time)]) }}</span>
                                 @elseif ($mass->is_special)
-                                    <span class="font-medium text-lime-700 dark:text-lime-300">{{ $mass->title ?: __('Additional Mass') }}</span>
+                                    <span class="font-medium text-brand-700 dark:text-brand-300">{{ $mass->title ?: __('Additional Mass') }}</span>
                                 @endif
                                 @if ($mass->note)
                                     <span class="block text-slate-500">{{ $mass->note }}</span>
@@ -57,7 +57,7 @@
                         <h3 class="mt-6 flex flex-wrap items-baseline justify-between gap-2 font-heading text-lg font-semibold text-ink dark:text-white">
                             {{ $church['name'] }}
                             @if ($church['outstation'])
-                                <a href="{{ route('outstations.show', $church['outstation']) }}" class="font-sans text-sm font-medium text-lime-700 hover:underline dark:text-lime-300">{{ __('Directions') }} &rarr;</a>
+                                <a href="{{ route('outstations.show', $church['outstation']) }}" class="font-sans text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">{{ __('Directions') }} &rarr;</a>
                             @endif
                         </h3>
                     @endif
@@ -126,7 +126,7 @@
                         <ul class="mt-2 space-y-1.5 text-sm">
                             @foreach ($confessionPrayers as $prayer)
                                 <li>
-                                    <a href="{{ route('prayers.show', $prayer) }}" class="font-medium text-lime-700 hover:underline dark:text-lime-300">{{ $prayer->title }}</a>
+                                    <a href="{{ route('prayers.show', $prayer) }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300">{{ $prayer->title }}</a>
                                 </li>
                             @endforeach
                         </ul>
@@ -137,7 +137,7 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-900">
                 <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Catechist office') }}</h2>
                 <div class="mt-3"><x-parish.hours :hours="$catechistHours" /></div>
-                <a href="{{ route('catechist-office') }}" class="mt-4 inline-block text-sm font-medium text-lime-700 dark:text-lime-300">{{ __('Mass intention guidance') }} &rarr;</a>
+                <a href="{{ route('catechist-office') }}" class="mt-4 inline-block text-sm font-medium text-brand-700 dark:text-brand-300">{{ __('Mass intention guidance') }} &rarr;</a>
             </div>
         </aside>
     </div>

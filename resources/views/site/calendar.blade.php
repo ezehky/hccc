@@ -19,7 +19,7 @@
                 @foreach (['masses' => [__('Masses'), $masses], 'events' => [__('Events'), $events]] as $source => [$label, $shown])
                     <input type="hidden" name="{{ $source }}" value="0">
                     <label class="inline-flex items-center gap-2">
-                        <input type="checkbox" name="{{ $source }}" value="1" @checked($shown) onchange="this.form.requestSubmit()" class="size-4 rounded border-slate-300 text-lime-600 focus:ring-lime-500">
+                        <input type="checkbox" name="{{ $source }}" value="1" @checked($shown) onchange="this.form.requestSubmit()" class="size-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                         {{ $label }}
                     </label>
                 @endforeach
@@ -42,7 +42,7 @@
                             </p>
                         @endif
                         @foreach ($day['events'] as $slot)
-                            <a href="{{ route('events.show', $slot['event']) }}" class="mt-2 flex items-center justify-between gap-3 rounded-lg bg-lime-50 px-3 py-2 text-sm hover:bg-lime-100 dark:bg-lime-500/10">
+                            <a href="{{ route('events.show', $slot['event']) }}" class="mt-2 flex items-center justify-between gap-3 rounded-lg bg-brand-50 px-3 py-2 text-sm hover:bg-brand-100 dark:bg-brand-500/10">
                                 <span class="font-medium text-ink dark:text-white">{{ $slot['event']->title }}</span>
                                 <span class="shrink-0 text-slate-600 tabular-nums dark:text-slate-300">{{ \App\Models\ParishEvent::hoursLabel($slot['start_time'], $slot['end_time']) }}</span>
                             </a>
@@ -53,7 +53,7 @@
         @endif
 
         <p class="mt-8 text-sm text-slate-500">
-            {{ __('Want to see a priest?') }} <a href="{{ route('appointments.book') }}" class="font-medium text-lime-700 underline dark:text-lime-300">{{ __('Book an appointment') }}</a> — {{ __('appointments are private and never shown here.') }}
+            {{ __('Want to see a priest?') }} <a href="{{ route('appointments.book') }}" class="font-medium text-brand-700 underline dark:text-brand-300">{{ __('Book an appointment') }}</a> — {{ __('appointments are private and never shown here.') }}
         </p>
     </div>
 </div>

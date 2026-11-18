@@ -9,7 +9,7 @@
             <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 @foreach ($photos as $photo)
                     <li>
-                        <button type="button" class="block w-full overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-lime-600" @click="open = @js($photo->url())" aria-label="{{ __('Enlarge photo') }}{{ $photo->alt_text ? ': '.$photo->alt_text : '' }}">
+                        <button type="button" class="block w-full overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-brand-600" @click="open = @js($photo->url())" aria-label="{{ __('Enlarge photo') }}{{ $photo->alt_text ? ': '.$photo->alt_text : '' }}">
                             <img src="{{ $photo->url() }}" alt="{{ $photo->alt_text ?? '' }}" loading="lazy" class="aspect-square w-full object-cover">
                         </button>
                     </li>

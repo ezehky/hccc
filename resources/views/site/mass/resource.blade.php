@@ -20,7 +20,7 @@
                 </div>
             @elseif ($view !== 'search')
                 <div class="flex items-center gap-2">
-                    <a href="{{ route($route, ['date' => $previous, 'view' => $view]) }}" class="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-navy-900 shadow-sm hover:border-lime-400" aria-label="{{ __('Previous') }}"><flux:icon.chevron-left variant="micro" /></a>
+                    <a href="{{ route($route, ['date' => $previous, 'view' => $view]) }}" class="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-navy-900 shadow-sm hover:border-brand-400" aria-label="{{ __('Previous') }}"><flux:icon.chevron-left variant="micro" /></a>
                     <span class="min-w-40 rounded-lg border border-slate-200 bg-white px-5 py-2 text-center text-sm font-medium text-navy-900 shadow-sm" aria-live="polite">
                         {{ match ($view) {
                             'week' => $span[0]->format('j M').' – '.$span[1]->format('j M Y'),
@@ -28,7 +28,7 @@
                             default => $current->format('j F Y'),
                         } }}
                     </span>
-                    <a href="{{ route($route, ['date' => $next, 'view' => $view]) }}" class="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-navy-900 shadow-sm hover:border-lime-400" aria-label="{{ __('Next') }}"><flux:icon.chevron-right variant="micro" /></a>
+                    <a href="{{ route($route, ['date' => $next, 'view' => $view]) }}" class="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-navy-900 shadow-sm hover:border-brand-400" aria-label="{{ __('Next') }}"><flux:icon.chevron-right variant="micro" /></a>
                 </div>
             @endif
         </x-slot:actions>
@@ -39,10 +39,10 @@
             {{-- ||||||||||||||||| LITURGICAL CALENDAR ||||||||||||||||| --}}
             <div class="rounded-xl border border-slate-200/70 bg-white p-4 shadow-[0_2px_14px_rgba(19,41,74,0.06)] sm:p-6">
                 <div class="mb-4 flex flex-wrap items-center gap-2">
-                    <a href="{{ route($route, ['date' => $previous, 'view' => $view]) }}" class="grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-navy-900 hover:border-lime-400" aria-label="{{ __('Previous') }}"><flux:icon.chevron-left variant="micro" /></a>
+                    <a href="{{ route($route, ['date' => $previous, 'view' => $view]) }}" class="grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-navy-900 hover:border-brand-400" aria-label="{{ __('Previous') }}"><flux:icon.chevron-left variant="micro" /></a>
                     <span class="min-w-36 rounded-md border border-slate-200 px-4 py-1.5 text-center text-sm font-medium text-navy-900" aria-live="polite">{{ $view === 'week' ? $span[0]->format('j M').' – '.$span[1]->format('j M Y') : $current->format('F Y') }}</span>
-                    <a href="{{ route($route, ['date' => $next, 'view' => $view]) }}" class="grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-navy-900 hover:border-lime-400" aria-label="{{ __('Next') }}"><flux:icon.chevron-right variant="micro" /></a>
-                    <a href="{{ route($route, ['view' => $view]) }}" class="ms-1 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-navy-900 hover:border-lime-400">{{ __('Today') }}</a>
+                    <a href="{{ route($route, ['date' => $next, 'view' => $view]) }}" class="grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-navy-900 hover:border-brand-400" aria-label="{{ __('Next') }}"><flux:icon.chevron-right variant="micro" /></a>
+                    <a href="{{ route($route, ['view' => $view]) }}" class="ms-1 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-navy-900 hover:border-brand-400">{{ __('Today') }}</a>
                 </div>
 
                 @if ($view === 'list')
@@ -94,7 +94,7 @@
                 @endif
             </div>
 
-            <p class="mt-6 text-sm text-slate-500">{{ __('Feast days do not change Mass times by themselves. For the actual Masses on a date, see') }} <a href="{{ route('mass.times') }}" class="font-medium text-lime-700 underline">{{ __('Mass times') }}</a>.</p>
+            <p class="mt-6 text-sm text-slate-500">{{ __('Feast days do not change Mass times by themselves. For the actual Masses on a date, see') }} <a href="{{ route('mass.times') }}" class="font-medium text-brand-700 underline">{{ __('Mass times') }}</a>.</p>
         @else
             <div class="grid gap-6 lg:grid-cols-[14rem_1fr]">
                 {{-- Side tabs. Held in view on a wide screen while the readings
@@ -196,7 +196,7 @@
                                     @endif
                                     @if ($day->saint_prayer)
                                         <div class="mt-6 rounded-lg bg-cream p-5">
-                                            <p class="flex items-center gap-2 text-sm font-semibold text-lime-700"><flux:icon.hand-raised variant="micro" /> {{ __('Let us pray') }}</p>
+                                            <p class="flex items-center gap-2 text-sm font-semibold text-brand-700"><flux:icon.hand-raised variant="micro" /> {{ __('Let us pray') }}</p>
                                             <div class="rich-prose mt-2 font-heading text-lg leading-relaxed text-navy-900 italic">{!! $day->saint_prayer !!}</div>
                                         </div>
                                     @endif

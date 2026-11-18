@@ -87,7 +87,7 @@
                                 <h3 class="text-xs font-medium tracking-wide text-slate-500 uppercase">{{ __('Societies') }}</h3>
                                 <div class="mt-1.5 flex flex-wrap gap-1.5">
                                     @foreach ($entry['societies'] as $society)
-                                        <span class="rounded-full bg-lime-50 px-2.5 py-0.5 text-xs font-medium text-lime-800">{{ $society }}</span>
+                                        <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-800">{{ $society }}</span>
                                     @endforeach
                                 </div>
                             </div>
@@ -96,10 +96,10 @@
                         @if ($entry['phone'] || $entry['email'])
                             <div class="mt-auto space-y-1 border-t border-slate-100 pt-3 text-sm">
                                 @if ($entry['phone'])
-                                    <a href="tel:{{ preg_replace('/[^\d+]/', '', $entry['phone']) }}" class="flex items-center gap-2 text-navy-900 hover:text-lime-700"><flux:icon.phone variant="micro" class="text-slate-400" /> {{ $entry['phone'] }}</a>
+                                    <a href="tel:{{ preg_replace('/[^\d+]/', '', $entry['phone']) }}" class="flex items-center gap-2 text-navy-900 hover:text-brand-700"><flux:icon.phone variant="micro" class="text-slate-400" /> {{ $entry['phone'] }}</a>
                                 @endif
                                 @if ($entry['email'])
-                                    <a href="mailto:{{ $entry['email'] }}" class="flex items-center gap-2 break-all text-navy-900 hover:text-lime-700"><flux:icon.envelope variant="micro" class="text-slate-400" /> {{ $entry['email'] }}</a>
+                                    <a href="mailto:{{ $entry['email'] }}" class="flex items-center gap-2 break-all text-navy-900 hover:text-brand-700"><flux:icon.envelope variant="micro" class="text-slate-400" /> {{ $entry['email'] }}</a>
                                 @endif
                             </div>
                         @endif

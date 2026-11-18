@@ -11,7 +11,7 @@
         {{-- Sanitised on save by BlogService::sanitize() in the vacancy editor. --}}
         <div class="rich-prose text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">{!! $vacancy->content !!}</div>
         @if ($vacancy->how_to_apply)
-            <section class="rounded-2xl bg-lime-50 p-6 dark:bg-lime-500/10">
+            <section class="rounded-2xl bg-brand-50 p-6 dark:bg-brand-500/10">
                 <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('How to apply') }}</h2>
                 <div class="rich-prose mt-2 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">{!! $vacancy->how_to_apply !!}</div>
             </section>

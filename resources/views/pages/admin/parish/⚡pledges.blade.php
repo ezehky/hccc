@@ -138,7 +138,7 @@ new class extends Component
             <flux:table.rows>
                 @forelse ($this->appeals as $row)
                     @php($appealRow = $row['appeal'])
-                    <flux:table.row wire:key="appeal-{{ $appealRow->id }}" @class(['bg-lime-50/60 dark:bg-lime-500/5' => $appealRow->id === $appealId])>
+                    <flux:table.row wire:key="appeal-{{ $appealRow->id }}" @class(['bg-brand-50/60 dark:bg-brand-500/5' => $appealRow->id === $appealId])>
                         <flux:table.cell>
                             <span class="font-medium">{{ $appealRow->title }}</span>
                             @if ($appealRow->summary)<span class="block text-xs text-slate-500">{{ $appealRow->summary }}</span>@endif

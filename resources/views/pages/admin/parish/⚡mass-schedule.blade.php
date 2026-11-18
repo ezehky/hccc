@@ -399,7 +399,7 @@ new class extends Component
                         <dt class="font-medium">{{ kWeekdayName($weekday) }}</dt>
                         <dd class="flex flex-wrap justify-end gap-1">
                             @forelse ($this->recurring[$weekday] ?? [] as $rule)
-                                <button type="button" wire:click="editRule({{ $rule->id }})" @class(['rounded-md px-2 py-0.5 tabular-nums', 'bg-slate-100 dark:bg-white/10' => $rule->status->isActive() && ! $rule->outstation, 'bg-lime-50 text-lime-800 dark:bg-lime-500/10 dark:text-lime-200' => $rule->status->isActive() && $rule->outstation, 'bg-red-50 text-red-700 line-through' => ! $rule->status->isActive()]) @if ($rule->outstation) title="{{ $rule->outstation->name }}" @endif>{{ kParishTime($rule->start_time) }}@if ($rule->outstation) <span class="text-xs">· {{ str($rule->outstation->name)->limit(14) }}</span>@endif</button>
+                                <button type="button" wire:click="editRule({{ $rule->id }})" @class(['rounded-md px-2 py-0.5 tabular-nums', 'bg-slate-100 dark:bg-white/10' => $rule->status->isActive() && ! $rule->outstation, 'bg-brand-50 text-brand-800 dark:bg-brand-500/10 dark:text-brand-200' => $rule->status->isActive() && $rule->outstation, 'bg-red-50 text-red-700 line-through' => ! $rule->status->isActive()]) @if ($rule->outstation) title="{{ $rule->outstation->name }}" @endif>{{ kParishTime($rule->start_time) }}@if ($rule->outstation) <span class="text-xs">· {{ str($rule->outstation->name)->limit(14) }}</span>@endif</button>
                             @empty
                                 <span class="text-slate-400">—</span>
                             @endforelse

@@ -20,7 +20,7 @@
 
             <p class="mt-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 {{ __('Stories from') }}
-                <a href="https://www.vaticannews.va/en.html" target="_blank" rel="noopener" class="font-medium text-lime-600 hover:underline dark:text-lime-300">vaticannews.va</a>
+                <a href="https://www.vaticannews.va/en.html" target="_blank" rel="noopener" class="font-medium text-brand-600 hover:underline dark:text-brand-300">vaticannews.va</a>
             </p>
         @endif
     </div>

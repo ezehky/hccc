@@ -40,11 +40,11 @@
 
         <x-parish.section :title="__('Activities & vacancies')">
             <div class="grid gap-5 md:grid-cols-2">
-                <a href="{{ route('activities') }}" class="rounded-2xl border border-slate-200 bg-white p-6 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
+                <a href="{{ route('activities') }}" class="rounded-2xl border border-slate-200 bg-white p-6 hover:border-brand-400 dark:border-white/10 dark:bg-slate-900">
                     <p class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Activities') }}</p>
                     <p class="text-sm text-slate-500">{{ __('Photos and videos from Mass and parish life.') }}</p>
                 </a>
-                <a href="{{ route('vacancies') }}" class="rounded-2xl border border-slate-200 bg-white p-6 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
+                <a href="{{ route('vacancies') }}" class="rounded-2xl border border-slate-200 bg-white p-6 hover:border-brand-400 dark:border-white/10 dark:bg-slate-900">
                     <p class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Vacancies') }}</p>
                     <p class="text-sm text-slate-500">{{ trans_choice('{0} No open vacancies|{1} :count open vacancy|[2,*] :count open vacancies', $vacancies->count()) }}</p>
                 </a>

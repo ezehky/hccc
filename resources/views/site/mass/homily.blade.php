@@ -21,10 +21,10 @@
         @endif
 
         @if ($liturgy)
-            <aside class="rounded-2xl border border-lime-300 bg-lime-50 p-5 text-sm">
+            <aside class="rounded-2xl border border-brand-300 bg-brand-50 p-5 text-sm">
                 <p class="font-heading text-base font-bold text-ink">{{ $liturgy->title }}</p>
                 <p class="mt-1 text-slate-700">{{ collect([$liturgy->first_reading, $liturgy->psalm, $liturgy->second_reading, $liturgy->gospel])->filter()->join(' · ') }}</p>
-                <a href="{{ route('mass.readings', ['date' => $mass->mass_date->toDateString()]) }}" class="mt-2 inline-block font-medium text-lime-700 hover:underline">{{ __("Read the day's readings") }} &rarr;</a>
+                <a href="{{ route('mass.readings', ['date' => $mass->mass_date->toDateString()]) }}" class="mt-2 inline-block font-medium text-brand-700 hover:underline">{{ __("Read the day's readings") }} &rarr;</a>
             </aside>
         @endif
 
@@ -40,17 +40,17 @@
         @if ($previous || $next)
             <nav aria-label="{{ __('More homilies') }}" class="grid gap-3 border-t border-slate-200 pt-6 sm:grid-cols-2">
                 @if ($previous)
-                    <a href="{{ route('mass.homily', $previous) }}" class="group rounded-xl border border-slate-200 bg-white p-4 hover:border-lime-400">
-                        <span class="flex items-center gap-1 text-xs font-semibold tracking-wider text-lime-700 uppercase"><flux:icon.arrow-left variant="micro" /> {{ __('Previous') }} · {{ $previous->mass_date->format('j M Y') }}</span>
-                        <span class="mt-1 block font-heading font-semibold text-ink group-hover:text-lime-700">{{ $previous->homily_title }}</span>
+                    <a href="{{ route('mass.homily', $previous) }}" class="group rounded-xl border border-slate-200 bg-white p-4 hover:border-brand-400">
+                        <span class="flex items-center gap-1 text-xs font-semibold tracking-wider text-brand-700 uppercase"><flux:icon.arrow-left variant="micro" /> {{ __('Previous') }} · {{ $previous->mass_date->format('j M Y') }}</span>
+                        <span class="mt-1 block font-heading font-semibold text-ink group-hover:text-brand-700">{{ $previous->homily_title }}</span>
                     </a>
                 @else
                     <span class="hidden sm:block"></span>
                 @endif
                 @if ($next)
-                    <a href="{{ route('mass.homily', $next) }}" class="group rounded-xl border border-slate-200 bg-white p-4 text-right hover:border-lime-400">
-                        <span class="flex items-center justify-end gap-1 text-xs font-semibold tracking-wider text-lime-700 uppercase">{{ $next->mass_date->format('j M Y') }} · {{ __('Next') }} <flux:icon.arrow-right variant="micro" /></span>
-                        <span class="mt-1 block font-heading font-semibold text-ink group-hover:text-lime-700">{{ $next->homily_title }}</span>
+                    <a href="{{ route('mass.homily', $next) }}" class="group rounded-xl border border-slate-200 bg-white p-4 text-right hover:border-brand-400">
+                        <span class="flex items-center justify-end gap-1 text-xs font-semibold tracking-wider text-brand-700 uppercase">{{ $next->mass_date->format('j M Y') }} · {{ __('Next') }} <flux:icon.arrow-right variant="micro" /></span>
+                        <span class="mt-1 block font-heading font-semibold text-ink group-hover:text-brand-700">{{ $next->homily_title }}</span>
                     </a>
                 @endif
             </nav>

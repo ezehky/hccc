@@ -29,8 +29,8 @@
         :aria-expanded="open"
         aria-haspopup="menu"
         aria-label="{{ __('Translate this page') }}"
-        :class="current ? 'border-lime-400 text-lime-600' : 'border-slate-200 text-navy-900'"
-        class="flex h-10 items-center gap-1.5 rounded-full border px-2.5 transition-colors hover:border-lime-400 hover:text-lime-600 focus-visible:outline-2 focus-visible:outline-lime-500"
+        :class="current ? 'border-brand-400 text-brand-600' : 'border-slate-200 text-navy-900'"
+        class="flex h-10 items-center gap-1.5 rounded-full border px-2.5 transition-colors hover:border-brand-400 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-brand-500"
     >
         <flux:icon.language class="size-[18px]" />
         <span x-show="current" x-text="current" class="text-xs font-semibold uppercase" x-cloak></span>
@@ -48,7 +48,7 @@
         role="menu"
         class="absolute right-0 z-50 mt-2 w-60 origin-top-right overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_8px_28px_rgba(19,41,74,0.14)]"
     >
-        <p class="px-4 pt-3 pb-1 text-xs font-semibold tracking-wider text-lime-600 uppercase">{{ __('Translate this page') }}</p>
+        <p class="px-4 pt-3 pb-1 text-xs font-semibold tracking-wider text-brand-600 uppercase">{{ __('Translate this page') }}</p>
 
         <div class="p-1.5">
             <button type="button" role="menuitem" @click="choose('')" class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-navy-900 hover:bg-slate-900/5">
@@ -56,7 +56,7 @@
                     <flux:flag class="leading-none" :country="$original->flag()" size="xs" />
                     {{ __('Original') }}
                 </span>
-                <flux:icon.check variant="micro" class="text-lime-600" x-show="! current" />
+                <flux:icon.check variant="micro" class="text-brand-600" x-show="! current" />
             </button>
 
             @foreach ($languages as $code => [$name, $flag])
@@ -65,7 +65,7 @@
                         <flux:flag class="leading-none" :country="$flag" size="xs" />
                         <span lang="{{ $code }}">{{ $name }}</span>
                     </span>
-                    <flux:icon.check variant="micro" class="text-lime-600" x-show="current === '{{ $code }}'" x-cloak />
+                    <flux:icon.check variant="micro" class="text-brand-600" x-show="current === '{{ $code }}'" x-cloak />
                 </button>
             @endforeach
         </div>

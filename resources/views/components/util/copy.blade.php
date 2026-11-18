@@ -44,7 +44,7 @@
             class="grid size-6 place-items-center rounded text-slate-400 transition-colors hover:bg-slate-900/5 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-slate-200"
         >
             <flux:icon.document-duplicate variant="micro" x-show="! copied" />
-            <flux:icon.check variant="micro" class="text-lime-600" x-show="copied" x-cloak />
+            <flux:icon.check variant="micro" class="text-brand-600" x-show="copied" x-cloak />
         </button>
     </span>
 @else

@@ -25,7 +25,7 @@
                 @endif
             </section>
 
-            <section class="rounded-2xl bg-lime-50 p-6 dark:bg-lime-500/10">
+            <section class="rounded-2xl bg-brand-50 p-6 dark:bg-brand-500/10">
                 <h2 class="font-heading text-lg font-bold text-ink dark:text-white">{{ __('Paying at the office') }}</h2>
                 <p class="mt-2 text-sm text-slate-700 dark:text-slate-200">{{ __('Paid at the catechist office? Your booking is entered by the catechist. Sign in to see it once linked to your account.') }}</p>
             </section>
@@ -53,7 +53,7 @@
                                 <div class="min-w-0">
                                     <p class="font-medium text-ink dark:text-white">{{ $catechist->name }}</p>
                                     @if ($phone = $catechist->phoneInternational())
-                                        <a href="tel:{{ $phone }}" class="text-slate-600 hover:text-lime-600 dark:text-slate-400">{{ $phone }}</a>
+                                        <a href="tel:{{ $phone }}" class="text-slate-600 hover:text-brand-600 dark:text-slate-400">{{ $phone }}</a>
                                     @endif
                                 </div>
                             </li>

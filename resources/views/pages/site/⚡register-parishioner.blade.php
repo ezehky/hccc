@@ -118,8 +118,8 @@ new #[Layout('layouts::site')] class extends Component
 
     <div class="mx-auto w-full max-w-3xl px-4 pb-12 sm:px-6">
         @if ($submitted)
-            <div class="rounded-2xl border border-lime-300 bg-lime-50 p-8 text-center">
-                <flux:icon.check-circle class="mx-auto size-10 text-lime-600" />
+            <div class="rounded-2xl border border-brand-300 bg-brand-50 p-8 text-center">
+                <flux:icon.check-circle class="mx-auto size-10 text-brand-600" />
                 <h2 class="mt-3 font-heading text-xl font-bold text-ink">{{ __('Registration received') }}</h2>
                 <p class="mt-2 text-sm text-slate-600">{{ __('Your registration is awaiting approval. You will be contacted once it is confirmed.') }}</p>
             </div>

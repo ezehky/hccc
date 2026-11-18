@@ -44,7 +44,7 @@ new class extends Component
                 @if (filled($snap['address'] ?? null))<p class="text-sm whitespace-pre-line text-slate-500">{{ $snap['address'] }}</p>@endif
             </div>
             <div class="text-right">
-                <p class="text-xs font-semibold tracking-wider text-lime-700 uppercase">{{ __('Official receipt') }}</p>
+                <p class="text-xs font-semibold tracking-wider text-brand-700 uppercase">{{ __('Official receipt') }}</p>
                 <p class="font-heading text-lg font-bold tabular-nums">{{ $receipt->number }}</p>
             </div>
         </header>

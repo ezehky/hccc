@@ -122,8 +122,8 @@ modal.
 
 Defined in `resources/css/app.css` (Tailwind v4 CSS-first `@theme`):
 
-- **Accent is lime.** `--color-accent: var(--color-lime-400)`,
-  `--color-primary: var(--color-lime-500)`, `--color-secondary: var(--color-emerald-500)`.
+- **Accent is lime.** `--color-accent: var(--color-brand-400)`,
+  `--color-primary: var(--color-brand-500)`, `--color-secondary: var(--color-emerald-500)`.
 - **Flux's `zinc` is remapped to `slate`** — so `zinc-*` and `slate-*` are the same
   palette. New code writes `slate-*`; Flux internals emit `zinc-*`. Both are correct.
 - Surfaces: `--color-background-light: #f5f6f8`, `--color-background-dark: #101622`,
@@ -140,7 +140,7 @@ Six tones, used by `x-dashboard.stat-card`, `x-dashboard.icon-box`, and any colo
 chip. Each is a light/dark pair:
 
 ```
-lime     bg-lime-100 text-lime-700        dark:bg-lime-400/10 dark:text-lime-300
+lime     bg-brand-100 text-brand-700        dark:bg-brand-400/10 dark:text-brand-300
 emerald  bg-emerald-50 text-emerald-700   dark:bg-emerald-400/10 dark:text-emerald-300
 sky      bg-sky-50 text-sky-700           dark:bg-sky-400/10 dark:text-sky-300
 amber    bg-amber-50 text-amber-700       dark:bg-amber-400/10 dark:text-amber-300

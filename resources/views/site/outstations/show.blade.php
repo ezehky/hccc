@@ -24,7 +24,7 @@
                     <div class="mt-3 space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
                         @foreach ($programmes as $group => $rows)
                             <div>
-                                <h3 class="text-sm font-semibold tracking-wider text-lime-700 uppercase">{{ __(\App\Enums\ProgrammeGroupEnum::from($group)->label()) }}</h3>
+                                <h3 class="text-sm font-semibold tracking-wider text-brand-700 uppercase">{{ __(\App\Enums\ProgrammeGroupEnum::from($group)->label()) }}</h3>
                                 @include('site.programmes.partials.list', ['programmes' => $rows, 'showChurch' => false])
                             </div>
                         @endforeach
@@ -47,7 +47,7 @@
                 <section>
                     <h2 class="font-heading text-xl font-bold text-ink">{{ __('Announcements') }}</h2>
                     @foreach ($notices as $notice)
-                        <a href="{{ route('notices.show', $notice->slug) }}" class="mt-3 block rounded-xl border border-slate-200 bg-white px-4 py-3 hover:border-lime-400">
+                        <a href="{{ route('notices.show', $notice->slug) }}" class="mt-3 block rounded-xl border border-slate-200 bg-white px-4 py-3 hover:border-brand-400">
                             <span class="font-medium text-ink">{{ $notice->title }}</span>
                             @if ($notice->excerpt)
                                 <span class="mt-1 block text-sm text-slate-600">{{ $notice->excerpt }}</span>
@@ -73,7 +73,7 @@
                         </div>
                     @endforeach
                 </dl>
-                <a href="{{ route('mass.times') }}" class="mt-4 inline-block text-sm font-medium text-lime-700">{{ __('Changes and other churches') }} &rarr;</a>
+                <a href="{{ route('mass.times') }}" class="mt-4 inline-block text-sm font-medium text-brand-700">{{ __('Changes and other churches') }} &rarr;</a>
             </div>
 
             @if ($executive->isNotEmpty())
@@ -94,7 +94,7 @@
                         <p class="mt-2 text-slate-700">{{ $outstation->in_charge }}</p>
                     @endif
                     @if ($outstation->phone)
-                        <a href="tel:{{ preg_replace('/[^\d+]/', '', $outstation->phone) }}" class="mt-1 inline-block font-medium text-lime-700">{{ $outstation->phone }}</a>
+                        <a href="tel:{{ preg_replace('/[^\d+]/', '', $outstation->phone) }}" class="mt-1 inline-block font-medium text-brand-700">{{ $outstation->phone }}</a>
                     @endif
                 </div>
             @endif

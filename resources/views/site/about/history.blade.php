@@ -17,11 +17,11 @@
         @if ($milestones->isEmpty())
             <x-parish.empty icon="clock" :title="__('No milestones have been published yet')">{{ __('The parish history is published only once each fact has been verified.') }}</x-parish.empty>
         @else
-            <ol class="relative space-y-8 border-s-2 border-lime-200 ps-6 dark:border-lime-500/30">
+            <ol class="relative space-y-8 border-s-2 border-brand-200 ps-6 dark:border-brand-500/30">
                 @foreach ($milestones as $milestone)
                     <li class="relative">
-                        <span class="absolute -start-[31px] top-1.5 h-3 w-3 rounded-full bg-lime-600 ring-4 ring-parchment dark:ring-slate-950"></span>
-                        <p class="text-sm font-semibold text-lime-700 dark:text-lime-300">{{ $milestone->dateLabel() }}</p>
+                        <span class="absolute -start-[31px] top-1.5 h-3 w-3 rounded-full bg-brand-600 ring-4 ring-parchment dark:ring-slate-950"></span>
+                        <p class="text-sm font-semibold text-brand-700 dark:text-brand-300">{{ $milestone->dateLabel() }}</p>
                         <h2 class="font-heading text-xl font-bold text-ink dark:text-white">{{ $milestone->title }}</h2>
                         @if ($milestone->image)
                             <img src="{{ $milestone->imageUrl() }}" alt="{{ $milestone->title }}" loading="lazy" class="mt-3 max-h-80 rounded-xl object-cover">
@@ -30,7 +30,7 @@
                             <div class="rich-prose mt-2 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">{!! $milestone->body !!}</div>
                         @endif
                         @if ($milestone->image_folder_id)
-                            <a href="{{ route('gallery.show', $milestone->image_folder_id) }}" class="mt-2 inline-block text-sm font-medium text-lime-700 dark:text-lime-300">{{ __('View photographs') }} &rarr;</a>
+                            <a href="{{ route('gallery.show', $milestone->image_folder_id) }}" class="mt-2 inline-block text-sm font-medium text-brand-700 dark:text-brand-300">{{ __('View photographs') }} &rarr;</a>
                         @endif
                     </li>
                 @endforeach

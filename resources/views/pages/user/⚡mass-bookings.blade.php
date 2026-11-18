@@ -66,7 +66,7 @@ new class extends Component
                 <flux:table.rows>
                     @foreach ($this->bookings as $booking)
                         <flux:table.row wire:key="booking-{{ $booking->id }}">
-                            <flux:table.cell><a href="{{ route('user.mass-booking', $booking) }}" wire:navigate class="font-medium text-lime-700 hover:underline dark:text-lime-300">{{ $booking->reference }}</a></flux:table.cell>
+                            <flux:table.cell><a href="{{ route('user.mass-booking', $booking) }}" wire:navigate class="font-medium text-brand-700 hover:underline dark:text-brand-300">{{ $booking->reference }}</a></flux:table.cell>
                             <flux:table.cell class="max-w-xs truncate">{{ $booking->intention }}</flux:table.cell>
                             <flux:table.cell class="tabular-nums">{{ $booking->items_count }}</flux:table.cell>
                             <flux:table.cell><x-parish.status :enum="$booking->status" /></flux:table.cell>

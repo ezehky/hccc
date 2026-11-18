@@ -210,7 +210,7 @@ new class extends Component
                     @foreach ($transaction->evidence as $slip)
                         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-sm dark:border-white/10">
                             <div>
-                                <a href="{{ route('evidence.download', $slip) }}" class="font-medium text-lime-700 hover:underline dark:text-lime-300">{{ __('Slip submitted :date', ['date' => $slip->created_at->setTimezone(kParishTimezone())->format('j M Y, g:i a')]) }}</a>
+                                <a href="{{ route('evidence.download', $slip) }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300">{{ __('Slip submitted :date', ['date' => $slip->created_at->setTimezone(kParishTimezone())->format('j M Y, g:i a')]) }}</a>
                                 @if ($slip->review_note)<p class="text-slate-600 dark:text-slate-300">{{ $slip->review_note }}</p>@endif
                             </div>
                             <x-parish.status :enum="$slip->review_status" />
@@ -260,7 +260,7 @@ new class extends Component
                 <flux:button variant="ghost" icon="x-mark" class="w-full" x-on:click="$flux.modal('cancelModal').show()">{{ __('Request cancellation') }}</flux:button>
             @endif
 
-            <flux:text class="text-sm">{{ __('Questions about this booking?') }} <a href="{{ route('catechist-office') }}" class="font-medium text-lime-700 underline dark:text-lime-300" wire:navigate>{{ __('Catechist office') }}</a></flux:text>
+            <flux:text class="text-sm">{{ __('Questions about this booking?') }} <a href="{{ route('catechist-office') }}" class="font-medium text-brand-700 underline dark:text-brand-300" wire:navigate>{{ __('Catechist office') }}</a></flux:text>
         </aside>
     </div>
 

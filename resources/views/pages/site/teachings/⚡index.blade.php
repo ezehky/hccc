@@ -125,7 +125,7 @@ new #[Layout('layouts::site')] class extends Component
                         @if (mb_strlen(trim($q)) >= 2)
                             {{ __('for ":q"', ['q' => trim($q)]) }}
                         @endif
-                        · <button type="button" wire:click="clearFilters" class="font-medium text-lime-700 dark:text-lime-300">{{ __('Clear filters') }}</button>
+                        · <button type="button" wire:click="clearFilters" class="font-medium text-brand-700 dark:text-brand-300">{{ __('Clear filters') }}</button>
                     </p>
                 @endif
             </div>
@@ -149,7 +149,7 @@ new #[Layout('layouts::site')] class extends Component
                         <ul class="grid gap-3 sm:grid-cols-2">
                             @foreach ($teachings as $teaching)
                                 <li wire:key="teaching-{{ $teaching->id }}">
-                                    <a href="{{ route('teachings.show', $teaching) }}" class="flex h-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
+                                    <a href="{{ route('teachings.show', $teaching) }}" class="flex h-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-brand-400 dark:border-white/10 dark:bg-slate-900">
                                         @if ($teaching->image)
                                             <img src="{{ $teaching->imageUrl() }}" alt="{{ $teaching->title }}" loading="lazy" class="h-16 w-16 shrink-0 rounded-lg object-cover">
                                         @endif

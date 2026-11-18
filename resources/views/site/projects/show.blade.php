@@ -35,11 +35,11 @@
             @if ($raised !== null)
                 @php($percent = min(100, round($raised / max(1, (float) $project->target_amount) * 100)))
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-slate-900">
-                    <p class="text-xs font-semibold tracking-wider text-lime-700 uppercase dark:text-lime-300">{{ __('Verified progress') }}</p>
+                    <p class="text-xs font-semibold tracking-wider text-brand-700 uppercase dark:text-brand-300">{{ __('Verified progress') }}</p>
                     <p class="mt-2 font-heading text-2xl font-bold text-ink dark:text-white">{!! kMoneyFormat($raised, convert: false) !!}</p>
                     <p class="text-sm text-slate-500">{{ __('of :target target', ['target' => html_entity_decode(kMoneyFormat($project->target_amount, convert: false))]) }}</p>
                     <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10" role="progressbar" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100">
-                        <div class="h-full rounded-full bg-lime-600" style="width: {{ $percent }}%"></div>
+                        <div class="h-full rounded-full bg-brand-600" style="width: {{ $percent }}%"></div>
                     </div>
                 </div>
             @endif

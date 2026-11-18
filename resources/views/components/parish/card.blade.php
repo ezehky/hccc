@@ -32,7 +32,7 @@
     <div class="flex flex-1 flex-col gap-2 p-5">
         <div class="flex items-center justify-between gap-2">
             @if ($eyebrow)
-                <p class="text-xs font-semibold tracking-wider text-lime-600 uppercase dark:text-lime-300">{{ $eyebrow }}</p>
+                <p class="text-xs font-semibold tracking-wider text-brand-600 uppercase dark:text-brand-300">{{ $eyebrow }}</p>
             @endif
             {{ $badge }}
         </div>
@@ -40,7 +40,7 @@
             @if ($href)
                 {{-- Stretched over the whole card, so anywhere on it opens the
                      page while a screen reader still hears one link, named by the title. --}}
-                <a href="{{ $href }}" @if ($external) target="_blank" rel="noopener" @endif class="transition-colors after:absolute after:inset-0 after:rounded-xl after:content-[''] group-hover:text-lime-600 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-lime-500">{{ $title }}</a>
+                <a href="{{ $href }}" @if ($external) target="_blank" rel="noopener" @endif class="transition-colors after:absolute after:inset-0 after:rounded-xl after:content-[''] group-hover:text-brand-600 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand-500">{{ $title }}</a>
             @else
                 {{ $title }}
             @endif
@@ -50,7 +50,7 @@
         @endif
         @if ($href)
             <span class="mt-auto flex justify-end pt-2" aria-hidden="true">
-                <span class="grid h-7 w-7 place-items-center rounded-full border border-slate-200 text-navy-900 transition-colors group-hover:border-lime-500 group-hover:bg-lime-500 group-hover:text-white dark:border-white/15 dark:text-white">
+                <span class="grid h-7 w-7 place-items-center rounded-full border border-slate-200 text-navy-900 transition-colors group-hover:border-brand-500 group-hover:bg-brand-500 group-hover:text-white dark:border-white/15 dark:text-white">
                     <flux:icon.arrow-right variant="micro" class="size-3.5" />
                 </span>
             </span>

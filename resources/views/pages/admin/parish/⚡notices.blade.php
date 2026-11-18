@@ -150,7 +150,7 @@ new class extends Component
                 <flux:table.rows>
                     @foreach ($this->notices as $item)
                         <flux:table.row wire:key="notice-{{ $item->id }}">
-                            <flux:table.cell class="font-medium">@if ($item->is_pinned)<flux:icon.bookmark variant="mini" class="inline text-lime-600" />@endif {{ $item->title }}</flux:table.cell>
+                            <flux:table.cell class="font-medium">@if ($item->is_pinned)<flux:icon.bookmark variant="mini" class="inline text-brand-600" />@endif {{ $item->title }}</flux:table.cell>
                             <flux:table.cell>{{ $item->society?->name ?? __('Parish') }}</flux:table.cell>
                             <flux:table.cell class="text-sm">{{ $item->publish_at?->setTimezone(kParishTimezone())->format('j M') ?? __('Now') }} – {{ $item->expires_at?->setTimezone(kParishTimezone())->format('j M') ?? '…' }}</flux:table.cell>
                             <flux:table.cell><x-parish.status :enum="$item->status" /></flux:table.cell>

@@ -26,7 +26,7 @@
                                 :aria-expanded="open"
                                 @class([
                                     'press flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors duration-150 ease-out',
-                                    'bg-lime-500 text-white shadow-sm dark:bg-lime-400 dark:text-slate-950' => $active,
+                                    'bg-brand-500 text-white shadow-sm dark:bg-brand-400 dark:text-slate-950' => $active,
                                     'text-slate-200 hover:bg-navy-800 hover:text-white dark:text-slate-300 dark:hover:bg-navy-900' => ! $active,
                                 ])
                                 @if (! $active) :class="open && 'bg-navy-800 text-white dark:bg-navy-900'" @endif
@@ -53,7 +53,7 @@
                                         href="{{ $child['link'] }}"
                                         @class([
                                             'press flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150 ease-out',
-                                            'bg-navy-700 text-lime-300 dark:bg-navy-800' => $childActive,
+                                            'bg-navy-700 text-brand-300 dark:bg-navy-800' => $childActive,
                                             'text-slate-300 hover:bg-navy-800 hover:text-white dark:hover:bg-navy-900' => ! $childActive,
                                         ])
                                         @if ($child['spa']) wire:navigate @endif
@@ -68,7 +68,7 @@
                             href="{{ $navigationLink['link'] }}"
                             @class([
                                 'press flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ease-out',
-                                'bg-lime-500 text-white shadow-sm dark:bg-lime-400 dark:text-slate-950' => $active,
+                                'bg-brand-500 text-white shadow-sm dark:bg-brand-400 dark:text-slate-950' => $active,
                                 'text-slate-200 hover:bg-navy-800 hover:text-white dark:text-slate-300 dark:hover:bg-navy-900' => ! $active,
                             ])
                             @if ($navigationLink['spa']) wire:navigate @endif

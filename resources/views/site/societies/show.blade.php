@@ -29,7 +29,7 @@
             <section>
                 <h2 class="font-heading text-xl font-bold text-ink dark:text-white">{{ __('Announcements') }}</h2>
                 @forelse ($notices as $notice)
-                    <a href="{{ route('notices.show', $notice->slug) }}" class="mt-3 block rounded-xl border border-slate-200 bg-white px-4 py-3 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900">
+                    <a href="{{ route('notices.show', $notice->slug) }}" class="mt-3 block rounded-xl border border-slate-200 bg-white px-4 py-3 hover:border-brand-400 dark:border-white/10 dark:bg-slate-900">
                         <span class="font-medium text-ink dark:text-white">{{ $notice->title }}</span>
                     </a>
                 @empty
@@ -68,7 +68,7 @@
                 </div>
             @endif
             @if ($society->public_contact)
-                <div class="rounded-2xl bg-lime-50 p-5 text-sm dark:bg-lime-500/10">
+                <div class="rounded-2xl bg-brand-50 p-5 text-sm dark:bg-brand-500/10">
                     <p class="font-heading font-bold text-ink dark:text-white">{{ __('How to join') }}</p>
                     <p class="mt-1 whitespace-pre-line text-slate-700 dark:text-slate-200">{{ $society->public_contact }}</p>
                 </div>

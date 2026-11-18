@@ -17,7 +17,7 @@
     <div class="mx-auto w-full max-w-7xl px-4 pb-12 sm:px-6">
         {{-- Filters are plain links, so a filtered list can be shared. --}}
         <nav aria-label="{{ __('Filter activities') }}" class="mb-6 flex flex-wrap gap-2">
-            @php($chip = fn (bool $on) => 'rounded-full border px-4 py-1.5 text-sm font-medium transition-colors '.($on ? 'border-navy-900 bg-navy-900 text-white' : 'border-slate-200 bg-white text-navy-900 hover:border-lime-400 dark:border-white/10 dark:bg-slate-900 dark:text-white'))
+            @php($chip = fn (bool $on) => 'rounded-full border px-4 py-1.5 text-sm font-medium transition-colors '.($on ? 'border-navy-900 bg-navy-900 text-white' : 'border-slate-200 bg-white text-navy-900 hover:border-brand-400 dark:border-white/10 dark:bg-slate-900 dark:text-white'))
             <a href="{{ route('activities') }}" @class([$chip(! $subject && ! $videosOnly)]) @if (! $subject && ! $videosOnly) aria-current="page" @endif>{{ __('All') }}</a>
             <a href="{{ route('activities', ['show' => 'videos']) }}" @class([$chip($videosOnly && ! $subject)]) @if ($videosOnly && ! $subject) aria-current="page" @endif>{{ __('With videos') }}</a>
             @foreach ($subjects as $option)

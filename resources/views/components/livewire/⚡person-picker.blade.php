@@ -178,7 +178,7 @@ new class extends Component
 
 <div class="space-y-3">
     @if ($this->picked)
-        <div class="flex items-center justify-between gap-3 rounded-lg border border-lime-300 bg-lime-50 p-3 dark:border-lime-500/30 dark:bg-lime-500/10">
+        <div class="flex items-center justify-between gap-3 rounded-lg border border-brand-300 bg-brand-50 p-3 dark:border-brand-500/30 dark:bg-brand-500/10">
             <div class="flex min-w-0 items-center gap-3">
                 <x-dashboard.avatar :user="$this->picked" size="sm" />
                 <div class="min-w-0">

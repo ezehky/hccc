@@ -28,10 +28,10 @@
     <div class="mx-auto w-full max-w-7xl px-4 pt-6 pb-8 sm:px-6 sm:pb-10">
         <nav aria-label="Breadcrumb" class="mb-5 text-xs text-slate-500 dark:text-slate-400">
             <ol class="flex flex-wrap items-center gap-1.5">
-                <li><a href="{{ route('home') }}" class="hover:text-lime-600">{{ __('Home') }}</a></li>
+                <li><a href="{{ route('home') }}" class="hover:text-brand-600">{{ __('Home') }}</a></li>
                 @foreach ($crumbs as $label => $link)
                     <li aria-hidden="true"><flux:icon.chevron-right variant="micro" class="size-3 text-slate-400" /></li>
-                    <li><a href="{{ $link }}" class="hover:text-lime-600">{{ $label }}</a></li>
+                    <li><a href="{{ $link }}" class="hover:text-brand-600">{{ $label }}</a></li>
                 @endforeach
                 <li aria-hidden="true"><flux:icon.chevron-right variant="micro" class="size-3 text-slate-400" /></li>
                 <li aria-current="page" class="font-medium text-navy-900 dark:text-slate-200">{{ $title }}</li>

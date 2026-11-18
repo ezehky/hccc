@@ -45,7 +45,7 @@
             </div>
         @endif
 
-        <a href="{{ route('harvest.year', $harvest->year) }}" class="inline-block text-sm font-medium text-lime-700 dark:text-lime-300">&larr; {{ __('Back to the programme') }}</a>
+        <a href="{{ route('harvest.year', $harvest->year) }}" class="inline-block text-sm font-medium text-brand-700 dark:text-brand-300">&larr; {{ __('Back to the programme') }}</a>
     </div>
 </div>
 </x-layouts.site>

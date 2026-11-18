@@ -30,13 +30,13 @@
                         <li>
                             <a href="{{ route('teachings.show', $item) }}" @class([
                                 'block rounded-lg px-3 py-2 text-sm',
-                                'bg-lime-50 font-semibold text-lime-800 dark:bg-lime-500/10 dark:text-lime-200' => $item->id === $teaching->id,
+                                'bg-brand-50 font-semibold text-brand-800 dark:bg-brand-500/10 dark:text-brand-200' => $item->id === $teaching->id,
                                 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5' => $item->id !== $teaching->id,
                             ])>{{ $item->title }}</a>
                         </li>
                     @endforeach
                 </ul>
-                <a href="{{ route('teachings') }}" class="block px-3 pt-2 text-sm font-medium text-lime-700 dark:text-lime-300">{{ __('All teachings') }} &rarr;</a>
+                <a href="{{ route('teachings') }}" class="block px-3 pt-2 text-sm font-medium text-brand-700 dark:text-brand-300">{{ __('All teachings') }} &rarr;</a>
             </aside>
         @endif
     </div>

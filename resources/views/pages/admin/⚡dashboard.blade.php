@@ -186,7 +186,7 @@ new class extends Component
 <div class="space-y-7">
     <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="text-sm font-semibold text-lime-700 dark:text-lime-300">Administration</p>
+            <p class="text-sm font-semibold text-brand-700 dark:text-brand-300">Administration</p>
             <h1 class="mt-1 font-heading text-3xl font-bold tracking-tight text-slate-950 dark:text-white">
                 {{ kGreeting(str($user->name)->before(' '), false) }}.
             </h1>
@@ -206,8 +206,8 @@ new class extends Component
 
     <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7" aria-label="Parish today">
         @foreach ($this->parishToday as $item)
-            <a href="{{ $item['href'] }}" wire:navigate class="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-lime-500 dark:border-white/10 dark:bg-slate-900">
-                <flux:icon :icon="$item['icon']" class="h-5 w-5 text-lime-700 dark:text-lime-300" />
+            <a href="{{ $item['href'] }}" wire:navigate class="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-500 dark:border-white/10 dark:bg-slate-900">
+                <flux:icon :icon="$item['icon']" class="h-5 w-5 text-brand-700 dark:text-brand-300" />
                 <p class="mt-2 font-heading text-2xl font-bold tabular-nums">{{ $item['value'] }}</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400">{{ $item['label'] }}</p>
             </a>

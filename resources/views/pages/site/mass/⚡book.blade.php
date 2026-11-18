@@ -348,7 +348,7 @@ new #[Layout('layouts::site')] class extends Component
                         @class([
                             'grid h-8 w-8 place-items-center rounded-full text-xs font-bold ring-4 ring-white transition-colors',
                             'bg-navy-900 text-white' => $number <= $step,
-                            'cursor-pointer hover:bg-lime-500' => $number < $step,
+                            'cursor-pointer hover:bg-brand-500' => $number < $step,
                             'border border-slate-300 bg-white text-slate-500' => $number > $step,
                         ])
                         aria-label="{{ $label }}"
@@ -375,7 +375,7 @@ new #[Layout('layouts::site')] class extends Component
                     <div class="flex items-center justify-between gap-3">
                         <h2 class="font-heading text-2xl font-semibold text-navy-900">{{ $step }}. {{ $steps[$step] }}</h2>
                         @if ($step === 5)
-                            <button type="button" wire:click="goTo(1)" class="inline-flex items-center gap-1 text-sm font-medium text-lime-600 hover:text-lime-700"><flux:icon.pencil-square variant="micro" /> {{ __('Edit') }}</button>
+                            <button type="button" wire:click="goTo(1)" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700"><flux:icon.pencil-square variant="micro" /> {{ __('Edit') }}</button>
                         @endif
                     </div>
 
@@ -396,16 +396,16 @@ new #[Layout('layouts::site')] class extends Component
                                             $name->contains('general') => 'user-group',
                                             default => 'book-open',
                                         })
-                                        <label wire:key="type-{{ $type->id }}" class="relative flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-slate-200 bg-white p-4 text-center transition-colors hover:border-lime-300 has-checked:border-lime-500 has-checked:bg-lime-50/70 has-focus-visible:outline-2 has-focus-visible:outline-lime-500">
+                                        <label wire:key="type-{{ $type->id }}" class="relative flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-slate-200 bg-white p-4 text-center transition-colors hover:border-brand-300 has-checked:border-brand-500 has-checked:bg-brand-50/70 has-focus-visible:outline-2 has-focus-visible:outline-brand-500">
                                             <input type="radio" wire:model.live="intention_type_id" value="{{ $type->id }}" class="peer sr-only">
                                             <span class="absolute top-2.5 left-2.5 hidden h-5 w-5 place-items-center rounded-full bg-navy-900 text-white peer-checked:grid" aria-hidden="true"><flux:icon.check variant="micro" class="size-3.5" /></span>
-                                            <flux:icon :icon="$icon" class="size-7 text-lime-500" />
+                                            <flux:icon :icon="$icon" class="size-7 text-brand-500" />
                                             <span class="text-sm font-semibold text-navy-900">{{ $type->name }}</span>
                                             <span class="text-xs leading-snug text-slate-500">
                                                 @if ($type->guidance)
                                                     {{ str($type->guidance)->limit(70) }}
                                                 @endif
-                                                <span class="mt-1 block font-medium text-lime-700">{{ $type->pricing_mode->isFree() ? __('No offering') : ($type->pricing_mode->isVoluntary() ? __('Voluntary offering') : html_entity_decode(kMoneyFormat($type->amount, convert: false)).($type->pricing_mode->isPerMass() ? ' '.__('per Mass') : ' '.__('per booking'))) }}</span>
+                                                <span class="mt-1 block font-medium text-brand-700">{{ $type->pricing_mode->isFree() ? __('No offering') : ($type->pricing_mode->isVoluntary() ? __('Voluntary offering') : html_entity_decode(kMoneyFormat($type->amount, convert: false)).($type->pricing_mode->isPerMass() ? ' '.__('per Mass') : ' '.__('per booking'))) }}</span>
                                             </span>
                                         </label>
                                     @endforeach
@@ -446,7 +446,7 @@ new #[Layout('layouts::site')] class extends Component
                                             <li wire:key="occ-{{ $occurrence->id }}">
                                                 <label @class([
                                                     'flex items-start gap-3 rounded-lg border px-3.5 py-3 transition-colors',
-                                                    'cursor-pointer border-slate-200 hover:border-lime-300 has-checked:border-lime-500 has-checked:bg-lime-50/70' => $row['reason'] === null,
+                                                    'cursor-pointer border-slate-200 hover:border-brand-300 has-checked:border-brand-500 has-checked:bg-brand-50/70' => $row['reason'] === null,
                                                     'cursor-not-allowed border-slate-100 bg-slate-50 opacity-70' => $row['reason'] !== null,
                                                 ])>
                                                     <flux:checkbox wire:model.live="selected" :value="(string) $occurrence->id" :disabled="$row['reason'] !== null" :aria-label="$occurrence->label()" />
@@ -457,7 +457,7 @@ new #[Layout('layouts::site')] class extends Component
                                                         @elseif ($occurrence->isMoved())
                                                             <span class="block text-xs text-amber-700">{{ __('Moved from :time. Tick to include it at the new time.', ['time' => kParishTime($occurrence->original_time)]) }}</span>
                                                         @elseif ($occurrence->is_special)
-                                                            <span class="block text-xs text-lime-700">{{ $occurrence->title ?: __('Additional Mass') }}</span>
+                                                            <span class="block text-xs text-brand-700">{{ $occurrence->title ?: __('Additional Mass') }}</span>
                                                         @endif
                                                     </span>
                                                 </label>
@@ -492,7 +492,7 @@ new #[Layout('layouts::site')] class extends Component
                                     <legend class="mb-3 text-sm font-medium text-slate-700">{{ __('Payment Method') }}</legend>
                                     <div class="space-y-3">
                                         @foreach ($this->vendors as $vendor)
-                                            <label wire:key="vendor-{{ $vendor->value }}" class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-lime-300 has-checked:border-lime-500 has-checked:bg-lime-50/70">
+                                            <label wire:key="vendor-{{ $vendor->value }}" class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-brand-300 has-checked:border-brand-500 has-checked:bg-brand-50/70">
                                                 <input type="radio" wire:model.live="method" value="{{ $vendor->value }}" class="mt-1 size-4 accent-navy-900">
                                                 <span class="flex-1">
                                                     <span class="block text-sm font-semibold text-navy-900">{{ __('Pay Online (Card) — :vendor', ['vendor' => $vendor->label()]) }}</span>
@@ -502,7 +502,7 @@ new #[Layout('layouts::site')] class extends Component
                                             </label>
                                         @endforeach
                                         @if ($this->transferAccount)
-                                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-lime-300 has-checked:border-lime-500 has-checked:bg-lime-50/70">
+                                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-brand-300 has-checked:border-brand-500 has-checked:bg-brand-50/70">
                                                 <input type="radio" wire:model.live="method" value="transfer" class="mt-1 size-4 accent-navy-900">
                                                 <span class="flex-1">
                                                     <span class="block text-sm font-semibold text-navy-900">{{ __('Bank Transfer') }}</span>
@@ -620,7 +620,7 @@ new #[Layout('layouts::site')] class extends Component
         @if ($helpPhone || $helpWhatsapp)
             <div class="mt-6 flex flex-col gap-4 rounded-xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_14px_rgba(19,41,74,0.06)] sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-4">
-                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime-50 text-lime-600 ring-1 ring-lime-100"><flux:icon.phone class="size-6" /></span>
+                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100"><flux:icon.phone class="size-6" /></span>
                     <div>
                         <p class="text-sm font-semibold text-navy-900">{{ __('Need Help?') }}</p>
                         <p class="text-xs text-slate-500">{{ __('Contact the Catechist Office for assistance.') }}</p>
@@ -628,10 +628,10 @@ new #[Layout('layouts::site')] class extends Component
                 </div>
                 <div class="flex flex-wrap items-center gap-4 text-sm font-semibold text-navy-900">
                     @if ($helpPhone)
-                        <a href="tel:{{ $helpPhone }}" class="inline-flex items-center gap-2 hover:text-lime-600"><flux:icon.phone variant="micro" class="text-lime-600" />{{ $helpPhone }}</a>
+                        <a href="tel:{{ $helpPhone }}" class="inline-flex items-center gap-2 hover:text-brand-600"><flux:icon.phone variant="micro" class="text-brand-600" />{{ $helpPhone }}</a>
                     @endif
                     @if ($helpWhatsapp)
-                        <a href="{{ str_starts_with($helpWhatsapp, 'http') ? $helpWhatsapp : 'https://wa.me/'.preg_replace('/\D/', '', $helpWhatsapp) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-lime-600"><img src="{{ asset('images/socials/whatsapp.png') }}" alt="{{ __('WhatsApp') }}" class="size-4">{{ __('WhatsApp') }}</a>
+                        <a href="{{ str_starts_with($helpWhatsapp, 'http') ? $helpWhatsapp : 'https://wa.me/'.preg_replace('/\D/', '', $helpWhatsapp) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-brand-600"><img src="{{ asset('images/socials/whatsapp.png') }}" alt="{{ __('WhatsApp') }}" class="size-4">{{ __('WhatsApp') }}</a>
                     @endif
                 </div>
             </div>

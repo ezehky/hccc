@@ -16,7 +16,7 @@
         <p class="truncate text-sm font-medium">{{ $contact['name'] }}</p>
         <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ $contact['role'] }}</p>
         @if ($contact['phone'])
-            <a href="tel:{{ preg_replace('/[^\d+]/', '', $contact['phone']) }}" class="mt-0.5 block truncate text-xs text-lime-700 hover:underline dark:text-lime-400">{{ $contact['phone'] }}</a>
+            <a href="tel:{{ preg_replace('/[^\d+]/', '', $contact['phone']) }}" class="mt-0.5 block truncate text-xs text-brand-700 hover:underline dark:text-brand-400">{{ $contact['phone'] }}</a>
         @endif
     </div>
     @if ($contact['email'])

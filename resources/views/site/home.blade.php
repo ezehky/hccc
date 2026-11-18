@@ -66,7 +66,7 @@
                 <div class="rise mt-8 flex flex-wrap gap-3" style="--delay: 480ms">
                     <a
                         href="{{ route('mass.book') }}"
-                        class="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-lime-400 to-lime-500 px-6 py-3 text-sm font-semibold text-navy-950 shadow-[0_6px_20px_rgba(209,149,38,0.4)] transition hover:from-lime-300 hover:to-lime-400 active:scale-[0.98]"
+                        class="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-brand-400 to-brand-500 px-6 py-3 text-sm font-semibold text-navy-950 shadow-[0_6px_20px_rgba(209,149,38,0.4)] transition hover:from-brand-300 hover:to-brand-400 active:scale-[0.98]"
                     >
                         <flux:icon.calendar-days class="size-5" /> {{ __('Book a Mass') }} <flux:icon.arrow-right variant="micro" />
                     </a>
@@ -116,7 +116,7 @@
                  nobody has entered or the feed has not filled. --}}
             <blockquote class="rise hidden max-w-xs justify-self-end lg:block" style="--delay: 600ms">
                 @if (filled($liturgy?->gospel_theme))
-                    <p class="text-xs font-medium tracking-[0.3em] text-lime-300 uppercase">{{ __('Gospel of the Day') }}</p>
+                    <p class="text-xs font-medium tracking-[0.3em] text-brand-300 uppercase">{{ __('Gospel of the Day') }}</p>
                     <p class="mt-3 font-heading text-2xl leading-snug text-white/95 italic">{{ $liturgy->gospel_theme }}</p>
                     @if (filled($liturgy->gospel))
                         <a href="{{ route('mass.readings') }}" class="mt-3 inline-flex items-center gap-1.5 text-sm text-white/80 hover:text-white">
@@ -138,7 +138,7 @@
         <nav aria-label="{{ __('Parish services') }}" style="--delay: 700ms" class="rise grid grid-cols-2 overflow-hidden rounded-xl bg-white shadow-[0_10px_40px_rgba(19,41,74,0.14)] md:grid-cols-3 lg:grid-cols-6 dark:bg-navy-900">
             @foreach ($quickServices as $service)
                 <a href="{{ $service['link'] }}" class="group flex items-center gap-3 border-slate-100 p-4 transition-colors hover:bg-cream max-lg:border-b md:[&:not(:nth-child(3n))]:border-r lg:border-r lg:last:border-r-0 dark:border-white/10 dark:hover:bg-white/5">
-                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime-50 text-lime-600 ring-1 ring-lime-100 dark:bg-lime-500/10 dark:ring-lime-500/20">
+                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 dark:bg-brand-500/10 dark:ring-brand-500/20">
                         <flux:icon :icon="$service['icon']" class="size-6" />
                     </span>
                     <span class="min-w-0">
@@ -163,7 +163,7 @@
                     <h2 class="mt-3 font-heading text-3xl font-semibold text-navy-900 sm:text-4xl dark:text-white">
                         {{ __('A Message from Our Parish Priest') }}
                     </h2>
-                    <p class="mt-2 text-sm font-medium text-lime-600">
+                    <p class="mt-2 text-sm font-medium text-brand-600">
                         {{ $priest->displayName() }}
                         @if ($priest->position) · {{ $priest->position }}@endif
                     </p>
@@ -171,7 +171,7 @@
                     <div class="rich-prose mt-6 text-base leading-relaxed text-slate-600 dark:text-slate-300">
                         {!! $parish['priest_message'] !!}
                     </div>
-                    <a href="{{ route('about') }}" class="mt-8 inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-6 py-2.5 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">
+                    <a href="{{ route('about') }}" class="mt-8 inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-6 py-2.5 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-brand-300 active:scale-[0.98]">
                         {{ __('The Parish') }} <flux:icon.arrow-right variant="micro" />
                     </a>
                 </div>
@@ -202,7 +202,7 @@
 
                 <dl class="mt-5 divide-y divide-white/10 text-sm">
                     <div class="flex gap-3 pb-4">
-                        <flux:icon.calendar-days class="size-5 shrink-0 text-lime-300" />
+                        <flux:icon.calendar-days class="size-5 shrink-0 text-brand-300" />
                         <div class="min-w-0 flex-1">
                             <dt class="font-semibold">{{ __('Mass Times') }}</dt>
                             @forelse ($todaysMasses as $mass)
@@ -227,7 +227,7 @@
                     </div>
                     @if ($todaysConfession->isNotEmpty())
                         <div class="flex gap-3 py-4">
-                            <flux:icon.sparkles class="size-5 shrink-0 text-lime-300" />
+                            <flux:icon.sparkles class="size-5 shrink-0 text-brand-300" />
                             <div class="min-w-0 flex-1">
                                 <dt class="font-semibold">{{ __('Confession & Adoration') }}</dt>
                                 @foreach ($todaysConfession as $row)
@@ -239,7 +239,7 @@
                         </div>
                     @endif
                     <div class="flex gap-3 pt-4">
-                        <flux:icon.building-office class="size-5 shrink-0 text-lime-300" />
+                        <flux:icon.building-office class="size-5 shrink-0 text-brand-300" />
                         <div class="min-w-0 flex-1">
                             <dt class="font-semibold">{{ __('Office Hours') }}</dt>
                             <dd class="mt-1 text-white/75 tabular-nums">
@@ -251,7 +251,7 @@
 
                 @if ($exceptions->isNotEmpty())
                     <div class="mt-4 rounded-lg bg-white/10 px-3 py-2 text-xs text-white/85">
-                        <p class="font-semibold text-lime-300">{{ __('Schedule changes this week') }}</p>
+                        <p class="font-semibold text-brand-300">{{ __('Schedule changes this week') }}</p>
                         @foreach ($exceptions->take(3) as $exception)
                             <p>{!! $exception->displayText !!}</p>
                         @endforeach
@@ -259,17 +259,17 @@
                 @endif
             </div>
 
-            <div class="reveal relative isolate overflow-hidden rounded-xl border border-lime-100 bg-gradient-to-br from-cream to-lime-50 p-6 shadow-[0_2px_14px_rgba(19,41,74,0.06)] dark:border-white/10 dark:from-navy-900 dark:to-navy-900" style="--delay: 120ms" x-intersect.once="$el.classList.add('is-in')">
+            <div class="reveal relative isolate overflow-hidden rounded-xl border border-brand-100 bg-gradient-to-br from-cream to-brand-50 p-6 shadow-[0_2px_14px_rgba(19,41,74,0.06)] dark:border-white/10 dark:from-navy-900 dark:to-navy-900" style="--delay: 120ms" x-intersect.once="$el.classList.add('is-in')">
                 @if ($cardImages['readings'])
                     <img src="{{ $cardImages['readings'] }}" alt="" loading="lazy" class="absolute inset-y-0 right-0 -z-10 h-full w-3/5 object-cover [mask-image:linear-gradient(to_right,transparent,#000_55%)]">
                 @else
-                    <x-parish.card-art name="book" class="absolute -right-6 -bottom-8 -z-10 w-56 text-lime-600/20" />
+                    <x-parish.card-art name="book" class="absolute -right-6 -bottom-8 -z-10 w-56 text-brand-600/20" />
                 @endif
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="flex items-center gap-2 font-heading text-2xl font-semibold text-navy-900 dark:text-white">
-                        <flux:icon.book-open class="size-6 text-lime-500" /> {{ __("Today's Readings") }}
+                        <flux:icon.book-open class="size-6 text-brand-500" /> {{ __("Today's Readings") }}
                     </h2>
-                    <a href="{{ route('mass.calendar') }}" class="text-xs font-medium text-lime-600 hover:underline">
+                    <a href="{{ route('mass.calendar') }}" class="text-xs font-medium text-brand-600 hover:underline">
                         {{ __('Liturgical Calendar') }}
                     </a>
                 </div>
@@ -280,7 +280,7 @@
                     <dl class="mt-3 space-y-2 text-sm">
                         @foreach ($liturgy->readings(acclamation: false) as $label => $reading)
                             <div>
-                                <dt class="font-medium text-lime-700">{{ __($label) }}</dt>
+                                <dt class="font-medium text-brand-700">{{ __($label) }}</dt>
                                 <dd class="text-slate-600">{{ $reading['citation'] }}</dd>
                             </div>
                         @endforeach
@@ -288,7 +288,7 @@
                 @else
                     <p class="mt-3 text-sm leading-relaxed whitespace-pre-line text-slate-600 dark:text-slate-300">{{ filled($readings['note'] ?? null) ? str($readings['note'])->limit(220) : __("Reflect on the Word of God with today's Mass readings.") }}</p>
                 @endif
-                <a href="{{ route('mass.readings') }}" class="mt-6 inline-flex items-center gap-1.5 rounded-full bg-lime-500 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-lime-600 active:scale-[0.98]">
+                <a href="{{ route('mass.readings') }}" class="mt-6 inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 active:scale-[0.98]">
                     {{ __('Read Full Readings') }} <flux:icon.arrow-right variant="micro" />
                 </a>
             </div>
@@ -306,7 +306,7 @@
                 @endif
                 <p class="text-sm text-white/75">{{ kParishNow()->format('j F') }}</p>
                 <p class="mt-3 max-w-64 text-sm leading-relaxed text-white/85">{{ $liturgy?->saint_summary ? str(strip_tags($liturgy->saint_summary))->limit(160) : (filled($saint['note'] ?? null) ? str($saint['note'])->limit(160) : __('Discover the lives of the saints and be inspired by their faith.')) }}</p>
-                <a href="{{ route('mass.saints') }}" class="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-5 py-2 text-sm font-semibold text-navy-900 transition hover:bg-lime-50 active:scale-[0.98]">
+                <a href="{{ route('mass.saints') }}" class="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-5 py-2 text-sm font-semibold text-navy-900 transition hover:bg-brand-50 active:scale-[0.98]">
                     {{ __('Learn More') }} <flux:icon.arrow-right variant="micro" />
                 </a>
             </div>
@@ -320,7 +320,7 @@
                         <h2 class="flex items-center gap-3 font-heading text-2xl font-semibold text-navy-900 dark:text-white">
                             <flux:icon.megaphone class="size-7 text-navy-700 dark:text-navy-300" /> {{ __('Parish Announcements') }}
                         </h2>
-                        <a href="{{ route('notices') }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-navy-900 shadow-sm hover:border-lime-400">{{ __('View All') }} <flux:icon.arrow-right variant="micro" class="size-3.5" /></a>
+                        <a href="{{ route('notices') }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-navy-900 shadow-sm hover:border-brand-400">{{ __('View All') }} <flux:icon.arrow-right variant="micro" class="size-3.5" /></a>
                     </div>
                     <div class="grid overflow-hidden rounded-lg bg-white sm:grid-cols-2 lg:grid-cols-4 dark:bg-navy-950">
                         @foreach ($notices as $notice)
@@ -328,7 +328,7 @@
                                 <span @class([
                                     'h-fit shrink-0 rounded px-2 py-0.5 text-[11px] font-semibold text-white',
                                     'bg-red-600' => $notice->is_pinned,
-                                    'bg-lime-500' => ! $notice->is_pinned && $notice->society_id,
+                                    'bg-brand-500' => ! $notice->is_pinned && $notice->society_id,
                                     'bg-navy-600' => ! $notice->is_pinned && ! $notice->society_id,
                                 ])>{{ $notice->is_pinned ? __('Pinned') : ($notice->society_id ? __('Society') : __('General')) }}</span>
                                 <span class="min-w-0">
@@ -383,7 +383,7 @@
                                             <span class="inline-flex items-center gap-1"><flux:icon.map-pin variant="micro" class="size-3.5" />{{ $event->location }}</span>
                                         @endif
                                     </span>
-                                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-slate-200 text-navy-900 transition-colors group-hover:border-lime-500 group-hover:bg-lime-500 group-hover:text-white dark:text-white"><flux:icon.arrow-right variant="micro" class="size-3.5" /></span>
+                                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-slate-200 text-navy-900 transition-colors group-hover:border-brand-500 group-hover:bg-brand-500 group-hover:text-white dark:text-white"><flux:icon.arrow-right variant="micro" class="size-3.5" /></span>
                                 </div>
                             </div>
                         </a>
@@ -395,7 +395,7 @@
         {{-- 6. Harvest, projects and the latest news --}}
         <div class="mx-auto grid w-full max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-3">
             @if ($harvest)
-                <div class="reveal relative isolate flex min-h-60 flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br from-lime-700 via-lime-600 to-lime-400 p-6 text-white" x-intersect.once="$el.classList.add('is-in')">
+                <div class="reveal relative isolate flex min-h-60 flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br from-brand-700 via-brand-600 to-brand-400 p-6 text-white" x-intersect.once="$el.classList.add('is-in')">
                     @if ($harvest->image)
                         <img
                             src="{{ $harvest->imageUrl() }}"
@@ -421,7 +421,7 @@
                         @endif
                     </div>
                     <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-                        <a href="{{ route('harvest.levy', $harvest->year) }}" class="inline-flex items-center gap-1.5 rounded-full bg-lime-300 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-200 active:scale-[0.98]">{{ __('Pay Harvest Levy') }} <flux:icon.arrow-right variant="micro" /></a>
+                        <a href="{{ route('harvest.levy', $harvest->year) }}" class="inline-flex items-center gap-1.5 rounded-full bg-brand-300 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-brand-200 active:scale-[0.98]">{{ __('Pay Harvest Levy') }} <flux:icon.arrow-right variant="micro" /></a>
                         <span class="flex items-center gap-3 text-xs font-medium text-white/90">
                             <a href="{{ route('harvest') }}" class="hover:underline">{{ __('View Activities') }}</a>
                             <span aria-hidden="true" class="text-white/50">|</span>
@@ -430,13 +430,13 @@
                     </div>
                 </div>
             @else
-                <div class="reveal relative isolate flex min-h-60 flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br from-lime-700 via-lime-600 to-lime-400 p-6 text-white" x-intersect.once="$el.classList.add('is-in')">
+                <div class="reveal relative isolate flex min-h-60 flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-br from-brand-700 via-brand-600 to-brand-400 p-6 text-white" x-intersect.once="$el.classList.add('is-in')">
                     <x-parish.card-art name="wheat" class="absolute -right-4 -bottom-6 -z-10 w-52 text-white/20" />
                     <div>
                         <h2 class="font-heading text-2xl font-semibold">{{ __('Support the Parish') }}</h2>
                         <p class="mt-2 text-sm text-white/85">{{ __('Tithes, thanksgiving, projects and free-will gifts.') }}</p>
                     </div>
-                    <a href="{{ route('give') }}" class="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-lime-300 px-5 py-2 text-sm font-semibold text-navy-950 hover:bg-lime-200">{{ __('Give') }} <flux:icon.arrow-right variant="micro" /></a>
+                    <a href="{{ route('give') }}" class="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-300 px-5 py-2 text-sm font-semibold text-navy-950 hover:bg-brand-200">{{ __('Give') }} <flux:icon.arrow-right variant="micro" /></a>
                 </div>
             @endif
 
@@ -452,7 +452,7 @@
                     <p class="mt-2 max-w-[15rem] text-sm text-white/85">{{ $project?->summary ? str($project->summary)->limit(90) : __('Support our ongoing and future projects to build a stronger parish community.') }}</p>
                 </div>
                 <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-                    <a href="{{ route('give') }}" class="inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">{{ __('Support a Project') }} <flux:icon.arrow-right variant="micro" /></a>
+                    <a href="{{ route('give') }}" class="inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-brand-300 active:scale-[0.98]">{{ __('Support a Project') }} <flux:icon.arrow-right variant="micro" /></a>
                     <span class="flex items-center gap-3 text-xs font-medium text-white/90">
                         <a href="{{ route('projects') }}" class="hover:underline">{{ __('View Projects') }}</a>
                         <span aria-hidden="true" class="text-white/50">|</span>
@@ -466,7 +466,7 @@
                     <img src="{{ $post->image->url() }}" alt="{{ $post->image->alt_text ?: $post->title }}" class="absolute inset-0 -z-10 h-full w-full object-cover">
                     <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/55 to-transparent"></div>
                 @else
-                    <x-parish.card-art name="chalice" class="absolute -right-4 -bottom-4 -z-10 w-48 text-lime-300/25" />
+                    <x-parish.card-art name="chalice" class="absolute -right-4 -bottom-4 -z-10 w-48 text-brand-300/25" />
                 @endif
                 {{-- The latest post is whatever was published last, which is news far
                      more often than a homily - so the card says news. Reflections have
@@ -479,7 +479,7 @@
                 </div>
                 <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
                     @if ($post)
-                        <a href="{{ route('blog.show', $post) }}" class="inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">{{ __('Read Now') }} <flux:icon.arrow-right variant="micro" /></a>
+                        <a href="{{ route('blog.show', $post) }}" class="inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-brand-300 active:scale-[0.98]">{{ __('Read Now') }} <flux:icon.arrow-right variant="micro" /></a>
                     @endif
                     <span class="flex items-center gap-3 text-xs font-medium text-white/90">
                         <a href="{{ route('blog.index') }}" class="hover:underline">{{ __('All News') }}</a>
@@ -494,7 +494,7 @@
         <div class="mx-auto grid w-full max-w-7xl gap-5 px-4 sm:px-6">
             <div class="reveal rounded-xl border border-slate-200/70 bg-white p-6 shadow-[0_2px_14px_rgba(19,41,74,0.06)] dark:border-white/10 dark:bg-navy-900" x-intersect.once="$el.classList.add('is-in')">
                 <div class="flex items-start gap-4">
-                    <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-lime-50 text-lime-600 ring-1 ring-lime-100"><flux:icon.user-group class="size-7" /></span>
+                    <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100"><flux:icon.user-group class="size-7" /></span>
                     <div>
                         <h2 class="font-heading text-2xl font-semibold text-navy-900 dark:text-white">{{ __('Lay Societies & Apostolates') }}</h2>
                         <p class="text-sm text-slate-500">{{ __('Faith in Action — Serving God and Community') }}</p>
@@ -510,10 +510,10 @@
                                     <img
                                         src="{{ $society->imageUrl() }}"
                                         alt="{{ $society->name }}"
-                                        class="h-14 w-14 rounded-full object-cover ring-2 ring-lime-200 transition group-hover:ring-lime-500"
+                                        class="h-14 w-14 rounded-full object-cover ring-2 ring-brand-200 transition group-hover:ring-brand-500"
                                     >
                                 @else
-                                    <span class="grid h-14 w-14 place-items-center rounded-full bg-navy-900 text-sm font-bold text-white ring-2 ring-lime-200 transition group-hover:ring-lime-500">
+                                    <span class="grid h-14 w-14 place-items-center rounded-full bg-navy-900 text-sm font-bold text-white ring-2 ring-brand-200 transition group-hover:ring-brand-500">
                                         {{ $society->initials() }}
                                     </span>
                                 @endif
@@ -521,7 +521,7 @@
                             </a>
                         @endforeach
                         <a href="{{ route('societies') }}" class="group flex flex-col items-center gap-2 text-center">
-                            <span class="grid h-14 w-14 place-items-center rounded-full bg-lime-50 text-lime-600 ring-2 ring-lime-100 transition group-hover:ring-lime-500"><flux:icon.ellipsis-horizontal class="size-6" /></span>
+                            <span class="grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-brand-600 ring-2 ring-brand-100 transition group-hover:ring-brand-500"><flux:icon.ellipsis-horizontal class="size-6" /></span>
                             <span class="text-xs font-medium text-navy-900 dark:text-slate-200">{{ __('More') }}</span>
                         </a>
                     </div>

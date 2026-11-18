@@ -148,7 +148,7 @@ new class extends Component
                 <flux:button size="sm" variant="ghost" :href="route('user.mass-bookings')" wire:navigate>{{ __('All') }}</flux:button>
             </div>
             @forelse ($this->bookings as $booking)
-                <a href="{{ route('user.mass-booking', $booking) }}" wire:navigate class="block rounded-xl border border-slate-200 p-4 hover:border-lime-400 dark:border-white/10">
+                <a href="{{ route('user.mass-booking', $booking) }}" wire:navigate class="block rounded-xl border border-slate-200 p-4 hover:border-brand-400 dark:border-white/10">
                     <div class="flex flex-wrap items-start justify-between gap-2">
                         <div class="min-w-0">
                             <p class="truncate font-medium">{{ $booking->intention }}</p>
@@ -204,7 +204,7 @@ new class extends Component
                 <flux:button size="sm" variant="ghost" :href="route('user.transactions')" wire:navigate>{{ __('Payments') }}</flux:button>
             </div>
             @forelse ($this->receipts as $receipt)
-                <a href="{{ route('user.receipt', $receipt) }}" wire:navigate class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 text-sm hover:border-lime-400 dark:border-white/10">
+                <a href="{{ route('user.receipt', $receipt) }}" wire:navigate class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 text-sm hover:border-brand-400 dark:border-white/10">
                     <span class="font-medium tabular-nums">{{ $receipt->number }}</span>
                     <span>{!! kMoneyFormat((float) $receipt->snapshot['amount'], convert: false) !!}</span>
                 </a>

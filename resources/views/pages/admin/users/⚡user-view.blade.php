@@ -650,7 +650,7 @@ new class extends Component
                                 <li class="flex items-start justify-between gap-3" wire:key="membership-{{ $membership->id }}">
                                     <div class="min-w-0">
                                         @if ($membership->society)
-                                            <a href="{{ route('admin.parish.societies.members', $membership->society_id) }}" class="font-medium text-slate-900 hover:text-lime-600 dark:text-white" wire:navigate>{{ $membership->society->name }}</a>
+                                            <a href="{{ route('admin.parish.societies.members', $membership->society_id) }}" class="font-medium text-slate-900 hover:text-brand-600 dark:text-white" wire:navigate>{{ $membership->society->name }}</a>
                                         @endif
                                         <p class="text-xs text-slate-500">
                                             @if ($membership->joined_on){{ __('Joined :date', ['date' => $membership->joined_on->format('M Y')]) }}@endif
