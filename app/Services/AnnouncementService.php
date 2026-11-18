@@ -39,17 +39,12 @@ class AnnouncementService
     /**
      * Whether the popup renders at all.
      *
-     * A live announcement is enough on its own. Without one, the popup falls back
-     * to what it always was — the newsletter sign-up — for as long as the
-     * newsletter's own popup switch is on.
+     * Only for a live announcement. With none live there is no popup — the
+     * newsletter sign-up stays in the footer rather than standing in for one.
      */
     public function showsPopup(?Announcement $announcement): bool
     {
-        if ($announcement) {
-            return true;
-        }
-
-        return app(NewsletterService::class)->showsPopup();
+        return $announcement !== null;
     }
 
     /**

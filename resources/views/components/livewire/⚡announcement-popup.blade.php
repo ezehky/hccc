@@ -10,9 +10,9 @@ use Livewire\Component;
  * The popup on the public pages, after `preferences.newsletter.popup-delay`
  * seconds of reading.
  *
- * The latest live announcement if there is one — a promotion, a notice, or the
- * newsletter with a picture or an icon — and the plain newsletter sign-up if there
- * is not. See AnnouncementService for which, and for when the form comes with it.
+ * The latest live announcement — a promotion, a notice, or the newsletter with a
+ * picture or an icon — and nothing at all when none is live. See
+ * AnnouncementService for when the form comes with it.
  *
  * Flux's modal in its bare variant: the card is drawn here so the picture can run
  * to the edges, while the dialog underneath still traps focus, answers Escape and

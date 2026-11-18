@@ -8,7 +8,6 @@ use App\Enums\UserTypeEnum;
 use App\Models\ActivityLog;
 use App\Models\Announcement;
 use App\Services\AnnouncementService;
-use App\Services\NewsletterService;
 use App\Services\SiteConfigurationService;
 use Livewire\Livewire;
 
@@ -66,9 +65,8 @@ test('the form is left off when the newsletter is not taking sign-ups', function
     expect(app(AnnouncementService::class)->showsNewsletter(announcement()))->toBeFalse();
 });
 
-test('with nothing live the popup falls back to the newsletter', function () {
-    expect(app(AnnouncementService::class)->showsPopup(null))
-        ->toBe(app(NewsletterService::class)->showsPopup());
+test('with nothing live there is no popup', function () {
+    expect(app(AnnouncementService::class)->showsPopup(null))->toBeFalse();
 });
 
 test('an edited announcement gets a new dismissal key', function () {
