@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\SocietyGroupEnum;
 use App\Enums\StatusMembership;
 use App\Models\Outstation;
+use App\Models\ParishProgramme;
 use App\Models\Society;
 use App\Models\SocietyMember;
 use App\Models\SocietyOfficer;
@@ -162,6 +163,10 @@ class OutstationService
 
         if (Society::query()->societiesOnly()->where('outstation_id', $outstation->id)->exists()) {
             return 'Societies still meet at this outstation. Move them to another church first, or unpublish it instead.';
+        }
+
+        if (ParishProgramme::query()->where('outstation_id', $outstation->id)->exists()) {
+            return 'Programmes are held at this outstation. Move them to another church first, or unpublish it instead.';
         }
 
         if ($outstation->massRules()->exists() || $outstation->occurrences()->exists()) {

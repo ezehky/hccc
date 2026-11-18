@@ -131,7 +131,7 @@ class HomeController extends Controller
 
         return [
             'todaysMasses' => $serviceInstance->forDate(kParishNow()->toDateString()),
-            'todaysConfession' => $serviceInstance->confessionSchedule(kParishNow()->dayOfWeek),
+            'todaysConfession' => $serviceInstance->confessionSchedule(kParishNow()),
             'exceptions' => $exceptions,
         ];
     }

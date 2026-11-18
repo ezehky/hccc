@@ -8,6 +8,7 @@ use App\Enums\StatusMembership;
 use App\Enums\StatusRegistration;
 use App\Models\MassRule;
 use App\Models\Outstation;
+use App\Models\ParishProgramme;
 use App\Models\ParishRegistration;
 use App\Models\Society;
 use App\Models\SocietyMember;
@@ -94,6 +95,50 @@ class DemoOutstationSeeder extends DemoContentSeeder
         app(MassScheduleService::class)->generate();
 
         $this->seedRegistrations();
+        $this->seedProgrammes();
+    }
+
+    protected function seedProgrammes(): void
+    {
+        $joseph = Outstation::query()->where('slug', 'st-josephs-chapel')->value('id');
+        $trinity = Outstation::query()->where('slug', 'holy-trinity-station')->value('id');
+
+        // [title, group, repeat, weekdays|[week, weekday], from, until, church, venue, audience, online]
+        $rows = [
+            ['Confession', 'confession', 'weekly', [6], '09:00', null, null, null, null, null],
+            ['Confession', 'confession', 'weekly', [1, 2, 3, 4, 5], '09:00', '14:00', null, 'Parish office', null, null],
+            ['Vespers & Benediction', 'adoration', 'weekly', [0], '17:00', null, null, null, null, null],
+            ['End of the Month Adoration', 'adoration', 'monthly', [-1, 5], '19:00', null, null, null, null, null],
+            ['Infant Baptism Class', 'catechism', 'monthly', [-1, 6], '10:00', null, null, 'Parish Office Complex', 'Parents & godparents', null],
+            ['Holy Communion 1', 'catechism', 'weekly', [6], '09:00', null, $joseph, null, 'Children', null],
+            ['Holy Communion 2', 'catechism', 'weekly', [6], '09:00', null, $joseph, null, 'Children', null],
+            ['Confirmation', 'catechism', 'weekly', [6], '09:00', null, $joseph, null, 'Teens', null],
+            ['Confirmation', 'catechism', 'weekly', [0], '13:30', null, null, null, 'Adults', null],
+            ['RCIA', 'catechism', 'weekly', [0], '13:30', null, null, null, 'Adults', null],
+            ['Parish Bible Study', 'bible_study', 'weekly', [2], '18:30', null, null, 'Parish Hall', null, 'https://zoom.us/j/0000000000'],
+            ['Children & Youth Bible Study', 'bible_study', 'weekly', [6], '09:30', null, $trinity, null, 'Children & youth', null],
+            ['Healing Service', 'healing', 'monthly', [3, 5], '19:00', null, null, null, null, null],
+            ['Pre-Cana Marriage Course', 'marriage', 'monthly', [1, 6], '10:00', '13:00', null, 'Parish Hall', 'Engaged couples', null],
+            ['Discipleship Training', 'formation', 'weekly', [1], '18:00', null, null, null, 'Youths', null],
+            ['Discipleship Training', 'formation', 'weekly', [3], '18:00', null, null, null, 'Adults', null],
+        ];
+
+        foreach ($rows as $order => [$title, $group, $repeat, $days, $from, $until, $church, $venue, $audience, $online]) {
+            ParishProgramme::query()->updateOrCreate(
+                ['title' => $title, 'programme_group' => $group, 'audience' => $audience, 'outstation_id' => $church, 'start_time' => $from],
+                [
+                    'programme_repeat' => $repeat,
+                    'weekdays' => $repeat === 'weekly' ? $days : null,
+                    'month_week' => $repeat === 'monthly' ? $days[0] : null,
+                    'month_weekday' => $repeat === 'monthly' ? $days[1] : null,
+                    'end_time' => $until,
+                    'venue' => $venue,
+                    'online_url' => $online,
+                    'flow_order' => $order,
+                    'status' => true,
+                ],
+            );
+        }
     }
 
     protected function join(Society $society, int $userId, ?int $by): void

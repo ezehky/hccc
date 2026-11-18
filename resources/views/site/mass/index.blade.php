@@ -62,18 +62,6 @@
             </x-parish.section>
         @endif
 
-        <x-parish.section :title="__('Homilies & reflections')" :link="route('mass.reflections')" :link-label="__('All reflections')">
-            @if ($reflections->isEmpty())
-                <x-parish.empty icon="microphone" :title="__('No reflections have been published yet')" />
-            @else
-                <div class="grid gap-5 md:grid-cols-3">
-                    @foreach ($reflections as $post)
-                        <x-parish.card :href="route('blog.show', $post)" :image="$post->image?->url()" :title="$post->title">{{ str($post->excerpt)->limit(120) }}</x-parish.card>
-                    @endforeach
-                </div>
-            @endif
-        </x-parish.section>
-
         <x-parish.section :title="__('Readings, prayers & the liturgical year')">
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ([
@@ -88,6 +76,18 @@
                     </a>
                 @endforeach
             </div>
+        </x-parish.section>
+
+        <x-parish.section :title="__('Homilies & reflections')" :link="route('mass.reflections')" :link-label="__('All reflections')">
+            @if ($reflections->isEmpty())
+                <x-parish.empty icon="microphone" :title="__('No reflections have been published yet')" />
+            @else
+                <div class="grid gap-5 md:grid-cols-3">
+                    @foreach ($reflections as $post)
+                        <x-parish.card :href="route('blog.show', $post)" :image="$post->image?->url()" :title="$post->title">{{ str($post->excerpt)->limit(120) }}</x-parish.card>
+                    @endforeach
+                </div>
+            @endif
         </x-parish.section>
     </div>
 </div>

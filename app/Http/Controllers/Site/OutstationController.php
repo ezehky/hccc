@@ -7,6 +7,7 @@ use App\Models\Outstation;
 use App\Services\MassScheduleService;
 use App\Services\OutstationService;
 use App\Services\ParishContentService;
+use App\Services\ParishProgrammeService;
 use Illuminate\View\View;
 
 class OutstationController extends Controller
@@ -39,6 +40,7 @@ class OutstationController extends Controller
             // By office only - name and role, as every public executive is.
             'executive' => $service->executive($outstation),
             'societies' => $service->societiesAt($outstation),
+            'programmes' => app(ParishProgrammeService::class)->bySection($outstation),
             'notices' => $community ? app(ParishContentService::class)->notices($community->id)->limit(4)->get() : collect(),
         ]);
     }

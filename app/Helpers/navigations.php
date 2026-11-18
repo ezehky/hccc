@@ -4,6 +4,7 @@ use App\Enums\CategoryGroupEnum;
 use App\Services\AccountDataExportService;
 use App\Services\DirectoryService;
 use App\Services\OutstationService;
+use App\Services\ParishProgrammeService;
 use App\Services\SocietyService;
 use App\Services\ZoneService;
 
@@ -201,6 +202,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     'outstations' => [
                         'label' => 'Outstations',
                         'link' => route('admin.parish.outstations'),
+                    ],
+                    'programmes' => [
+                        'label' => 'Parish programme',
+                        'link' => route('admin.parish.programmes'),
                     ],
                     'history' => [
                         'label' => 'History',
@@ -454,6 +459,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     'history' => ['label' => 'Parish history', 'link' => route('about.history')],
                     'clergy' => ['label' => 'Clergy', 'link' => route('about.clergy')],
                     'outstations' => ['label' => 'Outstations', 'link' => route('outstations'), 'check' => app(OutstationService::class)->hasPublished()],
+                    'programmes' => ['label' => 'Parish programmes', 'link' => route('programmes'), 'check' => app(ParishProgrammeService::class)->hasPublished()],
                     'register' => ['label' => 'Register with the parish', 'link' => route('parish-register')],
                     'societies' => ['label' => 'Societies', 'link' => route('societies')],
                     'zones' => ['label' => 'Zones', 'link' => route('zones'), 'check' => app(ZoneService::class)->hasPublicZones()],

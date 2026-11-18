@@ -94,10 +94,6 @@ new class extends Component
             'parish.mission' => ['nullable', 'string', 'max:10000'],
             'parish.catechist_note' => ['nullable', 'string', 'max:10000'],
             'parish.office_services' => ['nullable', 'string', 'max:10000'],
-            'parish.confession_schedule' => ['array', 'max:20'],
-            'parish.confession_schedule.*.title' => ['required', 'string', 'max:60'],
-            'parish.confession_schedule.*.day' => ['required', 'in:daily,0,1,2,3,4,5,6'],
-            'parish.confession_schedule.*.note' => ['nullable', 'string', 'max:190'],
             'parish.sick_call' => ['nullable', 'string', 'max:10000'],
             'parish.livestreams' => ['array', 'max:10'],
             'parish.livestreams.*.label' => ['required', 'string', 'max:60'],
@@ -113,21 +109,7 @@ new class extends Component
         return [
             'parish.livestreams.*.label' => 'channel name',
             'parish.livestreams.*.url' => 'channel link',
-            'parish.confession_schedule.*.title' => 'title',
-            'parish.confession_schedule.*.day' => 'day',
-            'parish.confession_schedule.*.note' => 'note',
         ];
-    }
-
-    public function addConfessionRow(): void
-    {
-        $this->parish['confession_schedule'][] = ['title' => 'Confession', 'day' => 'daily', 'note' => ''];
-    }
-
-    public function removeConfessionRow(int $index): void
-    {
-        unset($this->parish['confession_schedule'][$index]);
-        $this->parish['confession_schedule'] = array_values($this->parish['confession_schedule']);
     }
 
     public function addLivestream(): void
@@ -146,11 +128,10 @@ new class extends Component
         $this->checkGate(GateAccessEnum::MODIFY);
         $this->validate();
 
-        // Retired keys: the free-text confession box (now confession_schedule),
+        // Retired keys: the confession boxes (now the Parish programme screen),
         // the single livestream link (now livestreams) and the per-topic
         // external liturgy links, which are no longer offered.
-        unset($this->parish['confession_times'], $this->parish['livestream_url'], $this->parish['liturgy'], $this->parish['catechist_contact'], $this->parish['directions'], $this->parish['accessibility_contact']);
-        $this->parish['confession_schedule'] = array_values($this->parish['confession_schedule'] ?? []);
+        unset($this->parish['confession_times'], $this->parish['confession_schedule'], $this->parish['livestream_url'], $this->parish['liturgy'], $this->parish['catechist_contact'], $this->parish['directions'], $this->parish['accessibility_contact']);
         $this->parish['livestreams'] = array_values($this->parish['livestreams'] ?? []);
         $this->parish['find_me_enabled'] = (bool) ($this->parish['find_me_enabled'] ?? true);
         $this->parish['find_me_list_all'] = (bool) ($this->parish['find_me_list_all'] ?? false);
@@ -204,7 +185,7 @@ new class extends Component
     @php($tabs = [
         'identity' => ['label' => __('Identity'), 'icon' => 'building-library', 'fields' => ['parish.tagline', 'parish.archdiocese', 'parish.motto', 'parish.about_intro', 'parish.mission']],
         'homepage' => ['label' => __('Homepage'), 'icon' => 'home', 'fields' => ['parish.welcome', 'parish.hero_quote', 'parish.priest_message', 'image_slots']],
-        'worship' => ['label' => __('Worship'), 'icon' => 'sparkles', 'fields' => ['parish.confession_schedule', 'parish.livestreams']],
+        'worship' => ['label' => __('Worship'), 'icon' => 'sparkles', 'fields' => ['parish.livestreams']],
         'offices' => ['label' => __('Offices & care'), 'icon' => 'briefcase', 'fields' => ['parish.office_services', 'parish.catechist_note', 'parish.sick_call']],
         'find-me' => ['label' => __('Find Me'), 'icon' => 'magnifying-glass', 'fields' => ['parish.find_me_enabled', 'parish.find_me_list_all']],
     ])
@@ -267,23 +248,12 @@ new class extends Component
 
         {{-- Worship --}}
         <div x-show="tab === 'worship'" x-cloak role="tabpanel" class="space-y-6">
-            <flux:card class="space-y-4">
+            <flux:card class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <flux:heading size="lg" class="font-heading font-bold">{{ __('Confession & adoration times') }}</flux:heading>
-                    <flux:text class="mt-1">{{ __('One row per standing time. The homepage shows today\'s rows; Mass times shows them all.') }}</flux:text>
+                    <flux:text class="mt-1">{{ __('Now kept with catechism classes, Bible study and the rest on the Parish programme screen.') }}</flux:text>
                 </div>
-                @foreach ($parish['confession_schedule'] ?? [] as $index => $row)
-                    <div wire:key="confession-row-{{ $index }}" class="grid items-end gap-3 sm:grid-cols-[10rem_10rem_1fr_auto]">
-                        <flux:input wire:model="parish.confession_schedule.{{ $index }}.title" :label="__('Title')" :placeholder="__('e.g. Confession or Adoration')" />
-                        <flux:select wire:model="parish.confession_schedule.{{ $index }}.day" :label="__('Day')">
-                            <flux:select.option value="daily">{{ __('Every day') }}</flux:select.option>
-                            @foreach ([1, 2, 3, 4, 5, 6, 0] as $weekday)<flux:select.option :value="(string) $weekday">{{ kWeekdayName($weekday) }}</flux:select.option>@endforeach
-                        </flux:select>
-                        <flux:input wire:model="parish.confession_schedule.{{ $index }}.note" :label="__('When & where')" :placeholder="__('e.g. After the morning Mass, at the sacristy')" />
-                        <flux:button wire:click="removeConfessionRow({{ $index }})" variant="ghost" icon="trash" :aria-label="__('Remove row')" />
-                    </div>
-                @endforeach
-                <div><flux:button wire:click="addConfessionRow" size="sm" icon="plus">{{ __('Add a time') }}</flux:button></div>
+                <flux:button :href="route('admin.parish.programmes')" icon="arrow-right" wire:navigate>{{ __('Parish programme') }}</flux:button>
             </flux:card>
 
             <flux:card class="space-y-4">

@@ -68,6 +68,8 @@ Route::get('/parish/leadership-history', fn () => redirect()->route('about.clerg
 Route::get('/parish/outstations', [Site\OutstationController::class, 'index'])->name('outstations');
 // Register with the parish: a request the parish approves, not an account.
 Route::livewire('/parish/register', 'pages::site.register-parishioner')->name('parish-register');
+// Confession, catechism classes, Bible study and everything else that recurs.
+Route::get('/parish/programmes', [Site\ProgrammeController::class, 'index'])->name('programmes');
 Route::get('/parish/outstations/{outstation:slug}', [Site\OutstationController::class, 'show'])->name('outstations.show');
 
 // Anything shared or bookmarked under the old /about addresses still arrives,

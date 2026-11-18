@@ -3,13 +3,16 @@
 namespace App\Services;
 
 use App\Enums\ActivityActionEnum;
+use App\Enums\ProgrammeGroupEnum;
 use App\Enums\StatusDefault;
 use App\Enums\StatusMassBooking;
 use App\Enums\StatusMassOccurrence;
 use App\Models\MassOccurrence;
 use App\Models\MassRule;
 use App\Models\Outstation;
+use App\Models\ParishProgramme;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -28,32 +31,30 @@ use Illuminate\Support\Facades\DB;
 class MassScheduleService
 {
     /**
-     * The standing confession and adoration times from Parish settings, every-day
-     * rows first, then the weekdays from Monday. Given a weekday (0 = Sunday),
-     * only the rows that hold on that day - the every-day ones and that day's.
+     * The confession and adoration rows of the parish programme, for the Mass
+     * times page and - given a date - the homepage's "today" box, which then
+     * only shows what holds that day (a monthly adoration only on its Friday).
      *
-     * They are notes, not clock times, on purpose: "after the morning Mass" is
-     * the honest answer, and it stays right when the Mass time moves.
+     * The shape is the one the old settings rows had, so the pages that print
+     * it did not change: a title, the schedule as words, and a note carrying
+     * the time and the place.
      *
-     * @return Collection<int, array{title: string, day: string, note: string, day_label: string}>
+     * @return Collection<int, array{title: string, day_label: string, note: string}>
      */
-    public function confessionSchedule(?int $weekday = null): Collection
+    public function confessionSchedule(?CarbonInterface $date = null): Collection
     {
-        $rows = (array) (app(SiteConfigurationService::class)->group('parish')['confession_schedule'] ?? []);
+        $groups = [ProgrammeGroupEnum::CONFESSION, ProgrammeGroupEnum::ADORATION];
+        $service = app(ParishProgrammeService::class);
 
-        return collect($rows)
-            ->filter(fn ($row) => is_array($row) && filled($row['title'] ?? null) && filled($row['day'] ?? null))
-            ->map(fn (array $row) => [
-                'title' => (string) $row['title'],
-                'day' => (string) $row['day'],
-                'note' => (string) ($row['note'] ?? ''),
-                'day_label' => $row['day'] === 'daily' ? __('Every day') : kWeekdayName((int) $row['day']),
-            ])
-            ->when($weekday !== null, fn (Collection $rows) => $rows->filter(
-                fn (array $row) => $row['day'] === 'daily' || (int) $row['day'] === $weekday
-            ))
-            ->sortBy(fn (array $row) => $row['day'] === 'daily' ? -1 : ((int) $row['day'] + 6) % 7)
-            ->values();
+        $rows = $date
+            ? $service->onDate($date, $groups)
+            : $service->bySection()->only(array_map(fn (ProgrammeGroupEnum $group) => $group->value, $groups))->flatten(1);
+
+        return $rows->map(fn (ParishProgramme $programme) => [
+            'title' => $programme->title,
+            'day_label' => $programme->scheduleLabel(),
+            'note' => collect([$programme->timeLabel(), $programme->placeLabel()])->filter()->join(' · '),
+        ])->values();
     }
 
     /**

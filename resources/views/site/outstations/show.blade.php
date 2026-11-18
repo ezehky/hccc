@@ -18,6 +18,20 @@
                 <div class="rich-prose text-[15px] leading-relaxed text-slate-700">{!! $outstation->description !!}</div>
             @endif
 
+            @if ($programmes->isNotEmpty())
+                <section>
+                    <h2 class="font-heading text-xl font-bold text-ink">{{ __('Programmes here') }}</h2>
+                    <div class="mt-3 space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+                        @foreach ($programmes as $group => $rows)
+                            <div>
+                                <h3 class="text-sm font-semibold tracking-wider text-lime-700 uppercase">{{ __(\App\Enums\ProgrammeGroupEnum::from($group)->label()) }}</h3>
+                                @include('site.programmes.partials.list', ['programmes' => $rows, 'showChurch' => false])
+                            </div>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
             @if ($societies->isNotEmpty())
                 <section>
                     <h2 class="font-heading text-xl font-bold text-ink">{{ __('Societies here') }}</h2>

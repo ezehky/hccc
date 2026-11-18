@@ -94,6 +94,9 @@ Route::prefix('parish')->name('parish.')->group(function () {
     Route::livewire('/clergy/{clergy}/edit', 'pages::admin.parish.clergy-edit')->name('clergy.edit');
     Route::livewire('/outstations', 'pages::admin.parish.outstations')->name('outstations');
     Route::livewire('/registrations', 'pages::admin.parish.registrations')->name('registrations');
+    Route::livewire('/programmes', 'pages::admin.parish.programmes')->name('programmes');
+    Route::livewire('/programmes/new', 'pages::admin.parish.programme-edit')->name('programmes.create');
+    Route::livewire('/programmes/{programme}/edit', 'pages::admin.parish.programme-edit')->name('programmes.edit')->whereNumber('programme');
     Route::livewire('/outstations/new', 'pages::admin.parish.outstation-edit')->name('outstations.create');
     Route::livewire('/outstations/{outstation}/edit', 'pages::admin.parish.outstation-edit')->name('outstations.edit');
     Route::livewire('/history', 'pages::admin.parish.history')->name('history');

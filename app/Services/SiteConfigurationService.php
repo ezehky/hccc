@@ -238,14 +238,6 @@ class SiteConfigurationService
                 'archdiocese' => '',
                 'catechist_note' => '',
                 'office_services' => '',
-                // One row per standing time: a title, the day it holds ("daily"
-                // or a weekday, 0 = Sunday) and a note. The home page shows the
-                // rows for today; Mass times shows them all.
-                'confession_schedule' => [
-                    ['title' => 'Adoration', 'day' => 'daily', 'note' => 'Before the morning Mass.'],
-                    ['title' => 'Confession', 'day' => 'daily', 'note' => 'After every Mass - meet the priest at the sacristy.'],
-                    ['title' => 'Confession', 'day' => '6', 'note' => 'After the morning Mass - the main weekly confessions.'],
-                ],
                 'sick_call' => '',
                 // One button per channel on the Videos page: a label and an
                 // https link (YouTube, Facebook, Mixlr ...).
