@@ -33,6 +33,7 @@
                     <x-parish.card
                         :href="route('activities.show', $post)"
                         :image="$covers[$post->id] ?? null"
+                        placeholder="photo"
                         :title="$post->title"
                         :eyebrow="$post->held_on->format('j M Y').($post->subject ? ' · '.$post->subject : '')"
                     />

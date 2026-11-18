@@ -14,12 +14,19 @@
     'badge' => null,
     // True for a card that leaves the site, which opens in a new tab.
     'external' => false,
+    // An icon shown in a plain cover when there is no image, so a grid where
+    // only some cards have pictures keeps one shape. Null leaves no cover.
+    'placeholder' => null,
 ])
 
 <article {{ $attributes->class('group relative flex flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_rgba(19,41,74,0.06)] transition-shadow duration-200 hover:shadow-[0_8px_28px_rgba(19,41,74,0.12)] dark:border-white/10 dark:bg-navy-900') }}>
     @if ($image)
         <div class="aspect-video overflow-hidden bg-slate-100 dark:bg-navy-800">
             <img src="{{ $image }}" alt="{{ $alt ?? $title }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]">
+        </div>
+    @elseif ($placeholder)
+        <div class="grid aspect-video place-items-center bg-gradient-to-br from-navy-900 to-navy-800 text-white/40" aria-hidden="true">
+            <flux:icon :icon="$placeholder" class="size-10" />
         </div>
     @endif
     <div class="flex flex-1 flex-col gap-2 p-5">
