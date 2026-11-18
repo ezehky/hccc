@@ -451,7 +451,7 @@ new #[Layout('layouts::site')] class extends Component
                                                 ])>
                                                     <flux:checkbox wire:model.live="selected" :value="(string) $occurrence->id" :disabled="$row['reason'] !== null" :aria-label="$occurrence->label()" />
                                                     <span class="min-w-0 flex-1 text-sm">
-                                                        <span class="block font-medium text-navy-900">{{ $occurrence->mass_date->format('D, j M Y') }} · {{ $occurrence->timeLabel() }}</span>
+                                                        <span class="block font-medium text-navy-900">{{ $occurrence->mass_date->format('D, j M Y') }} · {{ $occurrence->timeAndPlace() }}</span>
                                                         @if ($row['reason'])
                                                             <span class="block text-xs text-red-700">{{ $row['reason'] }} @if ($occurrence->note) — {{ $occurrence->note }} @endif</span>
                                                         @elseif ($occurrence->isMoved())
@@ -553,7 +553,7 @@ new #[Layout('layouts::site')] class extends Component
                             <dl class="divide-y divide-slate-100">
                                 @foreach ([
                                     ['icon' => 'book-open', 'label' => __('Mass Type'), 'value' => $this->type?->name],
-                                    ['icon' => 'calendar-days', 'label' => trans_choice('Date & Time|Dates & Times', $this->chosen->count()), 'value' => $this->chosen->map(fn ($o) => $o->mass_date->format('l, j F Y').' · '.$o->timeLabel().($o->isMoved() ? ' ('.__('moved').')' : ''))->implode("\n")],
+                                    ['icon' => 'calendar-days', 'label' => trans_choice('Date & Time|Dates & Times', $this->chosen->count()), 'value' => $this->chosen->map(fn ($o) => $o->mass_date->format('l, j F Y').' · '.$o->timeAndPlace().($o->isMoved() ? ' ('.__('moved').')' : ''))->implode("\n")],
                                     ['icon' => 'document-text', 'label' => __('Intention Title'), 'value' => $intention],
                                     ['icon' => 'globe-alt', 'label' => __('Public Intention'), 'value' => $publish_consent ? __('Yes') : __('No')],
                                 ] as $row)

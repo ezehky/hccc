@@ -15,8 +15,10 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  * A parish society, confraternity or apostolate - or the society row a zone
- * keeps its executive, roll, notices and accounts on (zone_id set). Lists of
- * societies use societiesOnly(), lists of zones zonesOnly().
+ * keeps its executive, roll, notices and accounts on (zone_id set), or the one
+ * an outstation keeps them on (filed under OUTSTATION). Lists of societies use
+ * societiesOnly(), of zones zonesOnly(), of outstation communities
+ * outstationsOnly().
  */
 #[Unguarded]
 class Society extends Model
@@ -43,6 +45,53 @@ class Society extends Model
         return $this->zone_id !== null;
     }
 
+    /**
+     * The outstation's own community row - not a society that merely meets
+     * at an outstation, which keeps its ordinary group.
+     */
+    public function isOutstation(): bool
+    {
+        return $this->society_group === SocietyGroupEnum::OUTSTATION;
+    }
+
+    /**
+     * Which of the three a row is - "zone", "outstation" or "society" - for
+     * the screens that keep each kind apart.
+     */
+    public function kind(): string
+    {
+        return match (true) {
+            $this->isZone() => 'zone',
+            $this->isOutstation() => 'outstation',
+            default => 'society',
+        };
+    }
+
+    /**
+     * The admin gate over this row's roll and executive. An outstation's sits
+     * with the outstation itself.
+     */
+    public function parishGate(): string
+    {
+        return match ($this->kind()) {
+            'zone' => 'societies.zones',
+            'outstation' => 'parish.outstations',
+            default => 'societies.societies-list',
+        };
+    }
+
+    /**
+     * Where the public reads about it.
+     */
+    public function publicUrl(): ?string
+    {
+        return match ($this->kind()) {
+            'zone' => route('zones.show', $this->slug),
+            'outstation' => $this->outstation ? route('outstations.show', $this->outstation) : null,
+            default => route('societies.show', $this->slug),
+        };
+    }
+
     public function initials(): string
     {
         return str($this->name)->explode(' ')->map(fn ($w) => mb_substr($w, 0, 1))->take(3)->implode('');
@@ -61,6 +110,15 @@ class Society extends Model
     public function zone(): BelongsTo
     {
         return $this->belongsTo(Zone::class);
+    }
+
+    /**
+     * The outstation this is the community of, or the one this society meets
+     * at. Null for the parish's own.
+     */
+    public function outstation(): BelongsTo
+    {
+        return $this->belongsTo(Outstation::class);
     }
 
     public function officers(): HasMany
@@ -91,10 +149,20 @@ class Society extends Model
         $query->where('status', StatusDefault::ACTIVE);
     }
 
+    /**
+     * Societies proper: not a zone's row, not an outstation's community. A
+     * society that meets at an outstation is still a society and is included.
+     */
     #[Scope]
     protected function societiesOnly(Builder $query): void
     {
-        $query->whereNull('zone_id');
+        $query->whereNull('zone_id')->where('society_group', '!=', SocietyGroupEnum::OUTSTATION);
+    }
+
+    #[Scope]
+    protected function outstationsOnly(Builder $query): void
+    {
+        $query->where('society_group', SocietyGroupEnum::OUTSTATION);
     }
 
     #[Scope]

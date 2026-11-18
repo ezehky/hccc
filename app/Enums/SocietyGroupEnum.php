@@ -9,8 +9,9 @@ use App\Traits\WithEnumHelpers;
  *
  * ZONE is not a kind of society somebody picks. It marks the society row that
  * carries a zone's executive, roll, notices and accounts - see
- * societies.zone_id - and only ZoneService writes it. selectable() is the
- * list for a picker.
+ * societies.zone_id - and only ZoneService writes it. OUTSTATION is the same
+ * for an outstation's own community, written only by OutstationService.
+ * selectable() is the list for a picker.
  */
 enum SocietyGroupEnum: string
 {
@@ -22,6 +23,7 @@ enum SocietyGroupEnum: string
     case MINISTRY = 'ministry';
     case YOUTH = 'youth';
     case ZONE = 'zone';
+    case OUTSTATION = 'outstation';
 
     /**
      * The groups an administrator can file a society under.
@@ -30,12 +32,17 @@ enum SocietyGroupEnum: string
      */
     public static function selectable(): array
     {
-        return array_values(array_filter(self::cases(), fn (self $case) => $case !== self::ZONE));
+        return array_values(array_filter(self::cases(), fn (self $case) => $case !== self::ZONE && $case !== self::OUTSTATION));
     }
 
     public function isZone(): bool
     {
         return $this === self::ZONE;
+    }
+
+    public function isOutstation(): bool
+    {
+        return $this === self::OUTSTATION;
     }
 
     public function isSociety(): bool
@@ -72,6 +79,7 @@ enum SocietyGroupEnum: string
             self::MINISTRY => 'amber',
             self::YOUTH => 'sky',
             self::ZONE => 'lime',
+            self::OUTSTATION => 'teal',
         };
     }
 }

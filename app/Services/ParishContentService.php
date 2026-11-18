@@ -93,7 +93,7 @@ class ParishContentService
      */
     public function societies(): Collection
     {
-        return Society::query()->societiesOnly()->active()->inFlowOrder()->orderBy('name')->get();
+        return Society::query()->societiesOnly()->active()->with('outstation:id,name,slug')->inFlowOrder()->orderBy('name')->get();
     }
 
     /**
@@ -412,7 +412,8 @@ class ParishContentService
                 ->map(fn (Post $post) => ['title' => $post->title, 'url' => route('blog.show', $post), 'excerpt' => $post->excerpt ?? null]),
             __('Societies') => Society::query()->active()->where(fn ($query) => $query->where('name', 'like', $like)->orWhere('summary', 'like', $like))
                 ->limit(8)->get()
-                ->map(fn (Society $society) => ['title' => $society->name, 'url' => $society->isZone() ? route('zones.show', $society) : route('societies.show', $society), 'excerpt' => $society->summary]),
+                ->map(fn (Society $society) => ['title' => $society->name, 'url' => $society->publicUrl(), 'excerpt' => $society->summary])
+                ->filter(fn (array $hit) => $hit['url'] !== null)->values(),
             __('Prayers') => Prayer::query()->active()->where(fn ($query) => $query->where('title', 'like', $like)->orWhere('summary', 'like', $like))
                 ->limit(8)->get()
                 ->map(fn (Prayer $prayer) => ['title' => $prayer->title, 'url' => route('prayers.show', $prayer), 'excerpt' => $prayer->summary]),

@@ -74,7 +74,7 @@ new class extends Component
         <flux:card class="space-y-3 print:break-inside-avoid print:border-0 print:p-0" wire:key="mass-{{ $mass->id }}">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <flux:heading size="lg" class="font-heading font-bold">
-                    {{ $mass->timeLabel() }} @if ($mass->title)· {{ $mass->title }}@endif
+                    {{ $mass->timeAndPlace() }} @if ($mass->title)· {{ $mass->title }}@endif
                 </flux:heading>
                 <div class="flex items-center gap-2">
                     @if ($mass->status->isCancelled())

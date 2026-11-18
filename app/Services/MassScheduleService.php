@@ -8,6 +8,7 @@ use App\Enums\StatusMassBooking;
 use App\Enums\StatusMassOccurrence;
 use App\Models\MassOccurrence;
 use App\Models\MassRule;
+use App\Models\Outstation;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Collection;
@@ -85,7 +86,7 @@ class MassScheduleService
         foreach (self::STANDARD_WEEK as $weekday => $times) {
             foreach ($times as $time) {
                 $rule = MassRule::query()->firstOrCreate(
-                    ['weekday' => $weekday, 'start_time' => $time],
+                    ['outstation_id' => null, 'weekday' => $weekday, 'start_time' => $time],
                     ['status' => StatusDefault::ACTIVE],
                 );
 
@@ -142,6 +143,7 @@ class MassScheduleService
 
                 MassOccurrence::query()->create([
                     'mass_rule_id' => $rule->id,
+                    'outstation_id' => $rule->outstation_id,
                     'mass_date' => $date->toDateString(),
                     'start_time' => $rule->start_time,
                     'original_time' => $rule->start_time,
@@ -204,9 +206,50 @@ class MassScheduleService
      *
      * @return Collection<int, Collection<int, MassRule>>
      */
-    public function weeklyTemplate(): Collection
+    public function weeklyTemplate(?int $outstationId = null): Collection
     {
-        return MassRule::query()->active()->inWeekOrder()->get()->groupBy('weekday');
+        return MassRule::query()->active()->atChurch($outstationId)->inWeekOrder()->get()->groupBy('weekday');
+    }
+
+    /**
+     * The standard week church by church, the parish church first: one entry per
+     * church that has any Mass on it, each with its week grouped by weekday.
+     *
+     * @return Collection<int, array{name: string, outstation: ?Outstation, week: Collection<int, Collection<int, MassRule>>}>
+     */
+    public function weeklyByChurch(): Collection
+    {
+        $rules = MassRule::query()->active()->with('outstation')->inWeekOrder()->get()
+            // A hidden outstation's Masses are not advertised.
+            ->filter(fn (MassRule $rule) => ! $rule->outstation || $rule->outstation->status->isActive());
+
+        $churches = collect([[
+            'name' => app(OutstationService::class)->parishChurchLabel(),
+            'outstation' => null,
+            'week' => $rules->whereNull('outstation_id')->groupBy('weekday'),
+        ]]);
+
+        foreach (app(OutstationService::class)->published() as $outstation) {
+            $churches->push([
+                'name' => $outstation->name,
+                'outstation' => $outstation,
+                'week' => $rules->where('outstation_id', $outstation->id)->groupBy('weekday'),
+            ]);
+        }
+
+        return $churches->filter(fn (array $church) => $church['week']->isNotEmpty())->values();
+    }
+
+    /**
+     * After a rule is moved to another church, its future dates follow it. Dates
+     * already past stay where they were said.
+     */
+    public function relocateFutureOccurrences(MassRule $rule): int
+    {
+        return MassOccurrence::query()
+            ->where('mass_rule_id', $rule->id)
+            ->whereDate('mass_date', '>=', kParishNow()->toDateString())
+            ->update(['outstation_id' => $rule->outstation_id]);
     }
 
     /**
@@ -288,10 +331,12 @@ class MassScheduleService
      * each carries, for the preview the operator confirms.
      *
      * @param  array<int, string>  $dates  Explicit dates, or empty to use the range.
+     *                                     The church is a picker value: null for every church, "" for the parish
+     *                                     church, else an outstation's id.
      * @param  array<int, int>  $weekdays
      * @return Collection<int, MassOccurrence>
      */
-    public function overrideTargets(array $dates, ?string $from, ?string $until, array $weekdays, ?string $time): Collection
+    public function overrideTargets(array $dates, ?string $from, ?string $until, array $weekdays, ?string $time, ?string $church = null): Collection
     {
         $query = MassOccurrence::query()->chronological()->withCount([
             'items as active_items_count' => fn ($items) => $items->whereIn('status', StatusMassBooking::active()),
@@ -308,6 +353,10 @@ class MassScheduleService
         // The past is not rewritten.
         $query->whereDate('mass_date', '>=', kParishNow()->toDateString());
 
+        if ($church !== null) {
+            $query->where('outstation_id', app(OutstationService::class)->idFrom($church));
+        }
+
         return $query->get()
             ->filter(fn (MassOccurrence $occurrence) => $weekdays === [] || \in_array($occurrence->mass_date->dayOfWeek, $weekdays, true))
             ->filter(fn (MassOccurrence $occurrence) => ! $time || $occurrence->start_time === $time || $occurrence->original_time === $time)
@@ -319,7 +368,7 @@ class MassScheduleService
      * on the Mass stays with it; the original time is kept for the notice.
      *
      * All or nothing: a clash with another Mass at the new time stops the whole
-     * batch and says which date clashed.
+     * batch and says which date clashed. Only a Mass in the same church clashes.
      *
      * @param  Collection<int, MassOccurrence>  $targets
      */
@@ -330,6 +379,7 @@ class MassScheduleService
         foreach ($targets as $occurrence) {
             $clash = MassOccurrence::query()
                 ->whereKeyNot($occurrence->id)
+                ->where('outstation_id', $occurrence->outstation_id)
                 ->whereDate('mass_date', $occurrence->mass_date->toDateString())
                 ->where('start_time', $newTime)
                 ->where('status', StatusMassOccurrence::SCHEDULED)
@@ -398,9 +448,10 @@ class MassScheduleService
     /**
      * A one-off Mass that belongs to no rule - a feast, a funeral, a jubilee.
      */
-    public function addSpecial(string $date, string $time, ?string $title = null, ?int $capacity = null): MassOccurrence
+    public function addSpecial(string $date, string $time, ?string $title = null, ?int $capacity = null, ?int $outstationId = null): MassOccurrence
     {
         $occurrence = MassOccurrence::query()->create([
+            'outstation_id' => $outstationId,
             'mass_date' => $date,
             'start_time' => $time,
             'starts_at' => $this->instant($date, $time),

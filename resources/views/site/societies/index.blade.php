@@ -20,7 +20,7 @@
         @else
             <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($societies as $society)
-                    <x-parish.card :href="route('societies.show', $society)" :image="$society->image ? $society->imageUrl() : null" :title="$society->name" :eyebrow="$society->society_group->label()">
+                    <x-parish.card :href="route('societies.show', $society)" :image="$society->image ? $society->imageUrl() : null" :title="$society->name" :eyebrow="$society->society_group->label().($society->outstation ? ' · '.$society->outstation->name : '')">
                         {{ $society->summary }}
                     </x-parish.card>
                 @endforeach

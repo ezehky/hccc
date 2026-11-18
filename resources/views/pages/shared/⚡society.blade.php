@@ -8,6 +8,7 @@ use App\Models\Society;
 use App\Models\SocietyMember;
 use App\Models\SocietyOfficer;
 use App\Models\User;
+use App\Services\ParishRegistrationService;
 use App\Services\SocietyService;
 use App\Traits\WithFormResponseMessage;
 use Flux\Flux;
@@ -102,27 +103,29 @@ new class extends Component
     public function mount(?Society $record = null): void
     {
         if ($record?->exists) {
-            // A zone's roll and executive sit behind the zones gate.
-            kPageGate($record->isZone() ? 'societies.zones' : 'societies.societies-list');
+            // A zone's roll and executive sit behind the zones gate, an
+            // outstation's behind the outstations one.
+            kPageGate($record->parishGate());
 
             $this->asParish = true;
             $this->society = $record->id;
-            $this->tab = \in_array($this->tab, ['members', 'executive', 'accounts', 'inventory'], true) ? $this->tab : 'members';
+            $this->tab = \in_array($this->tab, ['members', 'executive', 'accounts', 'inventory', 'registrations'], true) ? $this->tab : 'members';
         } else {
             $societies = app(SocietyService::class)->societiesFor(auth()->user());
 
             abort_if($societies->isEmpty(), 404);
 
-            // A society unless the link asked for the zone: My zone and My
-            // society are two menu items over this one screen.
+            // A society unless the link asked for the zone or the outstation:
+            // My zone, My outstation and My society are menu items over this
+            // one screen.
             if (! $societies->contains('id', $this->society)) {
-                $this->society = ($societies->first(fn (Society $item) => ! $item->isZone()) ?? $societies->first())->id;
+                $this->society = ($societies->first(fn (Society $item) => $item->kind() === 'society') ?? $societies->first())->id;
             }
         }
 
         $this->joinedOn = $this->appointFrom = $this->standDownOn = kParishNow()->toDateString();
 
-        kSetSiteTitle(Society::query()->find($this->society)?->isZone() ? 'zone' : 'society');
+        kSetSiteTitle(Society::query()->find($this->society)?->kind() ?? 'society');
     }
 
     // ||||||||||||||||||||||||||||||||||||||||||||||||
@@ -135,12 +138,13 @@ new class extends Component
             return collect([Society::query()->findOrFail($this->society)]);
         }
 
-        // Only the same kind as the one open - a member has one zone, and it has
-        // its own menu item, so the switcher is for societies alone.
+        // Only the same kind as the one open - a member has one zone and one
+        // outstation, each with its own menu item, so the switcher is for
+        // societies alone.
         $all = app(SocietyService::class)->societiesFor(auth()->user());
-        $zone = (bool) $all->firstWhere('id', $this->society)?->isZone();
+        $kind = $all->firstWhere('id', $this->society)?->kind() ?? 'society';
 
-        return $all->filter(fn (Society $item) => $item->isZone() === $zone)->values();
+        return $all->filter(fn (Society $item) => $item->kind() === $kind)->values();
     }
 
     /**
@@ -151,7 +155,7 @@ new class extends Component
     {
         if ($this->asParish) {
             $society = Society::query()->findOrFail($this->society);
-            abort_unless(auth()->user()->isAdmin() && kGate($society->isZone() ? 'societies.zones' : 'societies.societies-list'), 404);
+            abort_unless(auth()->user()->isAdmin() && kGate($society->parishGate()), 404);
         } else {
             app(SocietyService::class)->authorize(auth()->user(), (int) $this->society);
         }
@@ -291,15 +295,20 @@ new class extends Component
     #[Computed]
     public function otherSocieties(): Collection
     {
-        // A zone member moves on to another zone, a society member to another society.
+        // A zone member moves on to another zone, an outstation member to
+        // another outstation, a society member to another society.
         return Society::query()->active()->whereKeyNot($this->society)
-            ->when($this->active->isZone(), fn ($query) => $query->zonesOnly(), fn ($query) => $query->societiesOnly())
+            ->when($this->active->kind(), fn ($query, string $kind) => match ($kind) {
+                'zone' => $query->zonesOnly(),
+                'outstation' => $query->outstationsOnly(),
+                default => $query->societiesOnly(),
+            })
             ->orderBy('name')->get(['id', 'name']);
     }
 
     public function updatedSociety(): void
     {
-        unset($this->active, $this->members, $this->executive, $this->pastOfficers, $this->hasPastOfficers, $this->pastYears, $this->previousExecutive, $this->notices, $this->canManageMembers, $this->canAppoint, $this->appointableRoles, $this->leads, $this->canDelegate);
+        unset($this->active, $this->members, $this->executive, $this->pastOfficers, $this->hasPastOfficers, $this->pastYears, $this->previousExecutive, $this->notices, $this->canManageMembers, $this->canAppoint, $this->appointableRoles, $this->leads, $this->canDelegate, $this->reviewsRegistrations, $this->registrations);
         $this->resetPage();
     }
 
@@ -331,6 +340,54 @@ new class extends Component
             'officer' => $this->appointeeId = null,
             default => null,
         };
+    }
+
+    // ||||||||||||||||||||||||||||||||||||||||||||||||
+    // REGISTRATIONS
+    //
+    // An outstation's officers who manage its roster review the public
+    // registrations that name it. ParishRegistrationService decides who may.
+
+    #[Computed]
+    public function reviewsRegistrations(): bool
+    {
+        return $this->active->isOutstation() && $this->canManageMembers;
+    }
+
+    #[Computed]
+    public function registrations(): Collection
+    {
+        return $this->reviewsRegistrations
+            ? app(ParishRegistrationService::class)->forCommunity($this->active)->pending()->latest('id')->get()
+            : collect();
+    }
+
+    public function approveRegistration(int $id): bool
+    {
+        abort_unless($this->reviewsRegistrations, 404);
+
+        $registration = app(ParishRegistrationService::class)->forCommunity($this->active)->findOrFail($id);
+        $result = app(ParishRegistrationService::class)->approve($registration, auth()->user());
+
+        $this->respondError(__(\is_string($result) ? $result : ''), \is_string($result));
+
+        unset($this->registrations, $this->members);
+
+        return $this->respondSuccess(__(':name approved and added to the roll.', ['name' => $result->name]));
+    }
+
+    public function rejectRegistration(int $id): bool
+    {
+        abort_unless($this->reviewsRegistrations, 404);
+
+        $registration = app(ParishRegistrationService::class)->forCommunity($this->active)->findOrFail($id);
+        $reason = app(ParishRegistrationService::class)->reject($registration, auth()->user());
+
+        $this->respondError(__($reason ?? ''), $reason !== null);
+
+        unset($this->registrations);
+
+        return $this->respondSuccess(__('Registration rejected and deleted.'));
     }
 
     // ||||||||||||||||||||||||||||||||||||||||||||||||
@@ -438,7 +495,7 @@ new class extends Component
         $this->respondError(\is_string($result) ? __($result) : '', \is_string($result));
 
         Flux::modal('appointModal')->close();
-        unset($this->executive, $this->pastOfficers, $this->hasPastOfficers, $this->pastYears, $this->previousExecutive, $this->members, $this->appointableRoles, $this->leads, $this->canDelegate);
+        unset($this->executive, $this->pastOfficers, $this->hasPastOfficers, $this->pastYears, $this->previousExecutive, $this->members, $this->appointableRoles, $this->leads, $this->canDelegate, $this->reviewsRegistrations, $this->registrations);
 
         return $this->respondSuccess(__(':name appointed :role.', ['name' => $result->user->name, 'role' => $result->officer_role->label()]));
     }
@@ -575,6 +632,8 @@ new class extends Component
         @if ($asParish)
             @if ($this->active->isZone())
                 <flux:button :href="route('admin.parish.zones')" variant="ghost" icon="arrow-left" wire:navigate>{{ __('Back to zones') }}</flux:button>
+            @elseif ($this->active->isOutstation())
+                <flux:button :href="route('admin.parish.outstations')" variant="ghost" icon="arrow-left" wire:navigate>{{ __('Back to outstations') }}</flux:button>
             @else
                 <flux:button :href="route('admin.parish.societies')" variant="ghost" icon="arrow-left" wire:navigate>{{ __('Back to societies') }}</flux:button>
             @endif
@@ -594,6 +653,9 @@ new class extends Component
         <flux:radio value="executive" :label="__('Executive')" />
         <flux:radio value="accounts" :label="__('Accounts')" />
         <flux:radio value="inventory" :label="__('Inventory')" />
+        @if ($this->reviewsRegistrations)
+            <flux:radio value="registrations" :label="__('Registrations').($this->registrations->isNotEmpty() ? ' ('.$this->registrations->count().')' : '')" />
+        @endif
         @unless ($asParish)
             <flux:radio value="notices" :label="__('Announcements')" />
         @endunless
@@ -692,7 +754,7 @@ new class extends Component
                         @php($seesAccess = $this->leads || $this->canDelegate)
                         @php($roster = $seesAccess && $office->managesMembers())
                         @php($accounts = $seesAccess && $office->managesAccounts())
-                        @php($canGrant = $this->canDelegate && ! $office->officer_role->isPresident())
+                        @php($canGrant = $this->canDelegate && ! $office->officer_role->isHead())
                         <div class="space-y-2" wire:key="office-{{ $office->id }}">
                             <x-parish.contact-card :contact="$office->user->contactCard($office->officer_role->label().' · '.$office->termLabel())" />
                             @if ($roster || $accounts || $canGrant || $this->leads)
@@ -732,7 +794,7 @@ new class extends Component
                         <flux:input wire:model.live.debounce.300ms="pastSearch" icon="magnifying-glass" :placeholder="__('Search by name or member number')" />
                         <flux:select wire:model.live="pastRole">
                             <flux:select.option value="">{{ __('Every office') }}</flux:select.option>
-                            @foreach (SocietyOfficerEnum::cases() as $case)
+                            @foreach (SocietyOfficerEnum::forSociety($this->active->isOutstation()) as $case)
                                 <flux:select.option :value="$case->value">{{ $case->label() }}</flux:select.option>
                             @endforeach
                         </flux:select>
@@ -765,6 +827,27 @@ new class extends Component
         <flux:card class="space-y-4">
             <flux:heading size="lg">{{ __('Bank accounts') }}</flux:heading>
             <livewire:livewire.bank-accounts :owner-type="$this->active->getMorphClass()" :owner-id="$this->active->id" wire:key="society-accounts-{{ $society }}" />
+        </flux:card>
+    @elseif ($tab === 'registrations' && $this->reviewsRegistrations)
+        <flux:card class="space-y-3">
+            <flux:heading size="lg">{{ __('Registrations awaiting approval') }}</flux:heading>
+            @forelse ($this->registrations as $registration)
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 dark:border-white/10" wire:key="registration-{{ $registration->id }}">
+                    <div class="min-w-0 text-sm">
+                        <p class="font-medium">{{ $registration->name }}</p>
+                        <p class="text-slate-500">{{ collect([$registration->email, $registration->phoneLabel()])->filter()->implode(' · ') }}</p>
+                        @if ($registration->note)
+                            <p class="text-slate-500">{{ $registration->note }}</p>
+                        @endif
+                    </div>
+                    <div class="flex gap-1">
+                        <flux:button size="sm" variant="primary" icon="check" wire:click="approveRegistration({{ $registration->id }})" wire:loading.attr="disabled">{{ __('Approve') }}</flux:button>
+                        <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="rejectRegistration({{ $registration->id }})" wire:confirm="{{ __('Reject and delete this registration?') }}">{{ __('Reject') }}</flux:button>
+                    </div>
+                </div>
+            @empty
+                <x-parish.empty icon="user-plus" :title="__('No registrations waiting')" class="border-none bg-transparent" />
+            @endforelse
         </flux:card>
     @elseif ($tab === 'inventory')
         <flux:card class="space-y-4">
@@ -805,6 +888,10 @@ new class extends Component
             @if ($this->active->isZone())
                 <flux:callout icon="information-circle" variant="secondary">
                     <flux:callout.text>{{ __('A person lives in one zone. Adding them here moves them out of the zone they are in now.') }}</flux:callout.text>
+                </flux:callout>
+            @elseif ($this->active->isOutstation())
+                <flux:callout icon="information-circle" variant="secondary">
+                    <flux:callout.text>{{ __('A person belongs to one outstation. Adding them here takes them off any other.') }}</flux:callout.text>
                 </flux:callout>
             @endif
             <livewire:livewire.person-picker slot="member" wire:key="picker-member-{{ $society }}" />
@@ -858,7 +945,7 @@ new class extends Component
                 <flux:input type="date" wire:model="appointFrom" :label="__('From')" />
             </div>
             @php($appointing = SocietyOfficerEnum::tryFrom($appointRole))
-            @unless ($appointing?->isPresident())
+            @unless ($appointing?->isHead())
                 <flux:checkbox.group wire:model="appointAccess" :label="__('Access')">
                     @unless ($appointing?->carriesSociety())
                         <flux:checkbox value="members" :label="__('Manage the roster')" :description="__('See contact details and add members.')" />

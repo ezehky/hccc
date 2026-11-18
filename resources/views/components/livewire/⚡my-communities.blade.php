@@ -71,7 +71,7 @@ new class extends Component
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <p class="font-heading font-semibold">{{ $community['society']->name }}</p>
-                            <flux:badge size="sm" :color="$community['society']->isZone() ? 'sky' : 'slate'">{{ $community['society']->isZone() ? __('Zone') : __('Society') }}</flux:badge>
+                            <flux:badge size="sm" :color="match ($community['society']->kind()) { 'zone' => 'sky', 'outstation' => 'teal', default => 'slate' }">{{ match ($community['society']->kind()) { 'zone' => __('Zone'), 'outstation' => __('Outstation'), default => __('Society') } }}</flux:badge>
                             @if ($community['office'])
                                 <flux:badge size="sm" color="lime">{{ $community['office'] }}</flux:badge>
                             @endif

@@ -99,7 +99,7 @@ class SocietyService
 
         $society = $society instanceof Society ? $society : Society::query()->find($society);
 
-        return $society !== null && kGate($society->isZone() ? 'societies.zones' : 'societies.societies-list', $level, $user);
+        return $society !== null && kGate($society->parishGate(), $level, $user);
     }
 
     /**
@@ -142,18 +142,22 @@ class SocietyService
      */
     public function appointableRoles(User $user, Society|int $society): array
     {
+        $society = $society instanceof Society ? $society : Society::query()->findOrFail($society);
+        $roles = SocietyOfficerEnum::forSociety($society->isOutstation());
+
         if ($this->leads($user, $society)) {
-            return SocietyOfficerEnum::cases();
+            return $roles;
         }
 
         $wasLeader = SocietyOfficer::query()
             ->past()
-            ->where('society_id', $society instanceof Society ? $society->id : $society)
+            ->where('society_id', $society->id)
             ->where('user_id', $user->id)
-            ->whereIn('officer_role', [SocietyOfficerEnum::PRESIDENT, SocietyOfficerEnum::SECRETARY])
+            ->whereIn('officer_role', SocietyOfficerEnum::carriers())
             ->exists();
 
-        return $wasLeader ? [SocietyOfficerEnum::PRESIDENT, SocietyOfficerEnum::SECRETARY] : [];
+        // A former leader hands over the leading offices only.
+        return $wasLeader ? array_values(array_filter($roles, fn (SocietyOfficerEnum $role) => $role->carriesSociety())) : [];
     }
 
     public function canAppoint(User $user, Society|int $society, ?SocietyOfficerEnum $role = null): bool
@@ -180,7 +184,7 @@ class SocietyService
 
     /**
      * Whether the account may decide which other officers manage the roster:
-     * the current president, or an administrator.
+     * the current president (an outstation's catechist too), or an administrator.
      */
     public function canDelegate(User $user, Society|int $society): bool
     {
@@ -188,7 +192,7 @@ class SocietyService
             return true;
         }
 
-        return (bool) $this->currentOffice($user, $society)?->officer_role->isPresident();
+        return (bool) $this->currentOffice($user, $society)?->officer_role->isHead();
     }
 
     // ||||||||||||||||||||||||||||||||||||||||||||||||
@@ -416,7 +420,12 @@ class SocietyService
             ->get();
 
         return $memberships
-            ->sortBy(fn (SocietyMember $membership) => ($membership->society->isZone() ? '0' : '1').mb_strtolower($membership->society->name))
+            // The zone first, then the outstation, then the societies by name.
+            ->sortBy(fn (SocietyMember $membership) => match ($membership->society->kind()) {
+                'zone' => '0',
+                'outstation' => '1',
+                default => '2',
+            }.mb_strtolower($membership->society->name))
             ->map(function (SocietyMember $membership) use ($user) {
                 $society = $membership->society;
                 $officers = $society->officers->sortBy(fn (SocietyOfficer $office) => $office->officer_role->rank());
@@ -424,7 +433,7 @@ class SocietyService
 
                 return [
                     'society' => $society,
-                    'url' => route($society->isZone() ? 'zones.show' : 'societies.show', $society->slug),
+                    'url' => $society->publicUrl(),
                     'standing' => $membership->membership_status->label(),
                     'office' => $own?->officer_role->label(),
                     'officer' => $own !== null,
@@ -482,6 +491,10 @@ class SocietyService
         ]);
         $member->added_by ??= $by->id;
         $member->save();
+
+        if ($society->isOutstation()) {
+            app(OutstationService::class)->leaveOtherOutstations($person, $society);
+        }
 
         if (! $quiet) {
             $this->log(ActivityActionEnum::CREATE, "{$person->name} added to {$society->name}", $member);
@@ -566,6 +579,8 @@ class SocietyService
             'image' => ['nullable', 'string', 'max:500'],
             'flow_order' => ['required', 'integer', 'min:0'],
             'status' => ['boolean'],
+            // Where it meets: null is the parish church.
+            'outstation_id' => ['nullable', 'integer', Rule::exists('outstations', 'id')],
         ];
     }
 

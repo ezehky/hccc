@@ -234,7 +234,7 @@ new class extends Component
                 <div class="flex flex-wrap gap-2">
                     @forelse ($this->foundMasses as $mass)
                         <flux:button size="sm" type="button" icon="plus" wire:key="found-{{ $mass->id }}" wire:click="addOccurrence({{ $mass->id }})">
-                            {{ $mode === 'single' ? $mass->timeLabel() : $mass->mass_date->format('D j M').' · '.$mass->timeLabel() }}
+                            {{ $mode === 'single' ? $mass->timeAndPlace() : $mass->mass_date->format('D j M').' · '.$mass->timeAndPlace() }}
                         </flux:button>
                     @empty
                         <span class="text-sm text-slate-500">

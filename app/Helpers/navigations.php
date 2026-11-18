@@ -3,6 +3,7 @@
 use App\Enums\CategoryGroupEnum;
 use App\Services\AccountDataExportService;
 use App\Services\DirectoryService;
+use App\Services\OutstationService;
 use App\Services\SocietyService;
 use App\Services\ZoneService;
 
@@ -22,10 +23,12 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
     static $construct = null;
 
     if ($construct === null) {
-        // The offices behind My zone and My society, asked once rather than per item.
+        // The offices behind My zone, My outstation and My society, asked once
+        // rather than per item.
         $offices = auth()->check() ? app(SocietyService::class)->societiesFor(auth()->user()) : collect();
-        $officeZone = $offices->first(fn ($society) => $society->isZone());
-        $officeSociety = $offices->first(fn ($society) => ! $society->isZone());
+        $officeZone = $offices->first(fn ($society) => $society->kind() === 'zone');
+        $officeOutstation = $offices->first(fn ($society) => $society->kind() === 'outstation');
+        $officeSociety = $offices->first(fn ($society) => $society->kind() === 'society');
     }
 
     $construct ??= [
@@ -195,6 +198,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'Clergy',
                         'link' => route('admin.parish.clergy'),
                     ],
+                    'outstations' => [
+                        'label' => 'Outstations',
+                        'link' => route('admin.parish.outstations'),
+                    ],
                     'history' => [
                         'label' => 'History',
                         'link' => route('admin.parish.history'),
@@ -232,6 +239,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     'zones' => [
                         'label' => 'Zones',
                         'link' => route('admin.parish.zones'),
+                    ],
+                    'registrations' => [
+                        'label' => 'Registrations',
+                        'link' => route('admin.parish.registrations'),
                     ],
                 ],
                 'icon' => 'user-group',
@@ -382,6 +393,12 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                 'icon' => 'map-pin',
                 'check' => $officeZone !== null,
             ],
+            'outstation' => [
+                'label' => 'My outstation',
+                'link' => $officeOutstation ? route('user.society', ['society' => $officeOutstation->id]) : null,
+                'icon' => 'building-library',
+                'check' => $officeOutstation !== null,
+            ],
             'society' => [
                 'label' => 'My society',
                 'link' => $officeSociety ? route('user.society', ['society' => $officeSociety->id]) : null,
@@ -436,6 +453,8 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     'about' => ['label' => 'The Parish', 'link' => route('about')],
                     'history' => ['label' => 'Parish history', 'link' => route('about.history')],
                     'clergy' => ['label' => 'Clergy', 'link' => route('about.clergy')],
+                    'outstations' => ['label' => 'Outstations', 'link' => route('outstations'), 'check' => app(OutstationService::class)->hasPublished()],
+                    'register' => ['label' => 'Register with the parish', 'link' => route('parish-register')],
                     'societies' => ['label' => 'Societies', 'link' => route('societies')],
                     'zones' => ['label' => 'Zones', 'link' => route('zones'), 'check' => app(ZoneService::class)->hasPublicZones()],
                     'find-me' => ['label' => 'Find a parishioner', 'link' => route('find-me'), 'check' => app(DirectoryService::class)->isEnabled()],

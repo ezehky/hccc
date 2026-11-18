@@ -37,7 +37,7 @@ new class extends Component
     #[Computed]
     public function societies(): Collection
     {
-        return Society::query()->societiesOnly()->withCount(['members as roll_count' => fn ($query) => $query->onRoll(), 'officers as officer_count' => fn ($query) => $query->current()])->inFlowOrder()->orderBy('name')->get();
+        return Society::query()->societiesOnly()->with('outstation:id,name')->withCount(['members as roll_count' => fn ($query) => $query->onRoll(), 'officers as officer_count' => fn ($query) => $query->current()])->inFlowOrder()->orderBy('name')->get();
     }
 
     protected function editorModel(): string
@@ -138,7 +138,7 @@ new class extends Component
                                 @endif
                                 <div>
                                     <span class="font-medium">{{ $society->name }}</span>
-                                    <span class="block text-xs text-slate-500">{{ $society->society_group->label() }}</span>
+                                    <span class="block text-xs text-slate-500">{{ $society->society_group->label() }}@if ($society->outstation) · {{ $society->outstation->name }}@endif</span>
                                 </div>
                             </div>
                         </flux:table.cell>

@@ -9,6 +9,7 @@ use Database\Seeders\Demo\DemoEventSeeder;
 use Database\Seeders\Demo\DemoHarvestSeeder;
 use Database\Seeders\Demo\DemoMemberSeeder;
 use Database\Seeders\Demo\DemoNewsSeeder;
+use Database\Seeders\Demo\DemoOutstationSeeder;
 use Database\Seeders\Demo\DemoParishSeeder;
 use Illuminate\Database\Seeder;
 
@@ -50,6 +51,7 @@ class DemoSeeder extends Seeder
             ZoneSeeder::class,
             SocietySeeder::class,
             DemoMemberSeeder::class,
+            DemoOutstationSeeder::class,
             DemoClergySeeder::class,
             DemoParishSeeder::class,
             DemoHarvestSeeder::class,

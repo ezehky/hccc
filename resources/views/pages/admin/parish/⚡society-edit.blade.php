@@ -2,10 +2,13 @@
 
 use App\Enums\SocietyGroupEnum;
 use App\Models\Society;
+use App\Services\OutstationService;
 use App\Services\SocietyService;
 use App\Services\ZoneService;
 use App\Traits\WithRecordEditor;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 /**
@@ -25,6 +28,10 @@ new class extends Component
 
     public function mount(): void
     {
+        // An outstation's community is edited as the outstation, which keeps
+        // its name and status in step.
+        abort_if((bool) $this->society?->isOutstation(), 404);
+
         $isZone = (bool) $this->society?->isZone();
 
         $this->loadEditor($isZone ? 'societies.zones' : 'societies.societies-list', $this->society);
@@ -35,6 +42,21 @@ new class extends Component
     public function isZone(): bool
     {
         return (bool) $this->society?->isZone();
+    }
+
+    /**
+     * Empty for a parish with no outstations, and then no church picker shows.
+     */
+    #[Computed]
+    public function outstations(): Collection
+    {
+        return app(OutstationService::class)->all();
+    }
+
+    #[Computed]
+    public function parishChurch(): string
+    {
+        return app(OutstationService::class)->parishChurchLabel();
     }
 
     protected function editorModel(): string
@@ -57,6 +79,7 @@ new class extends Component
         return [
             'name' => '', 'society_group' => SocietyGroupEnum::SOCIETY->value, 'summary' => '', 'description' => '',
             'meeting_schedule' => '', 'public_contact' => '', 'image' => null, 'flow_order' => 0, 'status' => true,
+            'outstation_id' => null,
         ];
     }
 
@@ -68,6 +91,11 @@ new class extends Component
     protected function editorBeforeSave(Model $record, bool $creating): void
     {
         $service = app(SocietyService::class);
+
+        // A zone belongs to the parish as a whole.
+        if ($record instanceof Society && $record->isZone()) {
+            $record->outstation_id = null;
+        }
 
         $record->slug = $service->slugFor($record);
         $record->description = $service->descriptionHtml($record->description);
@@ -110,6 +138,14 @@ new class extends Component
                         @endforeach
                     </flux:select>
                 </div>
+                @if ($this->outstations->isNotEmpty())
+                    <flux:select wire:model="form.outstation_id" :label="__('Church')" :description:trailing="__('Where this society meets. Choose the outstation for a branch that meets there.')">
+                        <flux:select.option value="">{{ $this->parishChurch }}</flux:select.option>
+                        @foreach ($this->outstations as $outstation)
+                            <flux:select.option :value="$outstation->id">{{ $outstation->name }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                @endif
             @endif
             <flux:input wire:model="form.summary" :label="__('Summary')" :placeholder="__('e.g. Women of the parish in prayer and service')" :description="__('One line, shown on the directory card.')" />
             <x-form.rich-text wire:model="form.description" name="form.description" :label="__('Approved description')" :placeholder="__('e.g. Who the society is, what it does and when it was founded')" />

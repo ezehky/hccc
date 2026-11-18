@@ -41,6 +41,11 @@ class SocietyController extends Controller
             return redirect()->route('zones.show', $society, 301);
         }
 
+        // An outstation's community is read about on the outstation's own page.
+        if ($society->isOutstation()) {
+            return $society->outstation ? redirect()->route('outstations.show', $society->outstation, 301) : abort(404);
+        }
+
         return $this->page($society);
     }
 

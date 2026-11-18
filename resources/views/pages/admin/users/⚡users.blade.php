@@ -7,6 +7,7 @@ use App\Models\Society;
 use App\Models\User;
 use App\Models\Zone;
 use App\Services\ImpersonationService;
+use App\Services\OutstationService;
 use App\Traits\WithDataTable;
 use App\Traits\WithUserRoleManager;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,6 +33,10 @@ new class extends Component
 
     #[Url]
     public string $zone = '';
+
+    /** "parish", an outstation's id, or "" for every church. */
+    #[Url]
+    public string $church = '';
 
     #[Url]
     public string $vocation = '';
@@ -94,7 +99,8 @@ new class extends Component
             // On the society's roll now - a member who left or moved on is not counted.
             ->when($this->society !== '', fn (Builder $inner) => $inner->whereHas('memberships', fn (Builder $membership) => $membership->where('society_id', $this->society)->onRoll()))
             ->when($this->zone !== '', fn (Builder $inner) => $inner->where('zone_id', $this->zone))
-            ->when($this->vocation !== '', fn (Builder $inner) => $inner->where('vocation', $this->vocation));
+            ->when($this->vocation !== '', fn (Builder $inner) => $inner->where('vocation', $this->vocation))
+            ->when($this->church !== '', fn (Builder $inner) => app(OutstationService::class)->whereChurch($inner, $this->church));
 
         return $this->applyDateRange($query);
     }
@@ -114,6 +120,7 @@ new class extends Component
             'accountStatus' => $this->filterMaker('Status', StatusUser::forSelect()),
             'society' => $this->filterMaker('Society', $this->societyOptions),
             'zone' => $this->filterMaker('Zone', $this->zoneOptions),
+            'church' => $this->filterMaker('Church', $this->churchOptions),
             'vocation' => $this->filterMaker('Vocation', VocationEnum::forSelect()),
         ];
     }
@@ -155,7 +162,7 @@ new class extends Component
 
     public function updated(string $property): void
     {
-        if (\in_array($property, ['society', 'zone', 'vocation'], true)) {
+        if (\in_array($property, ['society', 'zone', 'vocation', 'church'], true)) {
             $this->clearSelection();
             $this->resetPage();
         }
@@ -177,6 +184,17 @@ new class extends Component
     public function zoneOptions(): array
     {
         return Zone::query()->inFlowOrder()->get()->mapWithKeys(fn (Zone $zone) => [$zone->id => $zone->label()])->all();
+    }
+
+    /**
+     * Empty while the parish has no outstations, and then no church filter shows.
+     *
+     * @return array<string, string>
+     */
+    #[Computed]
+    public function churchOptions(): array
+    {
+        return app(OutstationService::class)->churchOptions();
     }
 
     #[Computed]
@@ -296,6 +314,14 @@ new class extends Component
                         <option value="{{ $id }}">{{ $name }}</option>
                     @endforeach
                 </flux:select>
+                @if ($this->churchOptions)
+                    <flux:select wire:model.live="church" :label="__('Church')" class="sm:w-48">
+                        <option value="">{{ __('Every church') }}</option>
+                        @foreach ($this->churchOptions as $id => $name)
+                            <option value="{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </flux:select>
+                @endif
                 <flux:select wire:model.live="vocation" :label="__('Vocation')" class="sm:w-44">
                     <option value="">{{ __('All vocations') }}</option>
                     @foreach (VocationEnum::forSelect() as $value => $label)

@@ -7,6 +7,7 @@ use App\Models\MassOccurrence;
 use App\Models\MassRule;
 use App\Services\ActivityLogService;
 use App\Services\MassScheduleService;
+use App\Services\OutstationService;
 use App\Traits\WithGateProps;
 use Flux\Flux;
 use Illuminate\Support\Collection;
@@ -38,7 +39,13 @@ new class extends Component
 
     public bool $rule_status = true;
 
+    /** "" is the parish church, else an outstation's id. */
+    public string $rule_outstation = '';
+
     // Override form
+    /** "all", "" for the parish church, or an outstation's id. */
+    public string $override_church = 'all';
+
     public string $scope = 'date';
 
     public string $override_date = '';
@@ -67,6 +74,8 @@ new class extends Component
 
     public string $special_title = '';
 
+    public string $special_outstation = '';
+
     public function mount(): void
     {
         kSetSiteTitle('mass', 'schedule');
@@ -80,7 +89,22 @@ new class extends Component
     #[Computed]
     public function recurring(): Collection
     {
-        return MassRule::query()->inWeekOrder()->get()->groupBy('weekday');
+        return MassRule::query()->with('outstation')->inWeekOrder()->get()->groupBy('weekday');
+    }
+
+    /**
+     * Empty for a parish with no outstations, and then no church picker shows.
+     */
+    #[Computed]
+    public function outstations(): Collection
+    {
+        return app(OutstationService::class)->all();
+    }
+
+    #[Computed]
+    public function parishChurch(): string
+    {
+        return app(OutstationService::class)->parishChurchLabel();
     }
 
     #[Computed]
@@ -92,6 +116,7 @@ new class extends Component
             $this->scope === 'range' ? $this->override_until : null,
             array_map('intval', $this->override_weekdays),
             $this->override_time ?: null,
+            $this->override_church === 'all' ? null : $this->override_church,
         );
     }
 
@@ -116,7 +141,7 @@ new class extends Component
     {
         $this->checkGate(GateAccessEnum::CREATE);
 
-        $this->reset('ruleId', 'rule_capacity');
+        $this->reset('ruleId', 'rule_capacity', 'rule_outstation');
         $this->rule_status = true;
         Flux::modal('ruleModal')->show();
     }
@@ -131,6 +156,7 @@ new class extends Component
         $this->rule_time = $rule->start_time;
         $this->rule_capacity = $rule->capacity;
         $this->rule_status = $rule->status->isActive();
+        $this->rule_outstation = (string) ($rule->outstation_id ?? '');
 
         Flux::modal('ruleModal')->show();
     }
@@ -139,18 +165,31 @@ new class extends Component
     {
         $this->checkGate($this->ruleId ? GateAccessEnum::MODIFY : GateAccessEnum::CREATE);
 
+        $outstationId = app(OutstationService::class)->idFrom($this->rule_outstation);
+
+        // One Mass per day and time in each church. Checked here for the parish
+        // church too, where the unique index cannot see the clash.
         $this->validate([
+            'rule_outstation' => ['nullable', Rule::exists('outstations', 'id')],
             'rule_weekday' => ['required', 'integer', 'between:0,6'],
-            'rule_time' => ['required', 'date_format:H:i', Rule::unique(MassRule::class, 'start_time')->where('weekday', $this->rule_weekday)->ignore($this->ruleId)],
+            'rule_time' => ['required', 'date_format:H:i', Rule::unique(MassRule::class, 'start_time')->where('weekday', $this->rule_weekday)->where('outstation_id', $outstationId)->ignore($this->ruleId)],
             'rule_capacity' => ['nullable', 'integer', 'min:1'],
-        ], [], ['rule_time' => 'time']);
+        ], [], ['rule_time' => 'time', 'rule_outstation' => 'church']);
 
         $rule = $this->ruleId ? MassRule::query()->findOrFail($this->ruleId) : new MassRule;
+        $rule->outstation_id = $outstationId;
         $rule->weekday = $this->rule_weekday;
         $rule->start_time = $this->rule_time;
         $rule->capacity = $this->rule_capacity;
         $rule->status = StatusDefault::from((int) $this->rule_status);
+        $moved = $rule->exists && $rule->isDirty('outstation_id');
         $rule->save();
+
+        // A rule moved to another church takes its future dates, and their
+        // intentions, along with it.
+        if ($moved) {
+            app(MassScheduleService::class)->relocateFutureOccurrences($rule);
+        }
 
         app(ActivityLogService::class)->logActivity(ActivityActionEnum::MASS_SCHEDULE_CHANGE, 'recurring rule '.$rule->label().($rule->status->isActive() ? '' : ' (off)'), model: $rule);
 
@@ -219,11 +258,17 @@ new class extends Component
             'special_date' => ['required', 'date', 'after_or_equal:today'],
             'special_time' => ['required', 'date_format:H:i'],
             'special_title' => ['nullable', 'string', 'max:120'],
-        ], [], ['special_date' => 'date', 'special_time' => 'time']);
+            'special_outstation' => ['nullable', Rule::exists('outstations', 'id')],
+        ], [], ['special_date' => 'date', 'special_time' => 'time', 'special_outstation' => 'church']);
 
-        app(MassScheduleService::class)->addSpecial($this->special_date, $this->special_time, $this->special_title ?: null);
+        app(MassScheduleService::class)->addSpecial(
+            $this->special_date,
+            $this->special_time,
+            $this->special_title ?: null,
+            outstationId: app(OutstationService::class)->idFrom($this->special_outstation),
+        );
 
-        $this->reset('special_time', 'special_title');
+        $this->reset('special_time', 'special_title', 'special_outstation');
         unset($this->exceptions);
 
         return $this->respondSuccess(__('Additional Mass added.'));
@@ -249,6 +294,7 @@ new class extends Component
             'override_from' => [Rule::requiredIf($this->scope === 'range'), 'nullable', 'date'],
             'override_until' => [Rule::requiredIf($this->scope === 'range'), 'nullable', 'date', 'after_or_equal:override_from'],
             'override_time' => ['nullable', 'date_format:H:i'],
+            'override_church' => ['required', 'string'],
             'action' => ['required', Rule::in(['move', 'cancel'])],
             'new_time' => [Rule::requiredIf($this->action === 'move'), 'nullable', 'date_format:H:i'],
             'reason' => [Rule::requiredIf($this->action === 'cancel'), 'nullable', 'string', 'max:200'],
@@ -291,6 +337,16 @@ new class extends Component
                     </flux:checkbox.group>
                 @endif
 
+                @if ($this->outstations->isNotEmpty())
+                    <flux:select wire:model.live="override_church" :label="__('Church')" class="max-w-xs">
+                        <flux:select.option value="all">{{ __('Every church') }}</flux:select.option>
+                        <flux:select.option value="">{{ $this->parishChurch }}</flux:select.option>
+                        @foreach ($this->outstations as $outstation)
+                            <flux:select.option :value="(string) $outstation->id">{{ $outstation->name }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                @endif
+
                 <div class="grid gap-4 sm:grid-cols-3">
                     <flux:input type="time" wire:model.live="override_time" :label="__('Only the Mass at (optional)')" />
                     <flux:select wire:model.live="action" :label="__('Change')">
@@ -319,7 +375,7 @@ new class extends Component
                     <ul class="mt-2 max-h-56 space-y-1 overflow-y-auto text-sm">
                         @foreach ($this->targets as $occurrence)
                             <li class="flex justify-between gap-3">
-                                <span>{{ $occurrence->mass_date->format('D j M') }} · {{ $occurrence->timeLabel() }} @if ($action === 'move' && $new_time) → {{ kParishTime($new_time) }} @endif</span>
+                                <span>{{ $occurrence->mass_date->format('D j M') }} · {{ $occurrence->timeAndPlace() }} @if ($action === 'move' && $new_time) → {{ kParishTime($new_time) }} @endif</span>
                                 <span class="text-slate-600">{{ trans_choice(':count intention|:count intentions', $occurrence->active_items_count) }}</span>
                             </li>
                         @endforeach
@@ -343,7 +399,7 @@ new class extends Component
                         <dt class="font-medium">{{ kWeekdayName($weekday) }}</dt>
                         <dd class="flex flex-wrap justify-end gap-1">
                             @forelse ($this->recurring[$weekday] ?? [] as $rule)
-                                <button type="button" wire:click="editRule({{ $rule->id }})" @class(['rounded-md px-2 py-0.5 tabular-nums', 'bg-slate-100 dark:bg-white/10' => $rule->status->isActive(), 'bg-red-50 text-red-700 line-through' => ! $rule->status->isActive()])>{{ kParishTime($rule->start_time) }}</button>
+                                <button type="button" wire:click="editRule({{ $rule->id }})" @class(['rounded-md px-2 py-0.5 tabular-nums', 'bg-slate-100 dark:bg-white/10' => $rule->status->isActive() && ! $rule->outstation, 'bg-lime-50 text-lime-800 dark:bg-lime-500/10 dark:text-lime-200' => $rule->status->isActive() && $rule->outstation, 'bg-red-50 text-red-700 line-through' => ! $rule->status->isActive()]) @if ($rule->outstation) title="{{ $rule->outstation->name }}" @endif>{{ kParishTime($rule->start_time) }}@if ($rule->outstation) <span class="text-xs">· {{ str($rule->outstation->name)->limit(14) }}</span>@endif</button>
                             @empty
                                 <span class="text-slate-400">—</span>
                             @endforelse
@@ -360,9 +416,9 @@ new class extends Component
             @forelse ($this->exceptions as $exception)
                 <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-white/10">
                     <span>{{ $exception->mass_date->format('D j M Y') }} ·
-                        @if ($exception->status->isCancelled()) {{ $exception->timeLabel() }} <flux:badge size="sm" color="red">{{ __('Cancelled') }}</flux:badge>
-                        @elseif ($exception->is_special) {{ $exception->timeLabel() }} <flux:badge size="sm" color="blue">{{ $exception->title ?: __('Additional') }}</flux:badge>
-                        @else {{ kParishTime($exception->original_time) }} → {{ $exception->timeLabel() }}
+                        @if ($exception->status->isCancelled()) {{ $exception->timeAndPlace() }} <flux:badge size="sm" color="red">{{ __('Cancelled') }}</flux:badge>
+                        @elseif ($exception->is_special) {{ $exception->timeAndPlace() }} <flux:badge size="sm" color="blue">{{ $exception->title ?: __('Additional') }}</flux:badge>
+                        @else {{ kParishTime($exception->original_time) }} → {{ $exception->timeAndPlace() }}
                         @endif
                     </span>
                     @if ($exception->is_special)
@@ -384,6 +440,14 @@ new class extends Component
                     <flux:input type="time" wire:model="special_time" :label="__('Time')" />
                 </div>
                 <flux:input wire:model="special_title" :label="__('Title')" :placeholder="__('e.g. Feast of the Holy Cross, funeral Mass')" />
+                @if ($this->outstations->isNotEmpty())
+                    <flux:select wire:model="special_outstation" :label="__('Church')">
+                        <flux:select.option value="">{{ $this->parishChurch }}</flux:select.option>
+                        @foreach ($this->outstations as $outstation)
+                            <flux:select.option :value="(string) $outstation->id">{{ $outstation->name }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                @endif
                 <x-dashboard.gate.button :gate="$pageGate" :level="$gateCreate" type="submit" icon="plus">{{ __('Add Mass') }}</x-dashboard.gate.button>
             </form>
         </flux:card>
@@ -393,6 +457,14 @@ new class extends Component
         <form wire:submit="saveRule" class="space-y-4">
             <flux:heading size="lg">{{ $ruleId ? __('Edit recurring Mass') : __('Add recurring Mass') }}</flux:heading>
             <flux:callout icon="information-circle" class="text-sm">{{ __('This changes the usual week. To change one date, use “Change a date” instead.') }}</flux:callout>
+            @if ($this->outstations->isNotEmpty())
+                <flux:select wire:model="rule_outstation" :label="__('Church')">
+                    <flux:select.option value="">{{ $this->parishChurch }}</flux:select.option>
+                    @foreach ($this->outstations as $outstation)
+                        <flux:select.option :value="(string) $outstation->id">{{ $outstation->name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            @endif
             <div class="grid gap-4 sm:grid-cols-2">
                 <flux:select wire:model="rule_weekday" :label="__('Day')">
                     @foreach ([1, 2, 3, 4, 5, 6, 0] as $weekday)<flux:select.option :value="$weekday">{{ kWeekdayName($weekday) }}</flux:select.option>@endforeach

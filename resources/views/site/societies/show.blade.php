@@ -1,7 +1,7 @@
 <x-layouts.site>
 <div>
     <x-parish.page-intro
-        :eyebrow="$society->isZone() ? ($society->zone?->display_name ? $society->zone->name : __('Zone')) : $society->society_group->label()"
+        :eyebrow="$society->isZone() ? ($society->zone?->display_name ? $society->zone->name : __('Zone')) : $society->society_group->label().($society->outstation ? ' · '.$society->outstation->name : '')"
         :title="$society->name"
         :crumbs="$society->isZone() ? [__('Zones') => route('zones')] : [__('Societies') => route('societies')]"
     >

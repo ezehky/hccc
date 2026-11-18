@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -38,10 +39,18 @@ class MassRule extends Model
 
     public function label(): string
     {
-        return $this->weekdayName().' '.kParishTime($this->start_time);
+        return $this->weekdayName().' '.kParishTime($this->start_time).($this->outstation ? ' at '.$this->outstation->name : '');
     }
 
     // Relationships
+
+    /**
+     * Null is the parish church.
+     */
+    public function outstation(): BelongsTo
+    {
+        return $this->belongsTo(Outstation::class);
+    }
 
     public function occurrences(): HasMany
     {
@@ -54,6 +63,15 @@ class MassRule extends Model
     protected function active(Builder $query): void
     {
         $query->where('status', StatusDefault::ACTIVE);
+    }
+
+    /**
+     * One church's rules. Null is the parish church.
+     */
+    #[Scope]
+    protected function atChurch(Builder $query, ?int $outstationId): void
+    {
+        $query->where('outstation_id', $outstationId);
     }
 
     #[Scope]

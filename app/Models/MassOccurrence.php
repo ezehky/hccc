@@ -22,6 +22,13 @@ class MassOccurrence extends Model
 {
     use WithDynamicModelFormatting;
 
+    /**
+     * Loaded with every occurrence: the place is printed beside nearly every
+     * Mass time on the site, and listing screens would otherwise ask once per
+     * row. A parish church Mass has no outstation and costs nothing.
+     */
+    protected $with = ['outstation'];
+
     protected function casts(): array
     {
         return [
@@ -49,12 +56,30 @@ class MassOccurrence extends Model
         return kParishTime($this->start_time);
     }
 
+    /**
+     * The time with the place, for anywhere a Mass is chosen or booked: "8:00 AM ·
+     * St Joseph's". The parish church's Masses read as the time alone, so a
+     * parish without outstations sees no change.
+     */
+    public function timeAndPlace(): string
+    {
+        return $this->timeLabel().($this->outstation ? ' · '.$this->outstation->name : '');
+    }
+
     public function label(): string
     {
-        return $this->mass_date->format('D j M Y').', '.$this->timeLabel();
+        return $this->mass_date->format('D j M Y').', '.$this->timeAndPlace();
     }
 
     // Relationships
+
+    /**
+     * Null is the parish church.
+     */
+    public function outstation(): BelongsTo
+    {
+        return $this->belongsTo(Outstation::class);
+    }
 
     public function rule(): BelongsTo
     {

@@ -56,12 +56,12 @@ class SocietyOfficer extends Model
     }
 
     /**
-     * The society's bank accounts. Carried by the president; granted to
-     * anybody else by the president.
+     * The society's bank accounts. Carried by the head - the president, or an
+     * outstation's catechist; granted to anybody else by the head.
      */
     public function managesAccounts(): bool
     {
-        return $this->officer_role->isPresident() || $this->can_manage_accounts;
+        return $this->officer_role->isHead() || $this->can_manage_accounts;
     }
 
     public function termLabel(): string

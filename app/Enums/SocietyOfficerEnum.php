@@ -10,11 +10,15 @@ use App\Traits\WithEnumHelpers;
  *
  * The president and the secretary carry the society: either of them, current
  * or past, can hand the offices over at a change of executive (see
- * SocietyService::canAppoint()), and both always see the roster.
+ * SocietyService::canAppoint()), and both always see the roster. At an
+ * outstation the catechist carries it as well, and is listed first.
  */
 enum SocietyOfficerEnum: string
 {
     use WithEnumHelpers;
+
+    /** Only in an outstation's executive - see forSociety(). */
+    case CATECHIST = 'catechist';
 
     case PRESIDENT = 'president';
 
@@ -52,6 +56,39 @@ enum SocietyOfficerEnum: string
         return $lowercase ? strtolower($label) : $label;
     }
 
+    /**
+     * The offices a society's executive can be given. The catechist's office is
+     * an outstation's alone.
+     *
+     * @return array<int, self>
+     */
+    public static function forSociety(bool $outstation): array
+    {
+        return $outstation ? self::cases() : array_values(array_filter(self::cases(), fn (self $case) => $case !== self::CATECHIST));
+    }
+
+    /**
+     * @return array<int, self>
+     */
+    public static function carriers(): array
+    {
+        return [self::CATECHIST, self::PRESIDENT, self::SECRETARY];
+    }
+
+    public function isCatechist(): bool
+    {
+        return $this === self::CATECHIST;
+    }
+
+    /**
+     * The head of the body: its president, or an outstation's catechist. The
+     * head keeps the bank accounts and says who else may.
+     */
+    public function isHead(): bool
+    {
+        return $this === self::PRESIDENT || $this === self::CATECHIST;
+    }
+
     public function isPresident(): bool
     {
         return $this === self::PRESIDENT;
@@ -63,12 +100,12 @@ enum SocietyOfficerEnum: string
     }
 
     /**
-     * The two offices that may appoint the next executive, and that see the
-     * roster without being granted it.
+     * The offices that may appoint the next executive, and that see the roster
+     * without being granted it.
      */
     public function carriesSociety(): bool
     {
-        return \in_array($this, [self::PRESIDENT, self::SECRETARY], true);
+        return \in_array($this, self::carriers(), true);
     }
 
     /**
@@ -79,7 +116,7 @@ enum SocietyOfficerEnum: string
      */
     public function keepsAccounts(): bool
     {
-        return \in_array($this, [self::PRESIDENT, self::FINANCIAL_SECRETARY, self::TREASURER], true);
+        return \in_array($this, [self::CATECHIST, self::PRESIDENT, self::FINANCIAL_SECRETARY, self::TREASURER], true);
     }
 
     /**

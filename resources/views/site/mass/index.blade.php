@@ -14,7 +14,7 @@
                 <p class="text-sm text-slate-500">{{ kParishNow()->format('l, j F') }}</p>
                 @forelse ($today as $mass)
                     <p @class(['mt-3 flex items-center justify-between rounded-lg px-3 py-2', 'bg-red-50 text-red-800 dark:bg-red-500/10 dark:text-red-200' => $mass->status->isCancelled(), 'bg-slate-50 dark:bg-white/5' => ! $mass->status->isCancelled()])>
-                        <span class="font-semibold tabular-nums">{{ $mass->timeLabel() }}</span>
+                        <span class="font-semibold tabular-nums">{{ $mass->timeAndPlace() }}</span>
                         <span class="text-xs">{{ $mass->status->isCancelled() ? __('Cancelled') : ($mass->isMoved() ? __('Moved') : ($mass->title ?? '')) }}</span>
                     </p>
                 @empty
@@ -46,11 +46,11 @@
                             <span class="font-medium text-ink dark:text-white">{{ $exception->mass_date->format('l j F') }}</span>
                             <span class="text-slate-700 dark:text-slate-200">
                                 @if ($exception->status->isCancelled())
-                                    {{ kParishTime($exception->start_time) }} — {{ __('cancelled') }}
+                                    {{ $exception->timeAndPlace() }} — {{ __('cancelled') }}
                                 @elseif ($exception->is_special)
-                                    {{ $exception->timeLabel() }} — {{ $exception->title ?: __('Additional Mass') }}
+                                    {{ $exception->timeAndPlace() }} — {{ $exception->title ?: __('Additional Mass') }}
                                 @else
-                                    {{ kParishTime($exception->original_time) }} → {{ $exception->timeLabel() }}
+                                    {{ kParishTime($exception->original_time) }} → {{ $exception->timeAndPlace() }}
                                 @endif
                                 @if ($exception->note)
                                     <span class="text-slate-500">· {{ $exception->note }}</span>

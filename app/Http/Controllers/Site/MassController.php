@@ -54,7 +54,7 @@ class MassController extends Controller
             'previous' => $current->subDay()->toDateString(),
             'next' => $current->addDay()->toDateString(),
             'selected' => $schedule->forDate($date),
-            'week' => $schedule->weeklyTemplate(),
+            'churches' => $schedule->weeklyByChurch(),
             'exceptions' => $schedule->upcomingExceptions(60),
             'catechistHours' => app(AppointmentService::class)->officeHours(OfficeHourGroupEnum::CATECHIST_OFFICE),
             'confessionSchedule' => $schedule->confessionSchedule(),

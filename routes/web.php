@@ -63,6 +63,12 @@ Route::get('/parish/history', [Site\AboutController::class, 'history'])->name('a
 Route::livewire('/parish/clergy', 'pages::site.about.clergy')->name('about.clergy');
 Route::get('/parish/clergy/{clergy}', [Site\AboutController::class, 'clergyMember'])->name('about.clergy.show')->whereNumber('clergy');
 Route::get('/parish/leadership-history', fn () => redirect()->route('about.clergy', [], 301))->name('about.leadership-history');
+// A parish with no outstations published has no Outstations link, and the
+// list is empty rather than missing.
+Route::get('/parish/outstations', [Site\OutstationController::class, 'index'])->name('outstations');
+// Register with the parish: a request the parish approves, not an account.
+Route::livewire('/parish/register', 'pages::site.register-parishioner')->name('parish-register');
+Route::get('/parish/outstations/{outstation:slug}', [Site\OutstationController::class, 'show'])->name('outstations.show');
 
 // Anything shared or bookmarked under the old /about addresses still arrives,
 // query string and all.

@@ -22,7 +22,12 @@
                 <ul class="mt-4 space-y-2">
                     @forelse ($selected as $mass)
                         <li @class(['flex items-center justify-between rounded-xl border px-4 py-3', 'border-red-200 bg-red-50 dark:border-red-500/30 dark:bg-red-500/10' => $mass->status->isCancelled(), 'border-slate-200 dark:border-white/10' => ! $mass->status->isCancelled()])>
-                            <span class="font-heading text-lg font-bold tabular-nums text-ink dark:text-white">{{ $mass->timeLabel() }}</span>
+                            <span class="font-heading text-lg font-bold tabular-nums text-ink dark:text-white">
+                                {{ $mass->timeLabel() }}
+                                @if ($mass->outstation)
+                                    <span class="block font-sans text-sm font-medium text-slate-600 dark:text-slate-300">{{ $mass->outstation->name }}</span>
+                                @endif
+                            </span>
                             <span class="text-right text-sm">
                                 @if ($mass->status->isCancelled())
                                     <span class="font-medium text-red-700 dark:text-red-300">{{ __('Cancelled') }}</span>
@@ -45,19 +50,33 @@
             <section>
                 <h2 class="font-heading text-xl font-bold text-ink dark:text-white">{{ __('Standard weekly schedule') }}</h2>
                 <p class="text-sm text-slate-500">{{ __('The usual pattern. Dated changes are listed separately below.') }}</p>
-                <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900">
-                    <table class="w-full text-sm">
-                        <caption class="sr-only">{{ __('Standard weekly Mass times') }}</caption>
-                        <tbody class="divide-y divide-slate-100 dark:divide-white/5">
-                            @foreach ([1, 2, 3, 4, 5, 6, 0] as $weekday)
-                                <tr>
-                                    <th scope="row" class="px-5 py-3 text-left font-medium text-slate-700 dark:text-slate-200">{{ kWeekdayName($weekday) }}</th>
-                                    <td class="px-5 py-3 text-right text-slate-600 tabular-nums dark:text-slate-300">{{ ($week[$weekday] ?? collect())->map(fn ($rule) => kParishTime($rule->start_time))->implode(' · ') ?: '—' }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                {{-- One table per church. A parish without outstations has one,
+                     and it carries no church heading. --}}
+                @forelse ($churches as $church)
+                    @if ($churches->count() > 1)
+                        <h3 class="mt-6 flex flex-wrap items-baseline justify-between gap-2 font-heading text-lg font-semibold text-ink dark:text-white">
+                            {{ $church['name'] }}
+                            @if ($church['outstation'])
+                                <a href="{{ route('outstations.show', $church['outstation']) }}" class="font-sans text-sm font-medium text-lime-700 hover:underline dark:text-lime-300">{{ __('Directions') }} &rarr;</a>
+                            @endif
+                        </h3>
+                    @endif
+                    <div class="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900">
+                        <table class="w-full text-sm">
+                            <caption class="sr-only">{{ __('Standard weekly Mass times') }} · {{ $church['name'] }}</caption>
+                            <tbody class="divide-y divide-slate-100 dark:divide-white/5">
+                                @foreach ([1, 2, 3, 4, 5, 6, 0] as $weekday)
+                                    <tr>
+                                        <th scope="row" class="px-5 py-3 text-left font-medium text-slate-700 dark:text-slate-200">{{ kWeekdayName($weekday) }}</th>
+                                        <td class="px-5 py-3 text-right text-slate-600 tabular-nums dark:text-slate-300">{{ ($church['week'][$weekday] ?? collect())->map(fn ($rule) => kParishTime($rule->start_time))->implode(' · ') ?: '—' }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @empty
+                    <p class="mt-2 text-sm text-slate-500">{{ __('The weekly schedule has not been published yet.') }}</p>
+                @endforelse
             </section>
 
             <section>
@@ -71,11 +90,11 @@
                                 <span class="font-medium text-ink dark:text-white">{{ $exception->mass_date->format('D j M Y') }}</span>
                                 <span class="text-slate-600 dark:text-slate-300">
                                     @if ($exception->status->isCancelled())
-                                        {{ kParishTime($exception->start_time) }} {{ __('cancelled') }}
+                                        {{ $exception->timeAndPlace() }} {{ __('cancelled') }}
                                     @elseif ($exception->is_special)
-                                        {{ $exception->timeLabel() }} · {{ $exception->title ?: __('Additional Mass') }}
+                                        {{ $exception->timeAndPlace() }} · {{ $exception->title ?: __('Additional Mass') }}
                                     @else
-                                        {{ kParishTime($exception->original_time) }} → {{ $exception->timeLabel() }}
+                                        {{ kParishTime($exception->original_time) }} → {{ $exception->timeAndPlace() }}
                                     @endif
                                 </span>
                             </li>

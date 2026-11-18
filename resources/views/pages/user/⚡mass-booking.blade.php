@@ -192,7 +192,7 @@ new class extends Component
                 <ul class="mt-3 divide-y divide-slate-100 dark:divide-white/5">
                     @foreach ($booking->items->sortBy('occurrence.starts_at') as $item)
                         <li class="flex items-center justify-between gap-3 py-2.5 text-sm">
-                            <span>{{ $item->occurrence->mass_date->format('l j F Y') }}, {{ $item->occurrence->timeLabel() }}</span>
+                            <span>{{ $item->occurrence->mass_date->format('l j F Y') }}, {{ $item->occurrence->timeAndPlace() }}</span>
                             @if ($item->occurrence->status->isCancelled())
                                 <flux:badge size="sm" color="red">{{ __('Mass cancelled') }}</flux:badge>
                             @elseif ($item->occurrence->isMoved())
