@@ -458,6 +458,7 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                     'events' => ['label' => 'Events', 'link' => route('events')],
                     'notices' => ['label' => 'Announcements', 'link' => route('notices')],
                     'activities' => ['label' => 'Activities', 'link' => route('activities')],
+                    'vatican-news' => ['label' => 'Vatican News', 'link' => route('vatican-news')],
                     'calendar' => ['label' => 'Calendar', 'link' => route('calendar')],
                     'banns-and-knighthood' => ['label' => 'Banns & Knighthood', 'link' => route('banns')],
                     'vacancies' => ['label' => 'Vacancies', 'link' => route('vacancies')],

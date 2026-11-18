@@ -12,6 +12,8 @@
     'alt' => null,
     'eyebrow' => null,
     'badge' => null,
+    // True for a card that leaves the site, which opens in a new tab.
+    'external' => false,
 ])
 
 <article {{ $attributes->class('group relative flex flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_rgba(19,41,74,0.06)] transition-shadow duration-200 hover:shadow-[0_8px_28px_rgba(19,41,74,0.12)] dark:border-white/10 dark:bg-navy-900') }}>
@@ -31,7 +33,7 @@
             @if ($href)
                 {{-- Stretched over the whole card, so anywhere on it opens the
                      page while a screen reader still hears one link, named by the title. --}}
-                <a href="{{ $href }}" class="transition-colors after:absolute after:inset-0 after:rounded-xl after:content-[''] group-hover:text-lime-600 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-lime-500">{{ $title }}</a>
+                <a href="{{ $href }}" @if ($external) target="_blank" rel="noopener" @endif class="transition-colors after:absolute after:inset-0 after:rounded-xl after:content-[''] group-hover:text-lime-600 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-lime-500">{{ $title }}</a>
             @else
                 {{ $title }}
             @endif

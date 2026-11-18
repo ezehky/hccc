@@ -137,6 +137,7 @@ Route::get('/activities/{mediaPost:slug}', [Site\MediaPostController::class, 'sh
 Route::redirect('/gallery', '/activities', 301)->name('gallery');
 Route::get('/gallery/{folder}', [Site\GalleryController::class, 'show'])->name('gallery.show');
 Route::get('/videos', fn () => redirect()->route('activities', ['show' => 'videos'], 301))->name('videos');
+Route::get('/vatican-news', [Site\VaticanNewsController::class, 'index'])->name('vatican-news');
 
 Route::get('/contact', [Site\PageController::class, 'contact'])->name('contact');
 Route::get('/faq', [Site\PageController::class, 'faq'])->name('faq');
