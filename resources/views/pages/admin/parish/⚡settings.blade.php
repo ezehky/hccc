@@ -47,18 +47,38 @@ new class extends Component
         // added there after the file was first saved still gets a field.
         $this->parish = $service->group('parish');
 
-        // The homepage photo lives in site-images.hero, as a path on the public
-        // disk. Find the library image it came from so the slot shows it ticked.
-        $heroPath = $service->getConfigs('site-images.hero', raw: true);
+        // The homepage photos are public-disk paths, not image ids. Find the
+        // library images they came from so each slot shows them ticked. A site
+        // saved before the slider has only site-images.hero.
+        $heroPaths = (array) ($this->parish['hero_slides'] ?? []) ?: array_filter([$service->getConfigs('site-images.hero', raw: true)]);
 
-        if ($heroPath && $image = Image::query()->where('file_path', $heroPath)->first()) {
-            $this->setImages('hero', [$image->id]);
+        $this->setImages('hero', $this->imageIdsFor($heroPaths));
+
+        foreach (['today', 'readings'] as $card) {
+            $this->setImages("card_{$card}", $this->imageIdsFor(array_filter([data_get($this->parish, "card_images.{$card}")])));
         }
     }
 
     protected function imageSlots(): array
     {
-        return ['hero' => ['multiple' => false]];
+        return [
+            'hero' => ['multiple' => true, 'max' => 6],
+            'card_today' => ['multiple' => false],
+            'card_readings' => ['multiple' => false],
+        ];
+    }
+
+    /**
+     * Library ids for stored paths, in the stored order.
+     *
+     * @param  array<int, string>  $paths
+     * @return array<int, int>
+     */
+    private function imageIdsFor(array $paths): array
+    {
+        $ids = Image::query()->whereIn('file_path', $paths)->pluck('id', 'file_path');
+
+        return collect($paths)->map(fn ($path) => $ids[$path] ?? null)->filter()->values()->all();
     }
 
     protected function rules(): array
@@ -149,7 +169,12 @@ new class extends Component
         // No usage row backs this, because the configuration is not a model the
         // usage table can point at. The library's delete guard therefore does not
         // protect the hero; a deleted image falls back to the default artwork.
-        data_set($config, 'site-images.hero', $this->slotImage('hero')?->file_path ?? '');
+        $config['parish']['hero_slides'] = $this->slotImages('hero')->pluck('file_path')->all();
+        $config['parish']['card_images'] = [
+            'today' => $this->slotImage('card_today')?->file_path ?? '',
+            'readings' => $this->slotImage('card_readings')?->file_path ?? '',
+        ];
+        data_set($config, 'site-images.hero', $config['parish']['hero_slides'][0] ?? '');
 
         $service->update($config);
 
@@ -230,7 +255,12 @@ new class extends Component
                 <flux:textarea wire:model="parish.hero_quote" :label="__('Homepage photo quote')" :description="__('Shown on the homepage photo when no Gospel is entered for the day. Leave empty to hide it.')" :placeholder="__('e.g. A short prayer or verse')" rows="2" />
             </flux:card>
 
-            <x-form.image-slot name="hero" :label="__('Homepage photo')" :description="__('An approved parish photo from the image library.')" :images="$this->slotImages('hero')" />
+            <x-form.image-slot name="hero" :label="__('Homepage photos')" :description="__('Up to six approved parish photos. They take turns in the order shown.')" :images="$this->slotImages('hero')" />
+
+            <div class="grid gap-6 md:grid-cols-2">
+                <x-form.image-slot name="card_today" :label="__('“Today at the Parish” card photo')" :description="__('Optional.')" :images="$this->slotImages('card_today')" />
+                <x-form.image-slot name="card_readings" :label="__('“Today\'s Readings” card photo')" :description="__('Optional.')" :images="$this->slotImages('card_readings')" />
+            </div>
         </div>
 
         {{-- Worship --}}

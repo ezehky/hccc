@@ -11,6 +11,7 @@ use App\Services\MassScheduleService;
 use App\Services\ParishContentService;
 use App\Services\SiteConfigurationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
 {
@@ -52,7 +53,28 @@ class HomeController extends Controller
         $config['parish']['welcome'] = data_get($config, 'parish.welcome')
             ?: __('A vibrant Catholic community, rooted in Christ, committed to faith, service and a brighter tomorrow.');
 
+        // A photo deleted from the library leaves its path behind, so each one is
+        // checked; with none left the single hero (or its default artwork) stands.
+        $config['heroSlides'] = collect((array) data_get($config, 'parish.hero_slides'))
+            ->map(fn ($path) => $this->publicImage($path))
+            ->filter()
+            ->values()
+            ->whenEmpty(fn ($slides) => $slides->push($config['heroImage']))
+            ->all();
+
+        $config['cardImages'] = [
+            'today' => $this->publicImage(data_get($config, 'parish.card_images.today')),
+            'readings' => $this->publicImage(data_get($config, 'parish.card_images.readings')),
+        ];
+
         return $config;
+    }
+
+    private function publicImage(mixed $path): ?string
+    {
+        return \is_string($path) && $path !== '' && Storage::disk('public')->exists($path)
+            ? kSafeImage($path, useStorage: true)
+            : null;
     }
 
     private function officeHoursToday(): string

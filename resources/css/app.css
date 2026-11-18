@@ -649,3 +649,97 @@
 .iti__dial-code {
     @apply dark:text-slate-300;
 }
+
+/* ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+   ACCESSIBILITY - set from the footer panel, kept in the visitor's
+   browser (localStorage "a11y") and applied to <html> by the inline
+   script in layouts/base before the page paints. Text size is the
+   root font size, so every rem-based utility scales with it. */
+html.a11y-contrast {
+    --color-slate-300: var(--color-slate-500);
+    --color-slate-400: var(--color-slate-600);
+    --color-slate-500: var(--color-slate-700);
+    --color-slate-600: var(--color-slate-800);
+    --color-slate-700: var(--color-slate-900);
+}
+html.a11y-contrast [class*="text-white/"] {
+    color: #fff !important;
+}
+html.a11y-gray {
+    filter: grayscale(1);
+}
+html.a11y-font,
+html.a11y-font :where(body, body *:not(svg, svg *)) {
+    font-family: Verdana, Tahoma, "Segoe UI", sans-serif !important;
+    letter-spacing: 0.01em;
+}
+html.a11y-links a:not([class*="rounded-full"]) {
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+}
+html.a11y-spacing body {
+    line-height: 1.8;
+    word-spacing: 0.12em;
+}
+html.a11y-spacing :where(p, li, dd) {
+    line-height: 1.8 !important;
+}
+html.a11y-still *,
+html.a11y-still *::before,
+html.a11y-still *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+/* ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+   MOTION - only under html.motion-ok, which the same script sets
+   unless the system asks for reduced motion or the visitor turned
+   animations off. Without it every element is simply visible. */
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes kenburns {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.08);
+    }
+}
+@keyframes live-ping {
+    75%,
+    100% {
+        transform: scale(2.2);
+        opacity: 0;
+    }
+}
+.motion-ok .rise {
+    animation: rise 0.9s var(--ease-out-strong) both;
+    animation-delay: var(--delay, 0ms);
+}
+.motion-ok .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+        opacity 0.8s var(--ease-out-strong),
+        transform 0.8s var(--ease-out-strong);
+    transition-delay: var(--delay, 0ms);
+}
+.motion-ok .reveal.is-in {
+    opacity: 1;
+    transform: none;
+}
+.motion-ok .kenburns {
+    animation: kenburns 9s ease-out both;
+}
+.motion-ok .live-ping {
+    animation: live-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}

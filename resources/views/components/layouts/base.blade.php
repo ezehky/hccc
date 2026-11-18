@@ -70,6 +70,26 @@
                     : apply(appearance);
             })();
         </script>
+        {{-- The visitor's accessibility choices (footer panel), applied before
+             the first paint so the page never flashes at the wrong size. Also
+             decides whether entrance animations run at all: motion-ok is set
+             only when neither the system nor the visitor asked for stillness. --}}
+        <script>
+            window.applyA11y = (settings) => {
+                const root = document.documentElement;
+                const a = settings || {};
+
+                root.style.fontSize = a.size && a.size !== 100 ? a.size + '%' : '';
+                ['contrast', 'gray', 'font', 'links', 'spacing', 'still'].forEach((key) => root.classList.toggle('a11y-' + key, !!a[key]));
+                root.classList.toggle('motion-ok', !a.still && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            };
+
+            (() => {
+                let settings = {};
+                try { settings = JSON.parse(localStorage.getItem('a11y') || '{}') || {}; } catch {}
+                window.applyA11y(settings);
+            })();
+        </script>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         {{-- FONT --}}
         <link rel="preconnect" href="https://fonts.bunny.net">

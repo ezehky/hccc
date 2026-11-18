@@ -221,6 +221,12 @@ class SiteConfigurationService
                 // is left out rather than falling back.
                 'motto' => 'The Cross is our Salvation.',
                 'hero_quote' => 'We adore You, O Christ, and we praise You, because by Your Holy Cross You have redeemed the world.',
+                // Public-disk paths. The homepage photos crossfade in this order;
+                // the first is also site-images.hero, which other pages read.
+                // The card photos sit behind "Today at the Parish" and "Today's
+                // Readings"; empty, each card shows its drawn artwork instead.
+                'hero_slides' => [],
+                'card_images' => ['today' => '', 'readings' => ''],
                 'about_intro' => '',
                 'mission' => '',
                 'archdiocese' => '',

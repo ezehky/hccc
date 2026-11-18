@@ -56,6 +56,7 @@
             @if ($event->location)
                 <p><span class="block text-slate-500">{{ __('Where') }}</span><span class="font-medium">{{ $event->location }}</span></p>
             @endif
+            <x-parish.watch-live :url="$event->live_url" />
             @if ($event->society)
                 <p><span class="block text-slate-500">{{ __('Organised by') }}</span><a href="{{ route('societies.show', $event->society) }}" class="font-medium text-lime-700 dark:text-lime-300">{{ $event->society->name }}</a></p>
             @endif

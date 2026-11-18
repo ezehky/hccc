@@ -90,7 +90,7 @@ new class extends Component
     protected function editorDefaults(): array
     {
         return [
-            'title' => '', 'subject' => '', 'held_on' => kParishNow()->toDateString(),
+            'title' => '', 'subject' => '', 'held_on' => kParishNow()->toDateString(), 'live_url' => '',
             'image' => null, 'description' => '', 'status' => false,
         ];
     }
@@ -104,6 +104,7 @@ new class extends Component
             'title' => ['required', 'string', 'max:190'],
             'subject' => ['nullable', 'string', 'max:120'],
             'held_on' => ['required', 'date'],
+            'live_url' => ['nullable', 'url', 'starts_with:https://', 'max:255'],
             'image' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'string', 'max:50000'],
             'status' => ['boolean'],
@@ -168,6 +169,7 @@ new class extends Component
                 </div>
                 <flux:input type="date" wire:model="form.held_on" :label="__('Date it happened')" badge="required" />
             </div>
+            <flux:input type="url" wire:model="form.live_url" :label="__('Live stream link')" placeholder="https://youtube.com/live/…" />
             <x-parish.image-pick key="image" :value="$form['image'] ?? null" :label="__('Cover image (optional - the first photo is used otherwise)')" />
             <x-form.rich-text wire:model="form.description" name="form.description" :label="__('Description')" :placeholder="__('e.g. Highlights from this morning\'s Mass and the blessing of the new altar servers')" />
         </flux:card>

@@ -3,6 +3,8 @@
     <x-parish.page-intro :eyebrow="$post->held_on->format('l, j F Y').($post->subject ? ' · '.$post->subject : '')" :title="$post->title" :crumbs="[__('Activities') => route('activities')]" />
 
     <div class="mx-auto w-full max-w-7xl space-y-10 px-4 pb-12 sm:px-6">
+        <x-parish.watch-live :url="$post->live_url" />
+
         @if (filled($post->description))
             {{-- Sanitised on save by BlogService::sanitize(). --}}
             <div class="rich-prose max-w-3xl text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">{!! $post->description !!}</div>

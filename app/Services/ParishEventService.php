@@ -33,7 +33,7 @@ class ParishEventService
         $tomorrow = kParishNow()->addDay()->toDateString();
 
         return [
-            'title' => '', 'summary' => '', 'description' => '', 'location' => '',
+            'title' => '', 'summary' => '', 'description' => '', 'location' => '', 'live_url' => '',
             'starts_on' => $tomorrow, 'ends_on' => $tomorrow, 'start_time' => '17:00', 'end_time' => '19:00',
             'image' => null, 'society_id' => null, 'image_folder_id' => null, 'video_id' => null,
             'event_status' => StatusActivity::SCHEDULED->value, 'status' => false,
@@ -53,6 +53,7 @@ class ParishEventService
             'summary' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:20000'],
             'location' => ['nullable', 'string', 'max:190'],
+            'live_url' => ['nullable', 'url', 'starts_with:https://', 'max:255'],
             'starts_on' => ['required', 'date', ...($isNew ? ["after_or_equal:{$today}"] : [])],
             'ends_on' => ['required', 'date', 'after_or_equal:form.starts_on'],
             'start_time' => ['required', 'date_format:H:i'],

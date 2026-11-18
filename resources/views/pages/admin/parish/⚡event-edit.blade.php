@@ -242,7 +242,10 @@ new class extends Component
             <flux:card class="space-y-4">
                 <flux:input wire:model="form.title" :label="__('Title')" badge="required" :placeholder="__('e.g. Parish retreat')" />
                 <flux:input wire:model="form.summary" :label="__('Summary')" :placeholder="__('One line shown on the events list')" />
-                <flux:input wire:model="form.location" :label="__('Location')" :placeholder="__('e.g. Parish hall')" />
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <flux:input wire:model="form.location" :label="__('Location')" :placeholder="__('e.g. Parish hall')" />
+                    <flux:input type="url" wire:model="form.live_url" :label="__('Live stream link')" placeholder="https://youtube.com/live/…" />
+                </div>
                 <x-form.rich-text wire:model="form.description" name="form.description" :label="__('Description')" :placeholder="__('What happens, who it is for, what to bring…')" />
             </flux:card>
 

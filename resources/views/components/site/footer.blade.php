@@ -100,6 +100,95 @@
                     <a href="https://hellomoint.com" rel="noopener" target="_blank" class="text-slate-300 hover:text-lime-300">Moint Solution</a></span>
             </p>
 
+            {{-- Accessibility: kept in this browser only (localStorage "a11y"),
+                 applied through window.applyA11y from layouts/base. --}}
+            <div
+                class="relative sm:order-last"
+                x-data="{
+                    open: false,
+                    a: { size: 100, contrast: false, gray: false, font: false, links: false, spacing: false, still: false },
+                    init() {
+                        try { Object.assign(this.a, JSON.parse(localStorage.getItem('a11y') || '{}') || {}) } catch {}
+                    },
+                    save() {
+                        window.applyA11y(this.a);
+                        try { localStorage.setItem('a11y', JSON.stringify(this.a)) } catch {}
+                    },
+                    resize(step) {
+                        this.a.size = step === 0 ? 100 : Math.min(150, Math.max(90, this.a.size + step));
+                        this.save();
+                    },
+                    toggle(key) {
+                        this.a[key] = ! this.a[key];
+                        this.save();
+                    },
+                    reset() {
+                        this.a = { size: 100, contrast: false, gray: false, font: false, links: false, spacing: false, still: false };
+                        this.save();
+                    },
+                }"
+                @keydown.escape.window="open = false"
+                @click.outside="open = false"
+            >
+                <button
+                    type="button"
+                    @click="open = ! open"
+                    :aria-expanded="open"
+                    aria-controls="a11y-panel"
+                    class="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-lime-400 hover:text-lime-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400"
+                >
+                    <svg viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M20 8.5c0 .6-.4 1-1 1.1l-4.5.7V14l1.9 6.6a1 1 0 0 1-1.9.6L12.6 15h-1.2l-1.9 6.2a1 1 0 0 1-1.9-.6L9.5 14v-3.7L5 9.6a1 1 0 1 1 .3-2l6.2.9h1l6.2-.9c.7-.1 1.3.4 1.3.9Z"/></svg>
+                    {{ __('Accessibility') }}
+                </button>
+
+                <div
+                    id="a11y-panel"
+                    x-show="open"
+                    x-cloak
+                    x-transition.origin.bottom
+                    role="dialog"
+                    aria-label="{{ __('Accessibility settings') }}"
+                    class="absolute bottom-full z-30 mb-3 w-72 rounded-xl bg-white p-4 text-left text-sm text-navy-900 shadow-[0_20px_50px_rgba(0,0,0,0.35)] max-sm:left-0 sm:right-0"
+                >
+                    <p class="font-heading text-lg font-semibold">{{ __('Accessibility') }}</p>
+
+                    <div class="mt-3 flex items-center justify-between gap-2">
+                        <span class="font-medium">{{ __('Text size') }}</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" @click="resize(-10)" :disabled="a.size <= 90" class="grid size-8 place-items-center rounded-full border border-slate-200 font-semibold hover:border-lime-500 disabled:opacity-40" aria-label="{{ __('Smaller text') }}">A−</button>
+                            <button type="button" @click="resize(0)" class="min-w-12 rounded-full px-2 py-1 text-xs tabular-nums hover:bg-slate-100" aria-label="{{ __('Reset text size') }}" x-text="a.size + '%'"></button>
+                            <button type="button" @click="resize(10)" :disabled="a.size >= 150" class="grid size-8 place-items-center rounded-full border border-slate-200 text-base font-semibold hover:border-lime-500 disabled:opacity-40" aria-label="{{ __('Larger text') }}">A+</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 space-y-1 border-t border-slate-100 pt-3">
+                        @foreach ([
+                            'contrast' => __('Higher contrast'),
+                            'gray' => __('Greyscale'),
+                            'font' => __('Easy-read font'),
+                            'spacing' => __('More line spacing'),
+                            'links' => __('Underline links'),
+                            'still' => __('Stop animations'),
+                        ] as $key => $label)
+                            <button
+                                type="button"
+                                role="switch"
+                                :aria-checked="a.{{ $key }}"
+                                @click="toggle('{{ $key }}')"
+                                class="flex w-full items-center justify-between rounded-lg px-2 py-1.5 hover:bg-slate-50"
+                            >
+                                <span>{{ $label }}</span>
+                                <span :class="a.{{ $key }} ? 'bg-lime-500' : 'bg-slate-300'" class="relative h-5 w-9 rounded-full transition-colors">
+                                    <span :class="a.{{ $key }} ? 'translate-x-4' : 'translate-x-0'" class="absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow transition-transform"></span>
+                                </span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <button type="button" @click="reset()" class="mt-3 w-full rounded-full border border-slate-200 py-1.5 text-xs font-semibold hover:border-lime-500">{{ __('Reset all') }}</button>
+                </div>
+            </div>
+
             <nav aria-label="Legal" class="flex flex-wrap items-center gap-x-3 gap-y-2">
                 @foreach ($policies as $policy)
                     @unless ($loop->first)
