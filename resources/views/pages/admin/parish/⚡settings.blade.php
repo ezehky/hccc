@@ -255,7 +255,7 @@ new class extends Component
                 <flux:textarea wire:model="parish.hero_quote" :label="__('Homepage photo quote')" :description="__('Shown on the homepage photo when no Gospel is entered for the day. Leave empty to hide it.')" :placeholder="__('e.g. A short prayer or verse')" rows="2" />
             </flux:card>
 
-            <x-form.image-slot name="hero" :label="__('Homepage photos')" :description="__('Up to six approved parish photos. They take turns in the order shown.')" :images="$this->slotImages('hero')" />
+            <x-form.image-slot name="hero" :label="__('Homepage photos')" :description="__('Up to six approved parish photos. They take turns in the order shown.')" :images="$this->slotImages('hero')" multiple :max="6" />
 
             <div class="grid gap-6 md:grid-cols-2">
                 <x-form.image-slot name="card_today" :label="__('“Today at the Parish” card photo')" :description="__('Optional.')" :images="$this->slotImages('card_today')" />

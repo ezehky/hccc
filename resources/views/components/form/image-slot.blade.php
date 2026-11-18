@@ -41,13 +41,13 @@
             Choose from library
         </flux:button>
     @elseif ($multiple)
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2">
             @foreach ($images as $image)
                 <div wire:key="slot-{{ $name }}-{{ $image->id }}" class="group relative">
                     <img
                         src="{{ $image->url() }}"
                         alt="{{ $image->alt_text ?: $image->title }}"
-                        class="aspect-square w-full rounded-lg border border-slate-200 object-cover dark:border-slate-700"
+                        class="aspect-video w-full rounded-lg border border-slate-200 object-cover dark:border-slate-700"
                         loading="lazy"
                     />
 
@@ -85,7 +85,7 @@
         <img
             src="{{ $image->url() }}"
             alt="{{ $image->alt_text ?: $image->title }}"
-            class="aspect-video w-full rounded-lg object-cover"
+            class="aspect-video w-full max-w-xs rounded-lg object-cover"
         />
 
         <div class="flex gap-2">
