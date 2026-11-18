@@ -221,6 +221,12 @@ class SiteConfigurationService
                 // is left out rather than falling back.
                 'motto' => 'The Cross is our Salvation.',
                 'hero_quote' => 'We adore You, O Christ, and we praise You, because by Your Holy Cross You have redeemed the world.',
+                // The parish priest's welcome on the homepage, as sanitised rich
+                // text. Shown only while it is filled and a parish priest is current.
+                'priest_message' => '<p>Dear friends in Christ, on behalf of the clergy, religious and lay faithful of our parish, it is my joy to welcome you. Whether you are a parishioner, a visitor or someone seeking a spiritual home, you are warmly welcome here.</p>'
+                    .'<p>Our Lord said, “Come to me, all you who labour and are heavy burdened, and I will give you rest” (Matthew 11:28). That invitation is still open. In a busy and anxious world, the Church remains the place where we meet Christ in His Word, in the Sacraments and in one another. Every Mass is the Lord setting a table for us; every confession is the Father running out to meet a returning child.</p>'
+                    .'<p>Faith grows when it is lived. Make time each day for prayer, keep holy the Lord’s Day, and let the Gospel shape how you treat your family, your neighbour and the stranger. Find a society or ministry where your gifts can serve, for a parish is not a building we visit but a family we belong to.</p>'
+                    .'<p>Please remember our parish in your prayers, as we remember you in ours. May Our Blessed Mother intercede for us, and may God bless you and all you love.</p>',
                 // Public-disk paths. The homepage photos crossfade in this order;
                 // the first is also site-images.hero, which other pages read.
                 // The card photos sit behind "Today at the Parish" and "Today's

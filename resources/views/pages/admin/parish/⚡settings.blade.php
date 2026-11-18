@@ -34,7 +34,7 @@ new class extends Component
      * The long notes, written in the rich-text editor and sanitised on save the
      * way a post body is, so the public pages can print them as HTML.
      */
-    private const RICH_KEYS = ['mission', 'office_services', 'catechist_note', 'sick_call'];
+    private const RICH_KEYS = ['mission', 'priest_message', 'office_services', 'catechist_note', 'sick_call'];
 
     public function mount(): void
     {
@@ -89,6 +89,7 @@ new class extends Component
             'parish.welcome' => ['nullable', 'string', 'max:500'],
             'parish.motto' => ['nullable', 'string', 'max:120'],
             'parish.hero_quote' => ['nullable', 'string', 'max:300'],
+            'parish.priest_message' => ['nullable', 'string', 'max:10000'],
             'parish.about_intro' => ['nullable', 'string', 'max:500'],
             'parish.mission' => ['nullable', 'string', 'max:10000'],
             'parish.catechist_note' => ['nullable', 'string', 'max:10000'],
@@ -202,7 +203,7 @@ new class extends Component
 >
     @php($tabs = [
         'identity' => ['label' => __('Identity'), 'icon' => 'building-library', 'fields' => ['parish.tagline', 'parish.archdiocese', 'parish.motto', 'parish.about_intro', 'parish.mission']],
-        'homepage' => ['label' => __('Homepage'), 'icon' => 'home', 'fields' => ['parish.welcome', 'parish.hero_quote', 'image_slots']],
+        'homepage' => ['label' => __('Homepage'), 'icon' => 'home', 'fields' => ['parish.welcome', 'parish.hero_quote', 'parish.priest_message', 'image_slots']],
         'worship' => ['label' => __('Worship'), 'icon' => 'sparkles', 'fields' => ['parish.confession_schedule', 'parish.livestreams']],
         'offices' => ['label' => __('Offices & care'), 'icon' => 'briefcase', 'fields' => ['parish.office_services', 'parish.catechist_note', 'parish.sick_call']],
         'find-me' => ['label' => __('Find Me'), 'icon' => 'magnifying-glass', 'fields' => ['parish.find_me_enabled', 'parish.find_me_list_all']],
@@ -253,6 +254,7 @@ new class extends Component
                 <flux:heading size="lg" class="font-heading font-bold">{{ __('Homepage words') }}</flux:heading>
                 <flux:textarea wire:model="parish.welcome" :label="__('Homepage welcome')" :placeholder="__('A short greeting shown on the homepage')" rows="2" />
                 <flux:textarea wire:model="parish.hero_quote" :label="__('Homepage photo quote')" :description="__('Shown on the homepage photo when no Gospel is entered for the day. Leave empty to hide it.')" :placeholder="__('e.g. A short prayer or verse')" rows="2" />
+                <x-form.rich-text wire:model="parish.priest_message" :label="__('Parish priest\'s welcome message')" :description="__('Shown on the homepage beside the parish priest\'s photo. Leave empty to hide it.')" :placeholder="__('A word of welcome from the parish priest')" />
             </flux:card>
 
             <x-form.image-slot name="hero" :label="__('Homepage photos')" :description="__('Up to six approved parish photos. They take turns in the order shown.')" :images="$this->slotImages('hero')" multiple :max="6" />

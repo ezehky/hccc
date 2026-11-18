@@ -119,6 +119,33 @@
     </div>
 
     <div class="mt-10 space-y-14">
+        {{-- The parish priest's welcome: photo on one side, his words on the other.
+             Needs both the message (Parish settings) and a current parish priest. --}}
+        @if ($priest && filled(strip_tags($parish['priest_message'] ?? '')))
+            <section class="reveal mx-auto grid w-full max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16" x-intersect.once="$el.classList.add('is-in')">
+                @if ($priest->photoUrl())
+                    <img src="{{ $priest->photoUrl() }}" alt="{{ $priest->personName() }}" class="aspect-[4/5] w-full rounded-xl object-cover object-top shadow-[0_10px_40px_rgba(19,41,74,0.14)] max-lg:max-w-md max-lg:justify-self-center">
+                @endif
+                <div @class(['lg:col-span-2 lg:max-w-3xl' => ! $priest->photoUrl()])>
+                    <p class="text-xs font-semibold tracking-[0.2em] text-slate-500 uppercase">{{ __('Welcome') }}</p>
+                    <h2 class="mt-3 font-heading text-3xl font-semibold text-navy-900 sm:text-4xl dark:text-white">
+                        {{ __('A Message from Our Parish Priest') }}
+                    </h2>
+                    <p class="mt-2 text-sm font-medium text-lime-600">
+                        {{ $priest->displayName() }}
+                        @if ($priest->position) · {{ $priest->position }}@endif
+                    </p>
+                    {{-- Sanitised on save in Parish settings. --}}
+                    <div class="rich-prose mt-6 text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                        {!! $parish['priest_message'] !!}
+                    </div>
+                    <a href="{{ route('about') }}" class="mt-8 inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-6 py-2.5 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">
+                        {{ __('The Parish') }} <flux:icon.arrow-right variant="micro" />
+                    </a>
+                </div>
+            </section>
+        @endif
+
         {{-- 3. Today at the parish, today's readings, saint of the day. --}}
         <div class="mx-auto grid w-full max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-3">
             <div class="reveal relative isolate overflow-hidden rounded-xl bg-navy-900 p-6 text-white shadow-[0_10px_30px_rgba(19,41,74,0.25)]" x-intersect.once="$el.classList.add('is-in')">
@@ -431,8 +458,8 @@
             </div>
         </div>
 
-        {{-- 7. Societies and the parish priest's welcome --}}
-        <div class="mx-auto grid w-full max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-2">
+        {{-- 7. Societies --}}
+        <div class="mx-auto grid w-full max-w-7xl gap-5 px-4 sm:px-6">
             <div class="reveal rounded-xl border border-slate-200/70 bg-white p-6 shadow-[0_2px_14px_rgba(19,41,74,0.06)] dark:border-white/10 dark:bg-navy-900" x-intersect.once="$el.classList.add('is-in')">
                 <div class="flex items-start gap-4">
                     <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-lime-50 text-lime-600 ring-1 ring-lime-100"><flux:icon.user-group class="size-7" /></span>
@@ -468,32 +495,6 @@
                     </div>
                 @endif
             </div>
-
-            @if ($priest)
-                <div class="reveal flex overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_rgba(19,41,74,0.06)] dark:border-white/10 dark:bg-navy-900" style="--delay: 120ms" x-intersect.once="$el.classList.add('is-in')">
-                    @if ($priest->photoUrl())
-                        {{-- Fades into the card on its right edge rather than ending in a hard line. --}}
-                        <img src="{{ $priest->photoUrl() }}" alt="{{ $priest->personName() }}" class="hidden w-2/5 object-cover object-top [mask-image:linear-gradient(to_right,#000_55%,transparent)] sm:block">
-                    @endif
-                    <div class="flex-1 p-6">
-                        <h2 class="font-heading text-2xl font-semibold text-navy-900 dark:text-white">
-                            {{ __('A Message from Our Parish Priest') }}
-                        </h2>
-                        <p class="mt-1 text-sm font-medium text-lime-600">
-                            {{ $priest->displayName() }}
-                            @if ($priest->position) · {{ $priest->position }}@endif
-                        </p>
-                        @if ($priest->bio)
-                            <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                                {{ str($priest->bio)->limit(240) }}
-                            </p>
-                        @endif
-                        <a href="{{ route('about.clergy.show', $priest) }}" class="mt-5 inline-flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2 text-sm font-semibold text-navy-950 shadow-sm transition hover:bg-lime-300 active:scale-[0.98]">
-                            {{ __('View Profile') }} <flux:icon.arrow-right variant="micro" />
-                        </a>
-                    </div>
-                </div>
-            @endif
         </div>
     </div>
 </x-layouts.site>

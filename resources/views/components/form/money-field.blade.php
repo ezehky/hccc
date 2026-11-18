@@ -69,7 +69,7 @@
             @if ($symbolAfter)
                 <flux:input.group.suffix>{!! $currency['symbol'] !!}</flux:input.group.suffix>
             @endif
-            <flux:input.group.suffix>{{ $currency['code'] }}</flux:input.group.suffix>
+            {{-- <flux:input.group.suffix>{{ $currency['code'] }}</flux:input.group.suffix> --}}
         </flux:input.group>
     </div>
 

@@ -44,8 +44,14 @@ class Clergy extends Model
     public function displayName(): string
     {
         $title = $this->title ?: $this->user?->vocation->title();
+        $name = $this->personName();
 
-        return trim(($title ? $title.' ' : '').$this->personName());
+        // Names are often entered with the title already on them.
+        if (! $title || str($name)->lower()->startsWith(str($title)->lower())) {
+            return trim($name);
+        }
+
+        return trim($title.' '.$name);
     }
 
     public function personName(): string
