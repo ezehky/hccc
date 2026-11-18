@@ -31,8 +31,8 @@ class EmailBlockItemService
             EmailBlockItemEnum::TEXT => 'New text',
             EmailBlockItemEnum::LEVEL => 'h1',
 
-            // BRAND
-            EmailBlockItemEnum::BRAND_COLOR => '#2DD4B5',
+            // BRAND: a new letter starts in the site's own primary colour.
+            EmailBlockItemEnum::BRAND_COLOR => kBrandColor(),
 
             // FONTS
             EmailBlockItemEnum::ALIGN => 'center',

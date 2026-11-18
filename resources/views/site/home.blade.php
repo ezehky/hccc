@@ -66,7 +66,7 @@
                 <div class="rise mt-8 flex flex-wrap gap-3" style="--delay: 480ms">
                     <a
                         href="{{ route('mass.book') }}"
-                        class="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-brand-400 to-brand-500 px-6 py-3 text-sm font-semibold text-navy-950 shadow-[0_6px_20px_rgba(209,149,38,0.4)] transition hover:from-brand-300 hover:to-brand-400 active:scale-[0.98]"
+                        class="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-brand-400 to-brand-500 px-6 py-3 text-sm font-semibold text-navy-950 shadow-[0_6px_20px_color-mix(in_oklab,var(--color-brand-500)_40%,transparent)] transition hover:from-brand-300 hover:to-brand-400 active:scale-[0.98]"
                     >
                         <flux:icon.calendar-days class="size-5" /> {{ __('Book a Mass') }} <flux:icon.arrow-right variant="micro" />
                     </a>
@@ -135,7 +135,7 @@
 
     {{-- 2. Quick services, overlapping the hero. --}}
     <div class="relative z-10 mx-auto -mt-20 w-full max-w-7xl px-4 sm:px-6">
-        <nav aria-label="{{ __('Parish services') }}" style="--delay: 700ms" class="rise grid grid-cols-2 overflow-hidden rounded-xl bg-white shadow-[0_10px_40px_rgba(19,41,74,0.14)] md:grid-cols-3 lg:grid-cols-6 dark:bg-navy-900">
+        <nav aria-label="{{ __('Parish services') }}" style="--delay: 700ms" class="rise grid grid-cols-2 overflow-hidden rounded-xl bg-white shadow-[0_10px_40px_color-mix(in_oklab,var(--color-navy-900)_14%,transparent)] md:grid-cols-3 lg:grid-cols-6 dark:bg-navy-900">
             @foreach ($quickServices as $service)
                 <a href="{{ $service['link'] }}" class="group flex items-center gap-3 border-slate-100 p-4 transition-colors hover:bg-cream max-lg:border-b md:[&:not(:nth-child(3n))]:border-r lg:border-r lg:last:border-r-0 dark:border-white/10 dark:hover:bg-white/5">
                     <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100 dark:bg-brand-500/10 dark:ring-brand-500/20">
@@ -156,7 +156,7 @@
         @if ($priest && filled(strip_tags($parish['priest_message'] ?? '')))
             <section class="reveal mx-auto grid w-full max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16" x-intersect.once="$el.classList.add('is-in')">
                 @if ($priest->photoUrl())
-                    <img src="{{ $priest->photoUrl() }}" alt="{{ $priest->personName() }}" class="aspect-[4/5] w-full rounded-xl object-cover object-top shadow-[0_10px_40px_rgba(19,41,74,0.14)] max-lg:max-w-md max-lg:justify-self-center">
+                    <img src="{{ $priest->photoUrl() }}" alt="{{ $priest->personName() }}" class="aspect-[4/5] w-full rounded-xl object-cover object-top shadow-[0_10px_40px_color-mix(in_oklab,var(--color-navy-900)_14%,transparent)] max-lg:max-w-md max-lg:justify-self-center">
                 @endif
                 <div @class(['lg:col-span-2 lg:max-w-3xl' => ! $priest->photoUrl()])>
                     <p class="text-xs font-semibold tracking-[0.2em] text-slate-500 uppercase">{{ __('Welcome') }}</p>
@@ -180,7 +180,7 @@
 
         {{-- 3. Today at the parish, today's readings, saint of the day. --}}
         <div class="mx-auto grid w-full max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-3">
-            <div class="reveal relative isolate overflow-hidden rounded-xl bg-navy-900 p-6 text-white shadow-[0_10px_30px_rgba(19,41,74,0.25)]" x-intersect.once="$el.classList.add('is-in')">
+            <div class="reveal relative isolate overflow-hidden rounded-xl bg-navy-900 p-6 text-white shadow-[0_10px_30px_color-mix(in_oklab,var(--color-navy-900)_25%,transparent)]" x-intersect.once="$el.classList.add('is-in')">
                 @if ($cardImages['today'])
                     <img src="{{ $cardImages['today'] }}" alt="" loading="lazy" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-25">
                     <div class="absolute inset-0 -z-10 bg-gradient-to-br from-navy-900/95 via-navy-900/85 to-navy-900/60"></div>
@@ -259,7 +259,7 @@
                 @endif
             </div>
 
-            <div class="reveal relative isolate overflow-hidden rounded-xl border border-brand-100 bg-gradient-to-br from-cream to-brand-50 p-6 shadow-[0_2px_14px_rgba(19,41,74,0.06)] dark:border-white/10 dark:from-navy-900 dark:to-navy-900" style="--delay: 120ms" x-intersect.once="$el.classList.add('is-in')">
+            <div class="reveal relative isolate overflow-hidden rounded-xl border border-brand-100 bg-gradient-to-br from-cream to-brand-50 p-6 shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] dark:border-white/10 dark:from-navy-900 dark:to-navy-900" style="--delay: 120ms" x-intersect.once="$el.classList.add('is-in')">
                 @if ($cardImages['readings'])
                     <img src="{{ $cardImages['readings'] }}" alt="" loading="lazy" class="absolute inset-y-0 right-0 -z-10 h-full w-3/5 object-cover [mask-image:linear-gradient(to_right,transparent,#000_55%)]">
                 @else
@@ -293,11 +293,11 @@
                 </a>
             </div>
 
-            <div class="reveal relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-xl bg-navy-900 p-6 text-white shadow-[0_10px_30px_rgba(19,41,74,0.25)]" style="--delay: 240ms" x-intersect.once="$el.classList.add('is-in')">
+            <div class="reveal relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-xl bg-navy-900 p-6 text-white shadow-[0_10px_30px_color-mix(in_oklab,var(--color-navy-900)_25%,transparent)]" style="--delay: 240ms" x-intersect.once="$el.classList.add('is-in')">
                 @if ($liturgy?->saint_image)
                     <img src="{{ $liturgy->saint_image }}" alt="Saint Image" class="absolute inset-0 -z-10 h-full w-full object-cover">
                 @else
-                    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_20%,rgba(209,149,38,0.35),transparent_55%),linear-gradient(160deg,#1c3459,#0b1a33)]"></div>
+                    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_20%,color-mix(in_oklab,var(--color-brand-500)_35%,transparent),transparent_55%),linear-gradient(160deg,var(--color-navy-800),var(--color-navy-950))]"></div>
                 @endif
                 <div class="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/45 to-transparent"></div>
                 <h2 class="font-heading text-2xl font-semibold">{{ __('Saint of the Day') }}</h2>
@@ -354,7 +354,7 @@
                 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($events as $event)
                         @php($starts = $event->starts_on)
-                        <a href="{{ route('events.show', $event) }}" style="--delay: {{ $loop->index * 90 }}ms" x-intersect.once="$el.classList.add('is-in')" class="reveal group flex flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_rgba(19,41,74,0.06)] transition-shadow hover:shadow-[0_8px_28px_rgba(19,41,74,0.12)] dark:border-white/10 dark:bg-navy-900">
+                        <a href="{{ route('events.show', $event) }}" style="--delay: {{ $loop->index * 90 }}ms" x-intersect.once="$el.classList.add('is-in')" class="reveal group flex flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] transition-shadow hover:shadow-[0_8px_28px_color-mix(in_oklab,var(--color-navy-900)_12%,transparent)] dark:border-white/10 dark:bg-navy-900">
                             <div class="relative aspect-video overflow-hidden bg-navy-100 dark:bg-navy-800">
                                 @if ($event->image)
                                     <img src="{{ $event->imageUrl() }}" alt="{{ $event->title }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]">
@@ -492,7 +492,7 @@
 
         {{-- 7. Societies --}}
         <div class="mx-auto grid w-full max-w-7xl gap-5 px-4 sm:px-6">
-            <div class="reveal rounded-xl border border-slate-200/70 bg-white p-6 shadow-[0_2px_14px_rgba(19,41,74,0.06)] dark:border-white/10 dark:bg-navy-900" x-intersect.once="$el.classList.add('is-in')">
+            <div class="reveal rounded-xl border border-slate-200/70 bg-white p-6 shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] dark:border-white/10 dark:bg-navy-900" x-intersect.once="$el.classList.add('is-in')">
                 <div class="flex items-start gap-4">
                     <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100"><flux:icon.user-group class="size-7" /></span>
                     <div>

@@ -46,7 +46,7 @@
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
         role="menu"
-        class="absolute right-0 z-50 mt-2 w-60 origin-top-right overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_8px_28px_rgba(19,41,74,0.14)]"
+        class="absolute right-0 z-50 mt-2 w-60 origin-top-right overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_8px_28px_color-mix(in_oklab,var(--color-navy-900)_14%,transparent)]"
     >
         <p class="px-4 pt-3 pb-1 text-xs font-semibold tracking-wider text-brand-600 uppercase">{{ __('Translate this page') }}</p>
 

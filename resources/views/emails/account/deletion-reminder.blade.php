@@ -24,7 +24,7 @@
 
     <table role="presentation" cellspacing="0" cellpadding="0" class="btn-row">
         <tr>
-            <td class="btn-cell btn-cell-lime">
+            <td class="btn-cell btn-cell-brand">
                 <a href="{{ $restoreUrl }}" class="btn btn-dark">
                     Keep my account
                 </a>

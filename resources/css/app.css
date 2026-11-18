@@ -44,8 +44,8 @@
     --color-navy-950: #0b1a33;
 }
 
-/* Brand: gold, anchored at 500 = #d19526. Every `lime-*` utility in the app
-   resolves through this scale, the same way the gray remap above works. */
+/* Brand: gold, anchored at 500 = #d19526. An install's own brand
+   colours replace this scale and the navy one at runtime; see BrandColorService. */
 @theme {
     --color-brand-50: #fdf8ec;
     --color-brand-100: #f9edcc;
@@ -89,11 +89,11 @@
     --font-heading: "Crimson Pro", Georgia, serif;
     --font-libre: "Libre Baskerville", serif;
     /* COLORS */
-    --color-dark: #13294a;
+    --color-dark: var(--color-navy-900);
     --color-background-light: #f8f9fb;
-    --color-background-dark: #0b1a33;
+    --color-background-dark: var(--color-navy-950);
     --color-surface-light: #ffffff;
-    --color-surface-dark: #13294a;
+    --color-surface-dark: var(--color-navy-900);
 
     /* |||||||||||||||||| */
     /* EASING — strong custom curves (Emil Kowalski design guide) */

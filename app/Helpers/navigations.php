@@ -62,6 +62,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'Preferences',
                         'link' => route('admin.config.preferences'),
                     ],
+                    'brand-colors' => [
+                        'label' => 'Brand colours',
+                        'link' => route('admin.config.brand-colors'),
+                    ],
                     'email-senders' => [
                         'label' => 'Email Senders',
                         'link' => route('admin.config.email-senders'),

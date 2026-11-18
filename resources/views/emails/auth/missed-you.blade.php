@@ -12,7 +12,7 @@
 
     <table role="presentation" cellspacing="0" cellpadding="0" class="btn-row">
         <tr>
-            <td class="btn-cell btn-cell-lime">
+            <td class="btn-cell btn-cell-brand">
                 <a href="{{ route('login') }}" class="btn btn-dark">
                     Continue where you left off
                 </a>

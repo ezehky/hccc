@@ -371,7 +371,7 @@ new #[Layout('layouts::site')] class extends Component
             </x-parish.empty>
         @else
             <div class="grid gap-6 lg:grid-cols-[1fr_18rem]">
-                <form wire:submit="{{ $step === 5 ? 'submit' : 'next' }}" class="rounded-xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_14px_rgba(19,41,74,0.06)] sm:p-7">
+                <form wire:submit="{{ $step === 5 ? 'submit' : 'next' }}" class="rounded-xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] sm:p-7">
                     <div class="flex items-center justify-between gap-3">
                         <h2 class="font-heading text-2xl font-semibold text-navy-900">{{ $step }}. {{ $steps[$step] }}</h2>
                         @if ($step === 5)
@@ -601,7 +601,7 @@ new #[Layout('layouts::site')] class extends Component
 
                 {{-- The running summary. Always the server's figures. --}}
                 <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
-                    <div class="rounded-xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_14px_rgba(19,41,74,0.06)]">
+                    <div class="rounded-xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)]">
                         <h2 class="font-heading text-xl font-semibold text-navy-900">{{ __('Summary') }}</h2>
                         <dl class="mt-3 space-y-2 text-sm">
                             <div class="flex justify-between gap-3"><dt class="text-slate-500">{{ __('Mass type') }}</dt><dd class="text-right font-medium text-navy-900">{{ $this->type?->name ?? '—' }}</dd></div>
@@ -618,7 +618,7 @@ new #[Layout('layouts::site')] class extends Component
 
         {{-- Need help? Only the contacts the parish has actually supplied. --}}
         @if ($helpPhone || $helpWhatsapp)
-            <div class="mt-6 flex flex-col gap-4 rounded-xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_14px_rgba(19,41,74,0.06)] sm:flex-row sm:items-center sm:justify-between">
+            <div class="mt-6 flex flex-col gap-4 rounded-xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-4">
                     <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-100"><flux:icon.phone class="size-6" /></span>
                     <div>

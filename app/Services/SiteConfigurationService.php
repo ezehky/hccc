@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\BrandPaletteEnum;
 use App\Enums\EmailSenderEnum;
 use App\Enums\LogChannelEnum;
 use App\Enums\SocialProviderEnum;
@@ -43,6 +44,18 @@ class SiteConfigurationService
             'contact-locations' => [],
 
             'timezone' => config('app.timezone'),
+
+            // The two brand colours, edited from Configuration › Brand colours.
+            // A preset's hexes are read from BrandPaletteEnum, not from here, so
+            // primary and secondary only matter once the palette is Custom. The
+            // default is the pair app.css is compiled with, which BrandColorService
+            // leaves unprinted.
+            'brand' => [
+                'palette' => BrandPaletteEnum::GOLD_NAVY->value,
+                'primary' => BrandPaletteEnum::GOLD_NAVY->primary(),
+                'secondary' => BrandPaletteEnum::GOLD_NAVY->secondary(),
+            ],
+
             'logo' => null,
             'logo-dark' => null,
             'favicon' => null,

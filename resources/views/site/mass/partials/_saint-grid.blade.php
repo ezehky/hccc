@@ -5,7 +5,7 @@
 @else
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @foreach ($entries as $entry)
-            <a href="{{ route('mass.saints', ['date' => $entry->liturgical_date->toDateString()]) }}" class="group flex gap-4 rounded-xl border border-slate-200/70 bg-white p-4 shadow-[0_2px_14px_rgba(19,41,74,0.06)] transition-shadow hover:shadow-md">
+            <a href="{{ route('mass.saints', ['date' => $entry->liturgical_date->toDateString()]) }}" class="group flex gap-4 rounded-xl border border-slate-200/70 bg-white p-4 shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] transition-shadow hover:shadow-md">
                 @if ($entry->saint_image)
                     <img src="{{ $entry->saint_image }}" alt="{{ $entry->saint_name ?? $entry->title }}" loading="lazy" class="h-20 w-16 shrink-0 rounded-md object-cover">
                 @else

@@ -1,3 +1,5 @@
+{{-- Brand colours come in as hexes from kBrandColor(): most mail clients
+     ignore CSS variables, so the site's own --color-brand-* cannot reach here. --}}
 <style>
     /* Base */
     body,
@@ -112,7 +114,7 @@
     }
 
     .email-footer-link {
-        color: #2563eb;
+        color: {{ kBrandColor('primary', 700) }};
         font-weight: 700;
         text-decoration: underline;
     }
@@ -136,7 +138,7 @@
     }
 
     .text-soft {
-        color: #536247;
+        color: {{ kBrandColor('secondary', 700) }};
     }
 
     /* OTP block */
@@ -144,13 +146,13 @@
         margin: 28px 0;
         padding: 22px;
         border-radius: 18px;
-        background: #eff5d6;
-        border: 1px solid #d5e4a2;
+        background: {{ kBrandColor('primary', 50) }};
+        border: 1px solid {{ kBrandColor('primary', 200) }};
         text-align: center;
     }
 
     .otp-label {
-        color: #536247;
+        color: {{ kBrandColor('secondary', 700) }};
         font-size: 12px;
         font-weight: 700;
         text-transform: uppercase;
@@ -159,7 +161,7 @@
 
     .otp-code {
         margin-top: 8px;
-        color: #1d2b14;
+        color: {{ kBrandColor('secondary', 900) }};
         font-size: 38px;
         line-height: 1;
         font-weight: 800;
@@ -169,7 +171,7 @@
 
     .otp-expiry {
         margin-top: 12px;
-        color: #536247;
+        color: {{ kBrandColor('secondary', 700) }};
         font-size: 13px;
     }
 
@@ -186,12 +188,12 @@
         border-radius: 999px;
     }
 
-    .btn-cell-lime {
-        background: #8fb339;
+    .btn-cell-brand {
+        background: {{ kBrandColor('primary', 500) }};
     }
 
-    .btn-cell-forest {
-        background: #24311d;
+    .btn-cell-ink {
+        background: {{ kBrandColor('secondary', 900) }};
     }
 
     .btn {
@@ -204,7 +206,7 @@
     }
 
     .btn-dark {
-        color: #18230f;
+        color: {{ kBrandColor('primary-text') }};
     }
 
     .btn-light {
@@ -214,14 +216,14 @@
     /* Info panel */
     .info-panel {
         margin: 0 0 24px;
-        border: 1px solid #e3dcc8;
+        border: 1px solid {{ kBrandColor('primary', 200) }};
         border-radius: 16px;
-        background: #fbf8ee;
+        background: {{ kBrandColor('primary', 50) }};
     }
 
     .info-label {
         padding: 18px 20px;
-        color: #536247;
+        color: {{ kBrandColor('secondary', 700) }};
         font-size: 13px;
         text-transform: uppercase;
         letter-spacing: 1px;
@@ -230,14 +232,14 @@
 
     .info-value {
         padding: 18px 20px;
-        color: #1f2b18;
+        color: {{ kBrandColor('secondary', 900) }};
         font-size: 14px;
         font-weight: 700;
     }
 
     .info-label-last {
         padding: 0 20px 18px;
-        color: #536247;
+        color: {{ kBrandColor('secondary', 700) }};
         font-size: 13px;
         text-transform: uppercase;
         letter-spacing: 1px;
@@ -246,7 +248,7 @@
 
     .info-value-last {
         padding: 0 20px 18px;
-        color: #1f2b18;
+        color: {{ kBrandColor('secondary', 900) }};
         font-size: 14px;
         font-weight: 700;
     }

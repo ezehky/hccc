@@ -2,6 +2,7 @@
 
 use App\Enums\GateAccessEnum;
 use App\Models\User;
+use App\Services\BrandColorService;
 use App\Services\GateService;
 use App\Services\SiteConfigurationService;
 use Carbon\CarbonImmutable;
@@ -229,6 +230,31 @@ if (! function_exists('kSiteConfig')) {
     function kSiteConfig(string $key = '', array $keys = [], mixed $default = [])
     {
         return app(SiteConfigurationService::class)->getConfigs($key, $keys, $default);
+    }
+}
+
+if (! function_exists('kBrandColor')) {
+    /**
+     * One shade of the site's brand as a hex: "primary" (the brand-* scale) or
+     * "secondary" (the navy-* scale), 50 to 950.
+     *
+     * Only for where a CSS variable cannot reach — email above all. A page styles
+     * itself with brand-* and navy-* utilities, which follow the setting already.
+     */
+    function kBrandColor(string $role = 'primary', int $shade = 500): string
+    {
+        return app(BrandColorService::class)->color($role, $shade);
+    }
+}
+
+if (! function_exists('kBrandStyles')) {
+    /**
+     * The CSS variables that repaint the site in its brand colours, for the base
+     * layout's <head>. Empty while the colours are the ones app.css was built with.
+     */
+    function kBrandStyles(): string
+    {
+        return app(BrandColorService::class)->styles();
     }
 }
 

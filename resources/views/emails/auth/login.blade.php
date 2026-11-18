@@ -26,7 +26,7 @@
 
     <table role="presentation" cellspacing="0" cellpadding="0" class="btn-row-flush">
         <tr>
-            <td class="btn-cell btn-cell-forest">
+            <td class="btn-cell btn-cell-ink">
                 <a href="{{ route('password.request') }}" class="btn btn-light">
                     Reset password
                 </a>

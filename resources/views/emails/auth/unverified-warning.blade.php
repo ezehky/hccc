@@ -12,7 +12,7 @@
 
     <table role="presentation" cellspacing="0" cellpadding="0" class="btn-row">
         <tr>
-            <td class="btn-cell btn-cell-lime">
+            <td class="btn-cell btn-cell-brand">
                 <a href="{{ route('email.verification', ['user' => $user->email]) }}" class="btn btn-dark">
                     Verify my email
                 </a>

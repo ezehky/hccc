@@ -11,7 +11,7 @@
 <header
     x-data="{ drawer: false }"
     @keydown.escape.window="drawer = false"
-    class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/95 shadow-[0_1px_12px_rgba(19,41,74,0.06)] backdrop-blur supports-backdrop-filter:bg-white/85"
+    class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/95 shadow-[0_1px_12px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] backdrop-blur supports-backdrop-filter:bg-white/85"
 >
     <div class="mx-auto flex w-full max-w-[90rem] items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500">
@@ -68,7 +68,7 @@
                 <flux:icon.magnifying-glass class="size-[18px]" />
             </a>
 
-            <a href="{{ route('mass.book') }}" class="hidden items-center gap-2 rounded-lg bg-gradient-to-b whitespace-nowrap from-brand-400 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(209,149,38,0.35)] transition hover:from-brand-500 hover:to-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:scale-[0.98] sm:inline-flex">
+            <a href="{{ route('mass.book') }}" class="hidden items-center gap-2 rounded-lg bg-gradient-to-b whitespace-nowrap from-brand-400 to-brand-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_4px_14px_color-mix(in_oklab,var(--color-brand-500)_35%,transparent)] transition hover:from-brand-500 hover:to-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:scale-[0.98] sm:inline-flex">
                 <flux:icon.calendar-days class="size-[18px]" />
                 {{ __('Book a Mass') }}
             </a>

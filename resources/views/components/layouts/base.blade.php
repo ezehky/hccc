@@ -91,6 +91,12 @@
             })();
         </script>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        {{-- The install's brand colours over the compiled ones. After @vite, and
+             unlayered, so it wins; empty for the colours app.css was built with. --}}
+        @if ($brandStyles = kBrandStyles())
+            <style>{!! $brandStyles !!}</style>
+        @endif
+        <meta name="theme-color" content="{{ kBrandColor('secondary', 900) }}">
         {{-- FONT --}}
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=inter:400,500,600&display=swap" rel="stylesheet" />

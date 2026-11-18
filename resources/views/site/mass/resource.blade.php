@@ -37,7 +37,7 @@
     <div class="mx-auto w-full max-w-7xl px-4 pb-12 sm:px-6">
         @if ($topic === 'calendar')
             {{-- ||||||||||||||||| LITURGICAL CALENDAR ||||||||||||||||| --}}
-            <div class="rounded-xl border border-slate-200/70 bg-white p-4 shadow-[0_2px_14px_rgba(19,41,74,0.06)] sm:p-6">
+            <div class="rounded-xl border border-slate-200/70 bg-white p-4 shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] sm:p-6">
                 <div class="mb-4 flex flex-wrap items-center gap-2">
                     <a href="{{ route($route, ['date' => $previous, 'view' => $view]) }}" class="grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-navy-900 hover:border-brand-400" aria-label="{{ __('Previous') }}"><flux:icon.chevron-left variant="micro" /></a>
                     <span class="min-w-36 rounded-md border border-slate-200 px-4 py-1.5 text-center text-sm font-medium text-navy-900" aria-live="polite">{{ $view === 'week' ? $span[0]->format('j M').' – '.$span[1]->format('j M Y') : $current->format('F Y') }}</span>
@@ -117,7 +117,7 @@
                     @if ($topic === 'readings' && $view === 'day')
                         {{-- ||||||||||||||||| ONE DAY'S READINGS ||||||||||||||||| --}}
                         @if ($day && $day->readings())
-                            <article class="rounded-xl border border-slate-200/70 bg-white p-6 shadow-[0_2px_14px_rgba(19,41,74,0.06)] sm:p-8">
+                            <article class="rounded-xl border border-slate-200/70 bg-white p-6 shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] sm:p-8">
                                 <div class="flex items-start justify-between gap-4">
                                     <div>
                                         <h2 class="font-heading text-2xl font-semibold text-navy-900">{{ $day->title }}</h2>
@@ -181,7 +181,7 @@
                     @elseif ($topic === 'saints' && $view === 'day')
                         {{-- ||||||||||||||||| ONE DAY'S SAINT ||||||||||||||||| --}}
                         @if ($day?->hasSaint())
-                            <article class="grid gap-6 rounded-xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_14px_rgba(19,41,74,0.06)] sm:p-6 md:grid-cols-[minmax(0,18rem)_1fr]">
+                            <article class="grid gap-6 rounded-xl border border-slate-200/70 bg-white p-5 shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] sm:p-6 md:grid-cols-[minmax(0,18rem)_1fr]">
                                 @if ($day->saint_image)
                                     <img src="{{ $day->saint_image }}" alt="{{ $day->saint_name }}" class="aspect-[3/4] w-full rounded-lg object-cover">
                                 @endif
@@ -225,7 +225,7 @@
                             <ol class="space-y-3">
                                 @foreach ($days as $entry)
                                     <li>
-                                        <a href="{{ route('mass.readings', ['date' => $entry->liturgical_date->toDateString()]) }}" class="flex flex-col gap-1 rounded-xl border border-slate-200/70 bg-white p-4 shadow-[0_2px_14px_rgba(19,41,74,0.06)] transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:gap-5">
+                                        <a href="{{ route('mass.readings', ['date' => $entry->liturgical_date->toDateString()]) }}" class="flex flex-col gap-1 rounded-xl border border-slate-200/70 bg-white p-4 shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:gap-5">
                                             <span class="w-28 shrink-0 text-sm font-semibold text-navy-900 tabular-nums">{{ $entry->liturgical_date->format('D j M') }}</span>
                                             <span class="min-w-0 flex-1">
                                                 <span class="block font-heading text-lg font-semibold text-navy-900">{{ $entry->title }}</span>

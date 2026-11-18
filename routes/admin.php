@@ -10,6 +10,7 @@ Route::prefix('/site-config')->name('config.')->group(function () {
     Route::livewire('/info', 'pages::admin.configs.site-config')->name('site');
     Route::livewire('/security', 'pages::admin.configs.security')->name('security');
     Route::livewire('/preferences', 'pages::admin.configs.preferences')->name('preferences');
+    Route::livewire('/brand-colors', 'pages::admin.configs.brand-colors')->name('brand-colors');
     Route::livewire('/email-senders', 'pages::admin.configs.email-senders')->name('email-senders');
     Route::livewire('/social-handles', 'pages::admin.configs.social-handles')->name('social-handles');
     Route::livewire('/contact-locations', 'pages::admin.configs.contact-locations')->name('contact-locations');

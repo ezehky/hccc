@@ -19,7 +19,7 @@
     'placeholder' => null,
 ])
 
-<article {{ $attributes->class('group relative flex flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_rgba(19,41,74,0.06)] transition-shadow duration-200 hover:shadow-[0_8px_28px_rgba(19,41,74,0.12)] dark:border-white/10 dark:bg-navy-900') }}>
+<article {{ $attributes->class('group relative flex flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-[0_2px_14px_color-mix(in_oklab,var(--color-navy-900)_6%,transparent)] transition-shadow duration-200 hover:shadow-[0_8px_28px_color-mix(in_oklab,var(--color-navy-900)_12%,transparent)] dark:border-white/10 dark:bg-navy-900') }}>
     @if ($image)
         <div class="aspect-video overflow-hidden bg-slate-100 dark:bg-navy-800">
             <img src="{{ $image }}" alt="{{ $alt ?? $title }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]">
