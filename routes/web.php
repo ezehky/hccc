@@ -60,7 +60,7 @@ Route::get('/parish/history', [Site\AboutController::class, 'history'])->name('a
 // One clergy page, filtered by rank (?rank=archbishop); each rank lists those
 // serving now, then those who served before. The old past-priests address
 // lands on the priests, where the past ones are.
-Route::get('/parish/clergy', [Site\AboutController::class, 'clergy'])->name('about.clergy');
+Route::livewire('/parish/clergy', 'pages::site.about.clergy')->name('about.clergy');
 Route::get('/parish/clergy/{clergy}', [Site\AboutController::class, 'clergyMember'])->name('about.clergy.show')->whereNumber('clergy');
 Route::get('/parish/leadership-history', fn () => redirect()->route('about.clergy', [], 301))->name('about.leadership-history');
 

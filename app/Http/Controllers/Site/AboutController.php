@@ -53,37 +53,6 @@ class AboutController extends Controller
     }
 
     /**
-     * Two routes, one screen: current clergy at /about/clergy, past priests and
-     * local ordinaries at /about/leadership-history. The route default picks which,
-     * so a past tenure never shares a list with somebody serving now.
-     */
-    /**
-     * The clergy, one rank at a time - the parish's priests by default, or the
-     * Pope, archbishops, bishops and others from the filter. Each rank shows
-     * those serving now, then those who served before. Previous and next walk
-     * the ranks in the enum's order.
-     */
-    public function clergy(Request $request): View
-    {
-        $ranks = ClergyRankEnum::cases();
-        $rank = ClergyRankEnum::tryFrom((string) $request->query('rank')) ?? ClergyRankEnum::PRIEST;
-        $position = array_search($rank, $ranks, true);
-
-        kSetSiteTitle('parish', 'clergy', $rank->isPriest() ? null : $rank->pluralLabel());
-
-        $service = app(ParishContentService::class);
-
-        return view('site.about.clergy', [
-            'rank' => $rank,
-            'ranks' => $ranks,
-            'current' => $service->clergy($rank, ClergyGroupEnum::CURRENT),
-            'past' => $service->clergy($rank, ClergyGroupEnum::PAST),
-            'previous' => $ranks[$position - 1] ?? null,
-            'next' => $ranks[$position + 1] ?? null,
-        ]);
-    }
-
-    /**
      * One person with the whole of his bio. Previous and next stay among those
      * of the same rank who served at the same time - serving now, or before -
      * in the order the parish set.
