@@ -126,6 +126,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'Mass schedule',
                         'link' => route('admin.mass.schedule'),
                     ],
+                    'homilies' => [
+                        'label' => 'Homilies & videos',
+                        'link' => route('admin.mass.homilies'),
+                    ],
                     'intention-types' => [
                         'label' => 'Intention types',
                         'link' => route('admin.mass.intention-types'),

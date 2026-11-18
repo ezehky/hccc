@@ -78,13 +78,13 @@
             </div>
         </x-parish.section>
 
-        <x-parish.section :title="__('Homilies & reflections')" :link="route('mass.reflections')" :link-label="__('All reflections')">
-            @if ($reflections->isEmpty())
-                <x-parish.empty icon="microphone" :title="__('No reflections have been published yet')" />
+        <x-parish.section :title="__('Homilies & reflections')" :link="route('mass.homilies')" :link-label="__('All homilies')">
+            @if ($homilies->isEmpty())
+                <x-parish.empty icon="microphone" :title="__('No homilies have been published yet')" />
             @else
                 <div class="grid gap-5 md:grid-cols-3">
-                    @foreach ($reflections as $post)
-                        <x-parish.card :href="route('blog.show', $post)" :image="$post->image?->url()" :title="$post->title">{{ str($post->excerpt)->limit(120) }}</x-parish.card>
+                    @foreach ($homilies as $mass)
+                        @include('site.mass.partials.homily-card', ['mass' => $mass])
                     @endforeach
                 </div>
             @endif

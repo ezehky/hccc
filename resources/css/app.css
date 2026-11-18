@@ -740,6 +740,19 @@ html.a11y-still *::after {
 .motion-ok .kenburns {
     animation: kenburns 9s ease-out both;
 }
+/* A ring that keeps breathing out from the hero's video button. */
+@keyframes border-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgb(255 255 255 / 0.55);
+    }
+    70%,
+    100% {
+        box-shadow: 0 0 0 12px rgb(255 255 255 / 0);
+    }
+}
+.motion-ok .pulse-border {
+    animation: border-pulse 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
 .motion-ok .live-ping {
     animation: live-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }

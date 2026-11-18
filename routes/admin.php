@@ -42,6 +42,8 @@ Route::livewire('/video-library', 'pages::shared.video-library')->name('video-li
 Route::prefix('mass')->name('mass.')->group(function () {
     Route::livewire('/today', 'pages::admin.parish.intentions-today')->name('today');
     Route::livewire('/schedule', 'pages::admin.parish.mass-schedule')->name('schedule');
+    Route::livewire('/homilies', 'pages::admin.parish.homilies')->name('homilies');
+    Route::livewire('/homilies/{occurrence}/edit', 'pages::admin.parish.homily-edit')->name('homilies.edit')->whereNumber('occurrence');
     Route::livewire('/bookings', 'pages::admin.parish.mass-bookings')->name('bookings');
     Route::livewire('/bookings/new', 'pages::admin.parish.mass-booking-entry')->name('bookings.create');
     Route::livewire('/intention-types', 'pages::admin.parish.intention-types')->name('intention-types');

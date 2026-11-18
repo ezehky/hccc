@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Site;
 use App\Enums\OfficeHourGroupEnum;
 use App\Enums\PrayerCategoryEnum;
 use App\Http\Controllers\Controller;
+use App\Models\MassOccurrence;
 use App\Services\AppointmentService;
-use App\Services\BlogService;
 use App\Services\MassScheduleService;
 use App\Services\ParishContentService;
 use Carbon\CarbonImmutable;
@@ -25,9 +25,7 @@ class MassController extends Controller
             'today' => $schedule->forDate(kParishNow()->toDateString()),
             'week' => $schedule->weeklyTemplate(),
             'exceptions' => $schedule->upcomingExceptions(21),
-            'reflections' => app(BlogService::class)->publishedQuery()
-                ->whereHas('categories', fn ($query) => $query->where('slug', 'reflections'))
-                ->limit(3)->get(),
+            'homilies' => $schedule->homilies()->limit(3)->get(),
         ]);
     }
 
@@ -61,6 +59,39 @@ class MassController extends Controller
             'confessionPrayers' => app(ParishContentService::class)
                 ->prayerBook(PrayerCategoryEnum::PENANCE)
                 ->get(PrayerCategoryEnum::PENANCE->value, collect()),
+        ]);
+    }
+
+    /**
+     * Every published homily, newest Mass first.
+     */
+    public function homilies(): View
+    {
+        kSetSiteTitle('mass-liturgy', 'homilies');
+
+        return view('site.mass.homilies', [
+            'homilies' => app(MassScheduleService::class)->homilies()->paginate(12),
+        ]);
+    }
+
+    /**
+     * One homily with its recording and livestream link. A draft, or a Mass
+     * not yet said, is not found.
+     */
+    public function homily(MassOccurrence $occurrence): View
+    {
+        abort_unless($occurrence->hasPublicHomily(), 404);
+
+        kSetSiteTitle('mass-liturgy', $occurrence->homily_title, format: false);
+
+        [$previous, $next] = app(MassScheduleService::class)->homilyNeighbours($occurrence);
+
+        return view('site.mass.homily', [
+            'mass' => $occurrence->load('video', 'homilist.user:id,name,vocation'),
+            'liturgy' => $occurrence->liturgicalDay(),
+            'previous' => $previous,
+            'next' => $next,
+            'more' => app(MassScheduleService::class)->homilies()->whereKeyNot(array_filter([$occurrence->id, $previous?->id, $next?->id]))->limit(3)->get(),
         ]);
     }
 

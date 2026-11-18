@@ -62,6 +62,7 @@ class ParishSeeder extends Seeder
                 'parish.history' => GateAccessEnum::FULL,
                 'parish.vacancies' => GateAccessEnum::FULL,
                 'mass.prayers' => GateAccessEnum::FULL,
+                'mass.homilies' => GateAccessEnum::FULL,
                 'parish.teachings' => GateAccessEnum::FULL,
                 'parish.projects' => GateAccessEnum::MODIFY,
                 'content' => GateAccessEnum::FULL,

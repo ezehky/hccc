@@ -14,6 +14,7 @@ use App\Models\ParishProgramme;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -180,6 +181,64 @@ class MassScheduleService
     public function forDate(string $date): Collection
     {
         return MassOccurrence::query()->onDate($date)->chronological()->get();
+    }
+
+    // |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+    // HOMILIES
+
+    /**
+     * Published homilies, newest Mass first, with what their cards draw.
+     */
+    public function homilies(): Builder
+    {
+        return MassOccurrence::query()->withPublicHomily()->with('video', 'homilist.user:id,name,vocation');
+    }
+
+    /**
+     * The published homilies either side of this one by Mass date and time:
+     * [the one before, the one after]. Either is null at an end.
+     *
+     * @return array{0: ?MassOccurrence, 1: ?MassOccurrence}
+     */
+    public function homilyNeighbours(MassOccurrence $mass): array
+    {
+        $date = $mass->mass_date->toDateString();
+
+        $before = $this->homilies()
+            ->where(fn ($query) => $query->whereDate('mass_date', '<', $date)
+                ->orWhere(fn ($same) => $same->whereDate('mass_date', $date)->where('start_time', '<', $mass->start_time)))
+            ->first();
+
+        $after = MassOccurrence::query()->withPublicHomily()->reorder()
+            ->where(fn ($query) => $query->whereDate('mass_date', '>', $date)
+                ->orWhere(fn ($same) => $same->whereDate('mass_date', $date)->where('start_time', '>', $mass->start_time)))
+            ->orderBy('mass_date')->orderBy('start_time')
+            ->first();
+
+        return [$before, $after];
+    }
+
+    /**
+     * Today's Mass with a livestream link, the soonest still to start first -
+     * what the homepage's Watch Live button opens.
+     */
+    public function liveToday(): ?MassOccurrence
+    {
+        $masses = MassOccurrence::query()->onDate(kParishNow()->toDateString())->whereNotNull('live_url')->chronological()->get()
+            ->filter(fn (MassOccurrence $mass) => $mass->isLiveToday());
+
+        // The Mass on now or next; failing that, the last one of the day.
+        return $masses->first(fn (MassOccurrence $mass) => $mass->starts_at->addHours(2)->isFuture()) ?? $masses->last();
+    }
+
+    /**
+     * The most recent published homily with a recording - the one the
+     * homepage's Watch Homily button plays. Null when there is none, and the
+     * button keeps its ordinary link.
+     */
+    public function latestHomilyVideo(): ?MassOccurrence
+    {
+        return $this->homilies()->whereNotNull('video_id')->whereHas('video', fn ($query) => $query->active())->first();
     }
 
     /**

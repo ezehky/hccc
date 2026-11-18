@@ -73,10 +73,42 @@
                     <a href="{{ route('calendar') }}" class="inline-flex items-center gap-2 rounded-full border border-white/70 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10 active:scale-[0.98]">
                         <flux:icon.calendar class="size-5" /> {{ __('Parish Calendar') }}
                     </a>
-                    <a href="{{ route('activities', ['show' => 'videos']) }}" class="inline-flex items-center gap-3 rounded-full border border-white/20 bg-black/20 py-1.5 ps-1.5 pe-5 text-sm font-semibold text-white backdrop-blur transition hover:bg-black/35">
-                        <span class="grid h-9 w-9 place-items-center rounded-full bg-white text-navy-950"><flux:icon.play variant="solid" class="size-4" /></span>
-                        {{ __('Watch Parish Video') }}
-                    </a>
+                    {{-- One video button, in order: today's livestream; the latest
+                         homily with a recording, played in a popup that only puts the
+                         player on the page once opened and takes it off on close;
+                         else the ordinary link to the videos. --}}
+                    @if ($liveMass)
+                        <a href="{{ $liveMass->live_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-3 rounded-full border border-white/40 bg-black/20 py-1.5 ps-1.5 pe-5 text-sm font-semibold text-white backdrop-blur transition hover:bg-black/35 pulse-border">
+                            <span class="grid h-9 w-9 place-items-center rounded-full bg-red-600 text-white"><flux:icon.signal variant="solid" class="size-4" /></span>
+                            {{ __('Watch Live') }}
+                        </a>
+                    @elseif ($latestHomily)
+                        <div x-data="{ playing: false }" class="contents">
+                            <button type="button" x-on:click="playing = true; $flux.modal('homily-video').show()" class="inline-flex items-center gap-3 rounded-full border border-white/40 bg-black/20 py-1.5 ps-1.5 pe-5 text-sm font-semibold text-white backdrop-blur transition hover:bg-black/35 pulse-border">
+                                <span class="grid h-9 w-9 place-items-center rounded-full bg-white text-navy-950"><flux:icon.play variant="solid" class="size-4" /></span>
+                                {{ __('Watch Homily') }}
+                            </button>
+                            <flux:modal name="homily-video" class="w-full max-w-4xl p-0!" x-on:close="playing = false">
+                                <div class="aspect-video overflow-hidden rounded-t-xl bg-navy-950">
+                                    <template x-if="playing">
+                                        <iframe src="{{ $latestHomily->video->embedUrl() }}" title="{{ $latestHomily->homily_title }}" class="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                                    </template>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+                                    <div class="min-w-0">
+                                        <p class="font-heading text-lg font-bold text-ink">{{ $latestHomily->homily_title }}</p>
+                                        <p class="text-sm text-slate-500">{{ $latestHomily->mass_date->format('l, j F Y') }}@if ($latestHomily->homilist) · {{ $latestHomily->homilist->displayName() }}@endif</p>
+                                    </div>
+                                    <flux:button :href="route('mass.homily', $latestHomily)" size="sm" icon-trailing="arrow-right">{{ __('Read the homily') }}</flux:button>
+                                </div>
+                            </flux:modal>
+                        </div>
+                    @else
+                        <a href="{{ route('activities', ['show' => 'videos']) }}" class="inline-flex items-center gap-3 rounded-full border border-white/40 bg-black/20 py-1.5 ps-1.5 pe-5 text-sm font-semibold text-white backdrop-blur transition hover:bg-black/35 pulse-border">
+                            <span class="grid h-9 w-9 place-items-center rounded-full bg-white text-navy-950"><flux:icon.play variant="solid" class="size-4" /></span>
+                            {{ __('Watch Parish Video') }}
+                        </a>
+                    @endif
                 </div>
             </div>
 

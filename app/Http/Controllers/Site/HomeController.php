@@ -132,6 +132,11 @@ class HomeController extends Controller
         return [
             'todaysMasses' => $serviceInstance->forDate(kParishNow()->toDateString()),
             'todaysConfession' => $serviceInstance->confessionSchedule(kParishNow()),
+            // The hero's video button: Watch Live while today's Mass has a live
+            // link, else Watch Homily for the latest recording, else its
+            // ordinary link to the videos.
+            'liveMass' => $serviceInstance->liveToday(),
+            'latestHomily' => $serviceInstance->latestHomilyVideo(),
             'exceptions' => $exceptions,
         ];
     }

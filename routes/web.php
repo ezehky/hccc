@@ -41,7 +41,11 @@ Route::livewire('/unsubscribe/{user:email}', 'pages::site.unsubscribe')
 Route::get('/news', [Site\BlogController::class, 'index'])->name('blog.index');
 Route::get('/news/{post:slug}', [Site\BlogController::class, 'show'])->name('blog.show');
 Route::redirect('/blog', '/news', 301);
-Route::get('/mass-liturgy/reflections', fn () => redirect()->route('blog.index', ['category' => 'reflections']))->name('mass.reflections');
+// Homilies belong to the Masses they were preached at; the old reflections
+// address lands on them.
+Route::get('/mass-liturgy/reflections', fn () => redirect()->route('mass.homilies', [], 301))->name('mass.reflections');
+Route::get('/mass-liturgy/homilies', [Site\MassController::class, 'homilies'])->name('mass.homilies');
+Route::get('/mass-liturgy/homilies/{occurrence}', [Site\MassController::class, 'homily'])->name('mass.homily')->whereNumber('occurrence');
 
 // ||||||||||||||||||||||||||||||||||||||||||||||||
 // PARISH — public pages. Every list reads published records only; a draft, a
