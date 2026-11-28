@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\CloudStorageService;
 use App\Services\SiteConfigurationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\View;
@@ -39,6 +40,10 @@ class AppServiceProvider extends ServiceProvider
                 return $this;
             }
         });
+
+        // The R2 disk's public address, from File storage. Before the config is
+        // cached below, because that cache resolves the logo's URL on this disk.
+        app(CloudStorageService::class)->apply();
 
         // Site Configuration Service
         $serviceInstance = app(SiteConfigurationService::class);

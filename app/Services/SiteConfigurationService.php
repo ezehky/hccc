@@ -56,6 +56,15 @@ class SiteConfigurationService
                 'secondary' => BrandPaletteEnum::GOLD_NAVY->secondary(),
             ],
 
+            // Where new uploads go, set on Configuration › File storage. Off keeps
+            // them on this server; on sends them to Cloudflare R2 once the keys are
+            // in .env. The public address may be given here in place of
+            // R2_PUBLIC_URL — see CloudStorageService.
+            'storage' => [
+                'cloud' => false,
+                'public-url' => null,
+            ],
+
             'logo' => null,
             'logo-dark' => null,
             'favicon' => null,
@@ -288,16 +297,13 @@ class SiteConfigurationService
         return $initials;
     }
 
-    private function setFile(): string
-    {
-        $file = 'site-configuration.json';
-        // CHECK IF THE FILE EXITS. CREATE ONE IF NOT.
-        if (! Storage::exists($file)) {
-            Storage::put($file, '[]');
-        }
-
-        return $file;
-    }
+    /**
+     * The JSON file, on CloudStorageService::privateDisk() — this server, or the
+     * private R2 bucket once that is set up. A file that is not there reads as
+     * empty rather than being created: writing '[]' on a miss would let a single
+     * failed bucket read replace the real configuration.
+     */
+    private const CONFIG_FILE = 'site-configuration.json';
 
     private function getUploadFile(?string $key = null, ?string $real_path = null, array $data = [], bool $image = true): ?string
     {
@@ -313,9 +319,11 @@ class SiteConfigurationService
             $file_path = $real_path;
         }
 
-        // FIND FILE
-        if ($file_path && Storage::disk('public')->exists($file_path)) {
-            return $image ? kSafeImage($file_path, useStorage: true) : Storage::url($file_path);
+        // FIND FILE. Looked for on both disks, since a path in this file does not say
+        // which one it was written to — see CloudStorageService. This runs while the
+        // config is being cached, not on every render.
+        if ($disk = app(CloudStorageService::class)->locate($file_path)) {
+            return $image ? kSafeImage($file_path, useStorage: true, disk: $disk) : Storage::disk($disk)->url($file_path);
         }
 
         // CHECK IF ITS IMAGE
@@ -325,7 +333,7 @@ class SiteConfigurationService
     private function getRawData()
     {
         // READ THE CONTENT OF THE JSON FILE
-        $jsonData = Storage::get($this->setFile());
+        $jsonData = app(CloudStorageService::class)->readPrivate(self::CONFIG_FILE) ?? '[]';
         // DECODE THE JSON DATA TO AN ASSOCIATIVE ARRAY
         $data = json_decode($jsonData, true);
         // CHECK JSON ERROR
@@ -474,7 +482,7 @@ class SiteConfigurationService
         $updatedJsonData = json_encode($data, JSON_PRETTY_PRINT);
 
         // Write the updated JSON data back to the file
-        Storage::put($this->setFile(), $updatedJsonData);
+        app(CloudStorageService::class)->writePrivate(self::CONFIG_FILE, $updatedJsonData);
 
         // FORGET CACHED DATA
         cache()->forget('site_configuration');
@@ -532,7 +540,7 @@ class SiteConfigurationService
 
         // DELETE FILES
         foreach ($deleteFiles as $file) {
-            kDeleteFile($file);
+            app(CloudStorageService::class)->delete($file);
         }
 
         return $output;

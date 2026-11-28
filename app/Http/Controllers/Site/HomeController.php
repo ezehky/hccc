@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Enums\OfficeHourGroupEnum;
 use App\Http\Controllers\Controller;
+use App\Models\Image;
 use App\Services\AppointmentService;
 use App\Services\BlogService;
 use App\Services\HarvestService;
@@ -11,7 +12,7 @@ use App\Services\MassScheduleService;
 use App\Services\ParishContentService;
 use App\Services\SiteConfigurationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Collection;
 
 class HomeController extends Controller
 {
@@ -54,27 +55,41 @@ class HomeController extends Controller
             ?: __('A vibrant Catholic community, rooted in Christ, committed to faith, service and a brighter tomorrow.');
 
         // A photo deleted from the library leaves its path behind, so each one is
-        // checked; with none left the single hero (or its default artwork) stands.
+        // looked up; with none left the single hero (or its default artwork) stands.
+        $images = $this->libraryImages([
+            ...(array) data_get($config, 'parish.hero_slides'),
+            data_get($config, 'parish.card_images.today'),
+            data_get($config, 'parish.card_images.readings'),
+        ]);
+
         $config['heroSlides'] = collect((array) data_get($config, 'parish.hero_slides'))
-            ->map(fn ($path) => $this->publicImage($path))
+            ->map(fn ($path) => \is_string($path) ? $images->get($path)?->url() : null)
             ->filter()
             ->values()
             ->whenEmpty(fn ($slides) => $slides->push($config['heroImage']))
             ->all();
 
-        $config['cardImages'] = [
-            'today' => $this->publicImage(data_get($config, 'parish.card_images.today')),
-            'readings' => $this->publicImage(data_get($config, 'parish.card_images.readings')),
-        ];
+        $config['cardImages'] = collect(['today', 'readings'])
+            ->mapWithKeys(fn (string $card) => [$card => $images->get((string) data_get($config, "parish.card_images.{$card}"))?->url()])
+            ->all();
 
         return $config;
     }
 
-    private function publicImage(mixed $path): ?string
+    /**
+     * The library rows behind these paths, keyed by path. Asked of the database
+     * rather than the disk: the row knows whether the file is on this server or
+     * on R2, and one query costs less than a bucket round trip per photo.
+     *
+     * @return Collection<string, Image>
+     */
+    private function libraryImages(array $paths): Collection
     {
-        return \is_string($path) && $path !== '' && Storage::disk('public')->exists($path)
-            ? kSafeImage($path, useStorage: true)
-            : null;
+        $paths = array_values(array_filter($paths, fn ($path) => \is_string($path) && $path !== ''));
+
+        return $paths
+            ? Image::query()->whereIn('file_path', $paths)->get()->keyBy('file_path')
+            : collect();
     }
 
     private function officeHoursToday(): string

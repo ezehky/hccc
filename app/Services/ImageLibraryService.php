@@ -144,16 +144,24 @@ class ImageLibraryService
             $this->optimize($path);
         }
 
+        // Read back off the disk rather than from the upload: optimisation has
+        // already run, and the stored size is the one that matters. Measured here,
+        // while the file is still on this server.
+        $size = Storage::disk(CloudStorageService::LOCAL_DISK)->size($path);
+
+        // Every step above needs a real path, so the file is handed to R2 only
+        // now, when File storage has it on. The disk it ends up on is recorded:
+        // an R2 refusal leaves it here, working, rather than losing the upload.
+        $disk = app(CloudStorageService::class)->promote($path);
+
         $image = $user->images()->create([
             'image_folder_id' => $folder?->id,
             'title' => $title,
             'file_path' => $path,
-            'disk' => 'public',
+            'disk' => $disk,
             'mime_type' => $mimeType,
             'extension' => $extension,
-            // Read back off the disk rather than from the upload: optimisation has
-            // already run, and the stored size is the one that matters.
-            'size' => Storage::disk('public')->size($path),
+            'size' => $size,
             'width' => $dimensions['width'],
             'height' => $dimensions['height'],
             ...$this->visibilityAttributes($visibility, $visibleToType, $user),
@@ -239,12 +247,15 @@ class ImageLibraryService
         }
 
         $path = $image->file_path;
+        $disk = $image->disk ?: CloudStorageService::LOCAL_DISK;
         $title = $image->title;
         $owner = $image->user;
 
         $image->delete();
 
-        kDeleteFile($path);
+        // From the disk the row names: an image uploaded while R2 was on is still
+        // there after the switch went off.
+        kDeleteFile($path, $disk);
 
         app(ActivityLogService::class)->logActivity(ActivityActionEnum::IMAGE_DELETE, $title);
 

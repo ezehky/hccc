@@ -356,6 +356,29 @@ class User extends Authenticatable implements HasLocalePreference, HasPasskeys
         return $this->hasMany(Image::class);
     }
 
+    /**
+     * The library image behind the profile photo, matched on its path. The row is
+     * what knows the file's disk — this server or R2 — so avatarUrl() goes
+     * through it. Eager-load it on a list of accounts.
+     */
+    public function avatarImage(): HasOne
+    {
+        return $this->hasOne(Image::class, 'file_path', 'avatar');
+    }
+
+    /**
+     * Declared rather than left to WithDynamicModelFormatting's *Url(), which
+     * builds every path on the public disk and would break a photo moved to R2.
+     */
+    public function avatarUrl(): string
+    {
+        if (blank($this->avatar)) {
+            return kSafeImage(altImage: 'user');
+        }
+
+        return $this->avatarImage?->url() ?? kSafeImage($this->avatar, 'user');
+    }
+
     public function videos(): HasMany
     {
         return $this->hasMany(Video::class);

@@ -16,7 +16,7 @@
     <section class="mt-12 rounded-xl border border-slate-200 p-6 dark:border-slate-800">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
             <img
-                src="{{ kSafeImage($user->avatar, 'user') }}"
+                src="{{ $user->avatarUrl() }}"
                 alt="{{ $user->name }}"
                 class="size-14 shrink-0 rounded-full object-cover"
                 loading="lazy"

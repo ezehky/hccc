@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\User;
 use Illuminate\Container\Attributes\Singleton;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * What one account has arranged for itself in the dashboard — which table columns it
@@ -121,11 +120,14 @@ class DashboardManagerService
             return $this->loaded[$file];
         }
 
-        if (! Storage::exists($file)) {
+        // This server, or the private R2 bucket once that is set up.
+        $contents = app(CloudStorageService::class)->readPrivate($file);
+
+        if ($contents === null) {
             return $this->loaded[$file] = [];
         }
 
-        $data = json_decode((string) Storage::get($file), true);
+        $data = json_decode($contents, true);
 
         // A preferences file that has been corrupted is not worth an exception on a
         // dashboard: the account loses its arrangement, not its session.
@@ -143,6 +145,6 @@ class DashboardManagerService
 
         $this->loaded[$file] = $data;
 
-        return Storage::put($file, json_encode($data, JSON_PRETTY_PRINT));
+        return app(CloudStorageService::class)->writePrivate($file, json_encode($data, JSON_PRETTY_PRINT));
     }
 }
