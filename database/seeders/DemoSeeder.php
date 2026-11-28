@@ -49,8 +49,6 @@ class DemoSeeder extends Seeder
             ...$seeders,
             // The demo members join these, so they must exist first. Both only
             // ever create, so running them again on a seeded install is harmless.
-            ZoneSeeder::class,
-            SocietySeeder::class,
             DemoMemberSeeder::class,
             DemoOutstationSeeder::class,
             DemoClergySeeder::class,

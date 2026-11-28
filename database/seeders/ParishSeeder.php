@@ -22,8 +22,7 @@ use Illuminate\Database\Seeder;
  * staff roles are created with sensible gates the first time only; re-seeding
  * never hands back access an administrator took away.
  *
- * The popes are seeded published from the Holy See's own list (PopeSeeder).
- * No other clergy, and no contacts, bank details, offering amounts or harvest figures are
+ * No clergy (the popes are DatabaseSeeder's, from PopeSeeder), and no contacts, bank details, offering amounts or harvest figures are
  * seeded. Those stay empty until the parish supplies them.
  */
 class ParishSeeder extends Seeder
@@ -101,7 +100,6 @@ class ParishSeeder extends Seeder
             IntentionTypeSeeder::class,
             PrayerSeeder::class,
             TeachingSeeder::class,
-            PopeSeeder::class,
         ]);
 
         $schedule = app(MassScheduleService::class);

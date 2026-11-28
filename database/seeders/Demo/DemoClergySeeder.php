@@ -10,10 +10,10 @@ use App\Models\Clergy;
 /**
  * The clergy page, current and past.
  *
- * The two popes are the real ones. Everybody else - the archbishop, the
- * auxiliary, the parish priests and their assistants - is invented, and none
- * of them has an account, so each is entered by name the way a priest of the
- * parish's past is. Matched on the name.
+ * No popes: those are real records, seeded by PopeSeeder from DatabaseSeeder.
+ * Everybody here - the archbishop, the auxiliary, the parish priests and their
+ * assistants - is invented, and none of them has an account, so each is
+ * entered by name the way a priest of the parish's past is. Matched on the name.
  */
 class DemoClergySeeder extends DemoContentSeeder
 {
@@ -39,25 +39,6 @@ class DemoClergySeeder extends DemoContentSeeder
         $parish = $this->parishName();
 
         return [
-            [
-                'full_name' => 'Leo XIV',
-                'title' => 'His Holiness Pope',
-                'position' => 'Supreme Pontiff',
-                'clergy_rank' => ClergyRankEnum::POPE,
-                'clergy_group' => ClergyGroupEnum::CURRENT,
-                'tenure_start' => '2025',
-                'bio' => 'Robert Francis Prevost, elected Bishop of Rome on 8 May 2025.',
-            ],
-            [
-                'full_name' => 'Francis',
-                'title' => 'Pope',
-                'position' => 'Supreme Pontiff',
-                'clergy_rank' => ClergyRankEnum::POPE,
-                'clergy_group' => ClergyGroupEnum::PAST,
-                'tenure_start' => '2013',
-                'tenure_end' => '2025',
-                'bio' => 'Jorge Mario Bergoglio, the first pope from the Americas.',
-            ],
             [
                 'full_name' => 'Emmanuel Adebayo',
                 'title' => 'Most Rev.',
