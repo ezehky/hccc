@@ -374,10 +374,14 @@ class CloudStorageService
                 continue;
             }
 
+            $oldUrl = $image->url();
+
             // Saved quietly: a sync is one logged action, not one per image, and
             // the row's updated_at should still say when somebody last edited it.
             $image->disk = $target;
             $image->saveQuietly();
+
+            $this->repointUsages($image, $oldUrl);
 
             $moved++;
         }
@@ -387,6 +391,30 @@ class CloudStorageService
             'failed' => $failed,
             'remaining' => $this->pendingCount([...$skipIds, ...$failed]),
         ];
+    }
+
+    /**
+     * Some records keep the image's full URL rather than its id (a clergy photo is
+     * one), and that URL names the disk. Once the file moves, each record that
+     * still holds the old URL is pointed at the new one. A field holding anything
+     * else - a path, an id, a different picture - is left alone.
+     */
+    private function repointUsages(Image $image, string $oldUrl): void
+    {
+        $newUrl = $image->url();
+
+        if ($newUrl === $oldUrl) {
+            return;
+        }
+
+        foreach ($image->usages()->with('usable')->get() as $usage) {
+            $usable = $usage->usable;
+
+            if ($usable && $usable->getAttribute($usage->field) === $oldUrl) {
+                $usable->setAttribute($usage->field, $newUrl);
+                $usable->saveQuietly();
+            }
+        }
     }
 
     /**

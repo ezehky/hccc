@@ -10,6 +10,7 @@ use App\Enums\UserTypeEnum;
 use App\Models\Clergy;
 use App\Models\Image;
 use App\Models\ImageFolder;
+use App\Models\ImageUsage;
 use App\Models\User;
 use App\Services\ImageLibraryService;
 use Illuminate\Database\Seeder;
@@ -37,7 +38,8 @@ class PopeSeeder extends Seeder
      * way an administrator would have uploaded them.
      *
      * Safe to run again. A missing pope is added; an existing one only has an
-     * empty bio or photograph filled, so an administrator's edits survive. A
+     * empty bio or photograph filled, so an administrator's edits survive - and
+     * a portrait URL left behind by a move to R2 is brought up to date. A
      * name the list repeats (Benedict IX reigned three times) is matched by
      * occurrence, the first Benedict IX to the oldest such row, and so on.
      * When a new pope is elected, add him to the end of the file, mark his
@@ -85,7 +87,11 @@ class PopeSeeder extends Seeder
                 $clergy->bio = $pope['bio'];
             }
 
-            if (blank($clergy->image) && $uploader && $image = $this->portrait($index + 1, $name, $uploader)) {
+            $image = blank($clergy->image)
+                ? ($uploader ? $this->portrait($index + 1, $name, $uploader) : null)
+                : $this->stalePortrait($clergy);
+
+            if ($image) {
                 $clergy->image = $image->url();
                 app(ImageLibraryService::class)->attach($image, $clergy);
             }
@@ -120,6 +126,26 @@ class PopeSeeder extends Seeder
                 $folder,
                 MediaVisibilityEnum::PUBLIC,
             );
+    }
+
+    /**
+     * The pope's own library portrait, when the URL saved on him is an older
+     * address of that same file - seeded while it sat on this server, then moved
+     * to R2. A photograph somebody picked by hand names another file and is kept.
+     */
+    protected function stalePortrait(Clergy $clergy): ?Image
+    {
+        $image = ImageUsage::query()
+            ->where('usable_type', $clergy->getMorphClass())
+            ->where('usable_id', $clergy->getKey())
+            ->where('field', 'image')
+            ->first()?->image;
+
+        return $image
+            && str_ends_with((string) $clergy->image, '/'.$image->file_path)
+            && $clergy->image !== $image->url()
+                ? $image
+                : null;
     }
 
     protected function folder(User $uploader): ImageFolder
