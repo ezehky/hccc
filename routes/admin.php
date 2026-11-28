@@ -12,6 +12,7 @@ Route::prefix('/site-config')->name('config.')->group(function () {
     Route::livewire('/preferences', 'pages::admin.configs.preferences')->name('preferences');
     Route::livewire('/brand-colors', 'pages::admin.configs.brand-colors')->name('brand-colors');
     Route::livewire('/email-senders', 'pages::admin.configs.email-senders')->name('email-senders');
+    Route::livewire('/email-delivery', 'pages::admin.configs.email-delivery')->name('email-delivery');
     // Where uploads are kept — this server or a Cloudflare R2 bucket — and the
     // sync that moves them between the two.
     Route::livewire('/file-storage', 'pages::admin.configs.file-storage')->name('file-storage');

@@ -70,6 +70,10 @@ function kPageNavigationLinks(string $key = 'admin', bool $strict = true, bool $
                         'label' => 'Email Senders',
                         'link' => route('admin.config.email-senders'),
                     ],
+                    'email-delivery' => [
+                        'label' => 'Email delivery',
+                        'link' => route('admin.config.email-delivery'),
+                    ],
                     'file-storage' => [
                         'label' => 'File storage',
                         'link' => route('admin.config.file-storage'),
