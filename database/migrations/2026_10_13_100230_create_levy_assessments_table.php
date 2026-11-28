@@ -28,7 +28,8 @@ return new class extends Migration
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
-            $table->unique(['harvest_year_id', 'assessable_type', 'assessable_id']);
+            // Named by hand: the generated name runs past MySQL's 64-character limit.
+            $table->unique(['harvest_year_id', 'assessable_type', 'assessable_id'], 'levy_assessments_year_assessable_unique');
         });
     }
 
