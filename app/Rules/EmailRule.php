@@ -65,23 +65,29 @@ class EmailRule implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        // Check if the field is required and the value is null
-        if ($this->required && $value === null) {
-            $fail('The :attribute field is required.');
+        // An empty optional field has nothing left to check. Without this a null
+        // reply-to fell through to checkdnsrr('') below, which throws a ValueError in
+        // production and took the whole save down with it.
+        if ($value === null || $value === '') {
+            if ($this->required) {
+                $fail('The :attribute field is required.');
+            }
 
             return;
         }
 
         // Check if the value exceeds the maximum length
-        if ($value !== null && \strlen($value) > $this->max) {
+        if (\strlen($value) > $this->max) {
             $fail("The :attribute should not be greater than {$this->max} characters.");
 
             return;
         }
 
         // Basic syntax check
-        if ($value !== null && ! filter_var($value, FILTER_VALIDATE_EMAIL)) {
+        if (! filter_var($value, FILTER_VALIDATE_EMAIL)) {
             $fail('The :attribute must be a valid email address.');
+
+            return;
         }
 
         // Extract domain
