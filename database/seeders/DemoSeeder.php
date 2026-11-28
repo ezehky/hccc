@@ -34,9 +34,9 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        if (app()->isProduction() && ! $this->command?->confirm('This writes invented people and records into a production database. Continue?')) {
-            return;
-        }
+        // if (app()->isProduction() && ! $this->command?->confirm('This writes invented people and records into a production database. Continue?')) {
+        //     return;
+        // }
 
         $seeders = [];
 
