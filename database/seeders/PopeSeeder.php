@@ -12,9 +12,12 @@ use App\Models\Image;
 use App\Models\ImageFolder;
 use App\Models\ImageUsage;
 use App\Models\User;
+use App\Services\CloudStorageService;
 use App\Services\ImageLibraryService;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class PopeSeeder extends Seeder
 {
@@ -39,7 +42,7 @@ class PopeSeeder extends Seeder
      *
      * Safe to run again. A missing pope is added; an existing one only has an
      * empty bio or photograph filled, so an administrator's edits survive - and
-     * a portrait URL left behind by a move to R2 is brought up to date. A
+     * a seeded portrait whose file or URL went stale is put right. A
      * name the list repeats (Benedict IX reigned three times) is matched by
      * occurrence, the first Benedict IX to the oldest such row, and so on.
      * When a new pope is elected, add him to the end of the file, mark his
@@ -87,11 +90,11 @@ class PopeSeeder extends Seeder
                 $clergy->bio = $pope['bio'];
             }
 
-            $image = blank($clergy->image)
-                ? ($uploader ? $this->portrait($index + 1, $name, $uploader) : null)
-                : $this->stalePortrait($clergy);
+            $image = $uploader && (blank($clergy->image) || $this->isSeededPortrait($clergy, $name))
+                ? $this->portrait($index + 1, $name, $uploader)
+                : null;
 
-            if ($image) {
+            if ($image && $clergy->image !== $image->url()) {
                 $clergy->image = $image->url();
                 app(ImageLibraryService::class)->attach($image, $clergy);
             }
@@ -106,6 +109,11 @@ class PopeSeeder extends Seeder
      * The library image for this pope, uploaded the first time it is needed.
      * Found again by its title, so a re-run - or Benedict IX's second and third
      * reigns - reuses the one already there.
+     *
+     * One whose file is gone is uploaded again from the bundled portrait. That
+     * happens when it was seeded onto this server before R2 was on and a deploy
+     * wiped the disk: the sync cannot move a file that is on neither disk, so it
+     * skips it for good. Anything using the old row is moved to the new one.
      */
     protected function portrait(int $number, string $name, User $uploader): ?Image
     {
@@ -117,35 +125,45 @@ class PopeSeeder extends Seeder
 
         $folder = $this->folder($uploader);
         $title = 'Pope '.$name;
+        $existing = Image::query()->where('image_folder_id', $folder->id)->where('title', $title)->first();
 
-        return Image::query()->where('image_folder_id', $folder->id)->where('title', $title)->first()
-            ?? app(ImageLibraryService::class)->store(
-                $uploader,
-                new UploadedFile($file, basename($file), mime_content_type($file) ?: null, null, true),
-                $title,
-                $folder,
-                MediaVisibilityEnum::PUBLIC,
-            );
+        if ($existing && $this->fileExists($existing)) {
+            return $existing;
+        }
+
+        $image = app(ImageLibraryService::class)->store(
+            $uploader,
+            new UploadedFile($file, basename($file), mime_content_type($file) ?: null, null, true),
+            $title,
+            $folder,
+            MediaVisibilityEnum::PUBLIC,
+        );
+
+        if ($existing && $image) {
+            ImageUsage::query()->where('image_id', $existing->id)->update(['image_id' => $image->id]);
+            $existing->delete();
+        }
+
+        return $image;
+    }
+
+    protected function fileExists(Image $image): bool
+    {
+        try {
+            return Storage::disk($image->disk ?: CloudStorageService::LOCAL_DISK)->exists($image->file_path);
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     /**
-     * The pope's own library portrait, when the URL saved on him is an older
-     * address of that same file - seeded while it sat on this server, then moved
-     * to R2. A photograph somebody picked by hand names another file and is kept.
+     * Whether the photograph saved on this pope is the seeded portrait - at any
+     * address, on any disk - rather than one somebody picked by hand. The library
+     * names a stored file after its title, and the portrait's title is the pope's.
      */
-    protected function stalePortrait(Clergy $clergy): ?Image
+    protected function isSeededPortrait(Clergy $clergy, string $name): bool
     {
-        $image = ImageUsage::query()
-            ->where('usable_type', $clergy->getMorphClass())
-            ->where('usable_id', $clergy->getKey())
-            ->where('field', 'image')
-            ->first()?->image;
-
-        return $image
-            && str_ends_with((string) $clergy->image, '/'.$image->file_path)
-            && $clergy->image !== $image->url()
-                ? $image
-                : null;
+        return str_starts_with(basename((string) parse_url((string) $clergy->image, PHP_URL_PATH)), kSlug('Pope '.$name).'_');
     }
 
     protected function folder(User $uploader): ImageFolder
