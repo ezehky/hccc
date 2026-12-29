@@ -101,48 +101,53 @@
     </div>
 
     {{-- The phone and tablet drawer. Every group expanded inline: on a small screen
-         a second tap to open a submenu is a second chance to miss it. --}}
-    <div x-cloak x-show="drawer" class="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="{{ __('Menu') }}">
-        <div x-show="drawer" x-transition.opacity class="absolute inset-0 bg-slate-950/50" @click="drawer = false"></div>
+         a second tap to open a submenu is a second chance to miss it.
 
-        <div
-            x-show="drawer"
-            x-transition:enter="transition duration-200 ease-drawer"
-            x-transition:enter-start="translate-x-full"
-            x-transition:enter-end="translate-x-0"
-            x-transition:leave="transition duration-150 ease-out-strong"
-            x-transition:leave-start="translate-x-0"
-            x-transition:leave-end="translate-x-full"
-            class="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col overflow-y-auto bg-white shadow-2xl"
-        >
-            <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-                <span class="font-heading text-base font-bold text-ink">{{ __('Menu') }}</span>
-                <flux:button variant="ghost" size="sm" icon="x-mark" x-on:click="drawer = false" aria-label="{{ __('Close menu') }}" />
-            </div>
+         Teleported to the body because the header's backdrop-blur makes it the
+         containing block for fixed children, which would trap the drawer inside it. --}}
+    <template x-teleport="body">
+        <div x-cloak x-show="drawer" class="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true" aria-label="{{ __('Menu') }}">
+            <div x-show="drawer" x-transition.opacity class="absolute inset-0 bg-slate-950/50" @click="drawer = false"></div>
 
-            <nav aria-label="Main" class="flex-1 space-y-1 px-4 py-4">
-                @foreach ($sections as $section)
-                    @if (! empty($section['children']))
-                        <div class="pt-3">
-                            <p class="px-2 pb-1 text-xs font-semibold tracking-wider text-brand-700 uppercase">{{ __($section['label']) }}</p>
-                            @foreach ($section['children'] as $child)
-                                <a href="{{ $child['link'] }}" class="block rounded-md px-2 py-2.5 text-[15px] text-slate-700 hover:bg-slate-900/5">{{ __($child['label']) }}</a>
-                            @endforeach
-                        </div>
+            <div
+                x-show="drawer"
+                x-transition:enter="transition duration-200 ease-drawer"
+                x-transition:enter-start="translate-x-full"
+                x-transition:enter-end="translate-x-0"
+                x-transition:leave="transition duration-150 ease-out-strong"
+                x-transition:leave-start="translate-x-0"
+                x-transition:leave-end="translate-x-full"
+                class="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col overflow-y-auto bg-white shadow-2xl"
+            >
+                <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                    <span class="font-heading text-base font-bold text-ink">{{ __('Menu') }}</span>
+                    <flux:button variant="ghost" size="sm" icon="x-mark" x-on:click="drawer = false" aria-label="{{ __('Close menu') }}" />
+                </div>
+
+                <nav aria-label="Main" class="flex-1 space-y-1 px-4 py-4">
+                    @foreach ($sections as $section)
+                        @if (! empty($section['children']))
+                            <div class="pt-3">
+                                <p class="px-2 pb-1 text-xs font-semibold tracking-wider text-brand-700 uppercase">{{ __($section['label']) }}</p>
+                                @foreach ($section['children'] as $child)
+                                    <a href="{{ $child['link'] }}" class="block rounded-md px-2 py-2.5 text-[15px] text-slate-700 hover:bg-slate-900/5">{{ __($child['label']) }}</a>
+                                @endforeach
+                            </div>
+                        @else
+                            <a href="{{ $section['link'] }}" class="block rounded-md px-2 py-2.5 text-[15px] font-medium text-slate-800 hover:bg-slate-900/5">{{ __($section['label']) }}</a>
+                        @endif
+                    @endforeach
+                </nav>
+
+                <div class="space-y-2 border-t border-slate-200 p-4">
+                    <flux:button :href="route('mass.book')" variant="primary" icon="book-open" class="w-full">{{ __('Book a Mass') }}</flux:button>
+                    @auth
+                        <flux:button :href="auth()->user()->user_type->dashboardRoute()" icon="user-circle" class="w-full">{{ __('My account') }}</flux:button>
                     @else
-                        <a href="{{ $section['link'] }}" class="block rounded-md px-2 py-2.5 text-[15px] font-medium text-slate-800 hover:bg-slate-900/5">{{ __($section['label']) }}</a>
-                    @endif
-                @endforeach
-            </nav>
-
-            <div class="space-y-2 border-t border-slate-200 p-4">
-                <flux:button :href="route('mass.book')" variant="primary" icon="book-open" class="w-full">{{ __('Book a Mass') }}</flux:button>
-                @auth
-                    <flux:button :href="auth()->user()->user_type->dashboardRoute()" icon="user-circle" class="w-full">{{ __('My account') }}</flux:button>
-                @else
-                    <flux:button :href="route('login')" class="w-full">{{ __('Sign in') }}</flux:button>
-                @endauth
+                        <flux:button :href="route('login')" class="w-full">{{ __('Sign in') }}</flux:button>
+                    @endauth
+                </div>
             </div>
         </div>
-    </div>
+    </template>
 </header>
